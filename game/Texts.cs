@@ -10,6 +10,7 @@ using Crownless.Simulation.Realms;
 using Crownless.Simulation.Recruiting;
 using Crownless.Simulation.Time;
 using Crownless.Simulation.Trade;
+using Crownless.Simulation.Victory;
 using Crownless.Simulation.World;
 
 namespace Crownless;
@@ -55,6 +56,7 @@ public static class Texts
         Resource.Gold => L.T("Gold"),
         Resource.Salt => L.T("Salt"),
         Resource.Clothes => L.T("Clothing"),
+        Resource.Wool => L.T("Wool"),
         _ => throw new ArgumentOutOfRangeException(nameof(resource)),
     };
 
@@ -80,6 +82,12 @@ public static class Texts
         StructureKind.TradingPost => L.T("Trading Post"),
         StructureKind.Well => L.T("Well"),
         StructureKind.Healer => L.T("Healer"),
+        StructureKind.Townhouse => L.T("Townhouse"),
+        StructureKind.Pasture => L.T("Pasture"),
+        StructureKind.Weaver => L.T("Weaver"),
+        StructureKind.Chapel => L.T("Chapel"),
+        StructureKind.Watchtower => L.T("Watchtower"),
+        StructureKind.Wall => L.T("Wall"),
         _ => throw new ArgumentOutOfRangeException(nameof(kind)),
     };
 
@@ -102,6 +110,12 @@ public static class Texts
         StructureKind.TradingPost => L.T("Sends caravans with goods to\nthe neighbouring villages. The\ncarriers are missing at work\nuntil they return."),
         StructureKind.Well => L.T("Waters fields nearby in a\ndrought and makes it twice\nas easy to put out fires."),
         StructureKind.Healer => L.T("Cares for the sick and the\nwounded, so that they recover\nfaster and rarely die."),
+        StructureKind.Townhouse => L.T("Housing for 8 people.\nStone walls do not burn."),
+        StructureKind.Pasture => L.T("Sheep graze around it and are\nshorn from spring to autumn."),
+        StructureKind.Weaver => L.T("Turns 2 wool into 1 piece of\nclothing, for the winter or\nfor sale."),
+        StructureKind.Chapel => L.F($"Makes up to {GameState.SeatsPerChapel} residents\nmore content."),
+        StructureKind.Watchtower => L.F($"Shoots at attackers up to {GameState.WatchtowerRange} tiles\naway while residents are near."),
+        StructureKind.Wall => L.T("Forces attackers to take a detour.\nA gate always has to stay open."),
         _ => throw new ArgumentOutOfRangeException(nameof(kind)),
     };
 
@@ -237,7 +251,7 @@ public static class Texts
     };
 
     /// <summary>Wood and stone in one line, stone only if needed.</summary>
-    public static string Materials(int wood, int stone) => stone > 0 ? L.F($"{wood} wood, {stone} stone") : L.F($"{wood} wood");
+    public static string Materials(int wood, int stone) => wood == 0 ? L.F($"{stone} stone") : stone > 0 ? L.F($"{wood} wood, {stone} stone") : L.F($"{wood} wood");
 
     /// <summary>What one item of the selected good costs.</summary>
     public static string Describe(Recipe recipe) => L.F($"{Name(recipe.Output.Resource)}: {recipe.Input.Amount} {Name(recipe.Input.Resource)} each")
@@ -358,6 +372,44 @@ public static class Texts
         }
         return text.ToString();
     }
+
+    /// <summary>Figures of the whole game for its end or a victory.</summary>
+    public static string DescribeChronicle(GameState game) =>
+        L.F($"Most residents: {game.Chronicle.MostResidents}\n")
+        + L.F($"Persuaded: {game.Chronicle.Recruited}\n")
+        + L.F($"Born: {game.Chronicle.Births}\n")
+        + L.F($"Died: {game.Chronicle.Deaths}\n")
+        + (game.Chronicle.Triumphs.Count > 0 ? L.F($"Goals reached: {string.Join(", ", game.Chronicle.Triumphs.Select(t => Name(t.Goal)))}\n") : "")
+        + DescribeReigns(game);
+
+    public static string Name(VictoryGoal goal) => goal switch
+    {
+        VictoryGoal.Kingdom => L.T("Your own kingdom"),
+        VictoryGoal.RichestTown => L.T("The richest town"),
+        VictoryGoal.UnitedRealm => L.T("All realms united"),
+        _ => throw new ArgumentOutOfRangeException(nameof(goal)),
+    };
+
+    public static string Praise(VictoryGoal goal) => goal switch
+    {
+        VictoryGoal.Kingdom => L.T("A handful of people by a campfire have become a kingdom. You serve nobody, and three villages follow you."),
+        VictoryGoal.RichestTown => L.T("Merchants tell of your storage houses in every village. No place in the world is wealthier than yours."),
+        VictoryGoal.UnitedRealm => L.T("No foreign banner flies any more. From the snow to the desert everyone stands by you."),
+        _ => throw new ArgumentOutOfRangeException(nameof(goal)),
+    };
+
+    /// <summary>What a goal requires and how far the player is.</summary>
+    public static string DescribeProgress(VictoryGoal goal, VictoryProgress progress) => goal switch
+    {
+        VictoryGoal.Kingdom => L.F($"Have {GameState.VassalsForKingdom} vassals and serve no lord.\n")
+            + L.F($"Vassals: {progress.Vassals} of {GameState.VassalsForKingdom}") + (progress.IsFree ? "" : L.T(", but you serve a lord")),
+        VictoryGoal.RichestTown => L.F($"Own the most valuable goods of all villages at {GameState.YearsForRichest} new years in a row, worth at least {GameState.WealthForRichest} gold.\n")
+            + L.F($"Your goods: {progress.Wealth} gold.") + " " + (progress.Rival is null ? "" : L.F($"Richest neighbour: {progress.Rival} with {progress.RivalWealth}.") + " ")
+            + L.F($"New years so far: {Math.Min(progress.RichYears, GameState.YearsForRichest)} of {GameState.YearsForRichest}"),
+        VictoryGoal.UnitedRealm => L.T("Lead a kingdom while no foreign kingdom is left and every village is your vassal or ally.\n")
+            + L.F($"Villages on your side: {progress.Bound} of {progress.Villages}. Foreign kingdoms: {progress.Kingdoms}"),
+        _ => throw new ArgumentOutOfRangeException(nameof(goal)),
+    };
 
     /// <summary>Wife or husband, children and parents as far as they live here.</summary>
     public static string DescribeFamily(GameState game, Resident person)
@@ -737,6 +789,7 @@ public static class Texts
         DroughtStarted => L.T("A drought! Fields without a well nearby will yield less this year."),
         StormIsNear => L.T("A snowstorm is coming tomorrow. Keep everyone close to the fire!"),
         StormStarted storm => L.F($"Snowstorm! For {Days(storm.Days)} it is twice as cold and the fire burns twice the coal."),
+        GoalReached reached => L.F($"Goal reached: {Name(reached.Goal)}!"),
         LeaderSucceeded leader => L.F($"{leader.Name} now leads your village."),
         WinterIsNear { DaysOfCoal: >= GameDate.DaysPerYear } winter => L.F($"Winter comes in {winter.Days} days. ") + L.T("Is there enough food?"),
         WinterIsNear winter => L.F($"Winter comes in {winter.Days} days. ")

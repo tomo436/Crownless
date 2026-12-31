@@ -13,13 +13,18 @@ internal static class InvasionBehavior
 {
     // Size
     public const int MinSize = 4;
-    private const int MaxSize = 28;
+    private const int MaxSize = 50;
+
     /// <summary>Against you a kingdom calls more people to arms than usually fight in its villages.</summary>
     private const double CapitalShare = 1.5;
     private const double VassalShare = 0.9;
 
     /// <summary>What the partner in a pact against you contributes.</summary>
     private const double PartnerShare = 0.6;
+
+    /// <summary>From this many residents on, kingdoms fear your town and call up more people than usual, at most this many times as many.</summary>
+    private const int LargeTown = 50;
+    private const double MaxFear = 2;
 
     /// <summary>They do not consider more fighters necessary against your village.</summary>
     private const double PerVillager = 0.55;
@@ -314,9 +319,10 @@ internal static class InvasionBehavior
     private static IEnumerable<(Neighbor Village, int Count)> Contingents(GameState game, Kingdom kingdom)
     {
         Neighbor capital = game.FindNeighbor(kingdom.CapitalId)!;
-        yield return (capital, (int)(capital.Fighters * CapitalShare));
-        foreach (Neighbor vassal in game.VassalsOf(kingdom).Where(v => v.Fealty!.Bond.Unrest == Unrest.None && v.Battle is null)) yield return (vassal, (int)(vassal.Fighters * VassalShare));
-        if (AllianceBehavior.PartnerOf(game, kingdom) is { } partner && game.FindNeighbor(partner.CapitalId)! is var other) yield return (other, (int)(other.Fighters * PartnerShare));
+        double fear = Math.Clamp(game.Villagers / (double)LargeTown, 1, MaxFear);
+        yield return (capital, (int)(capital.Fighters * CapitalShare * fear));
+        foreach (Neighbor vassal in game.VassalsOf(kingdom).Where(v => v.Fealty!.Bond.Unrest == Unrest.None && v.Battle is null)) yield return (vassal, (int)(vassal.Fighters * VassalShare * fear));
+        if (AllianceBehavior.PartnerOf(game, kingdom) is { } partner && game.FindNeighbor(partner.CapitalId)! is var other) yield return (other, (int)(other.Fighters * PartnerShare * fear));
     }
 
     private static List<TilePos>? FindRoute(GameState game, Neighbor capital)

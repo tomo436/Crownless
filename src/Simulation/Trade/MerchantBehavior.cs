@@ -27,6 +27,7 @@ internal static class MerchantBehavior
     {
         Resource.Wood or Resource.Coal or Resource.Bread => 40,
         Resource.Grain or Resource.Meat or Resource.Stone => 30,
+        Resource.Wool => 20,
         Resource.Iron => 15,
         Resource.Salt => 10,
         Resource.Clothes => 6,
@@ -69,6 +70,8 @@ internal static class MerchantBehavior
 
         foreach (Resource resource in Merchant.Wares)
         {
+            // Merchants only buy wool, because every village shears its own sheep.
+            if (resource == Resource.Wool) continue;
             // Salt and clothing are not available anywhere else, so the merchant always carries some.
             int usual = GetUsualStock(resource);
             int least = resource is Resource.Salt or Resource.Clothes ? usual / 2 : 0;

@@ -25,14 +25,15 @@ public partial class Hud : CanvasLayer
     private const float TradePanelSpace = 95;
 
     private static string Help =>
-        L.T("Space: pause   1 2 3: speed   WASD, right drag: move   Wheel: zoom   H: village   M: alarm   K: map\n") +
-        L.T("Click: inspect   Right click: send or attack   Esc: cancel   F5: save   F9: load   N: new world");
+        L.T("Space: pause   1 2 3: speed   WASD, right drag: move   Wheel: zoom   H: village   Esc: cancel, menu\n") +
+        L.T("Click: inspect   Right click: send or attack   M: alarm   K: map   G: goals   N: new world\n") +
+        L.T("B: build menu   Shift: build several   F5: save   F9: load");
 
     private static readonly Resource[][] SupplyLines =
     [
         [Resource.Wood, Resource.Coal, Resource.Stone, Resource.Iron, Resource.Gold],
         [Resource.Grain, Resource.Bread, Resource.Meat, Resource.Salt],
-        [Resource.Tools, Resource.Swords, Resource.Bows, Resource.Clothes],
+        [Resource.Tools, Resource.Swords, Resource.Bows, Resource.Wool, Resource.Clothes],
     ];
 
     private readonly ProgressBar _season = new();
@@ -44,6 +45,8 @@ public partial class Hud : CanvasLayer
     private readonly List<(string Text, double TimeLeft)> _messages = [];
     private VBoxContainer _messageArea = null!;
     private readonly StormOverlay _storm = new();
+    private VBoxContainer _left = null!;
+    private Label _help = null!;
 
     public BuildPanel BuildPanel { get; } = new();
     public ResidentPanel ResidentPanel { get; } = new();
@@ -68,14 +71,16 @@ public partial class Hud : CanvasLayer
     public LordPanel LordPanel { get; } = new();
     public ColumnPanel ColumnPanel { get; } = new();
     public SettlerPanel SettlerPanel { get; } = new();
+    public MenuPanel MenuPanel { get; } = new();
     public NewGamePanel NewGamePanel { get; } = new();
+    public GoalsPanel GoalsPanel { get; } = new();
 
     public event Action<GameSpeed>? SpeedChosen;
     public event Action? AlarmChosen;
     public event Action? MapChosen;
     public event Action? SaveChosen;
     public event Action? LoadChosen;
-    public event Action? LanguageChosen;
+    public event Action? MenuChosen;
 
     public override void _Ready()
     {
@@ -83,11 +88,11 @@ public partial class Hud : CanvasLayer
         AutoTranslateMode = AutoTranslateModeEnum.Disabled;
         AddChild(_storm);
         // The panels on the left are stacked and move down when a warning appears at the top.
-        var left = new VBoxContainer { Position = new Vector2(12, 12), MouseFilter = Control.MouseFilterEnum.Ignore };
-        left.AddChild(CreateStatusPanel());
+        _left = new VBoxContainer { Position = new Vector2(12, 12), MouseFilter = Control.MouseFilterEnum.Ignore };
+        _left.AddChild(CreateStatusPanel());
         BuildPanel.SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin;
-        left.AddChild(BuildPanel);
-        AddChild(left);
+        _left.AddChild(BuildPanel);
+        AddChild(_left);
 
         foreach (Control panel in new Control[] { ResidentPanel, StrangerPanel, StructurePanel, EnemyPanel, CampPanel, SquadPanel, TradePanel, NeighborPanel, CampaignPanel, BattlePanel, CaptivePanel, RealmPanel, EnvoyPanel, MessengerPanel, LordPanel, ColumnPanel, SettlerPanel })
         {
@@ -101,17 +106,19 @@ public partial class Hud : CanvasLayer
 
         AddChild(_messageArea = CreateMessageArea());
 
-        Label help = Ui.CreateShadowLabel();
-        help.Text = Help;
-        help.HorizontalAlignment = HorizontalAlignment.Left;
-        help.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.BottomLeft);
-        help.GrowVertical = Control.GrowDirection.Begin;
-        help.OffsetLeft = 12;
-        help.OffsetBottom = -10;
-        AddChild(help);
+        _help = Ui.CreateShadowLabel();
+        _help.Text = Help;
+        _help.HorizontalAlignment = HorizontalAlignment.Left;
+        _help.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.BottomLeft);
+        _help.GrowVertical = Control.GrowDirection.Begin;
+        _help.OffsetLeft = 12;
+        _help.OffsetBottom = -10;
+        AddChild(_help);
         AddChild(CaravanPanel);
         AddChild(MapPanel);
+        AddChild(GoalsPanel);
         AddChild(EndPanel);
+        AddChild(MenuPanel);
         AddChild(NewGamePanel);
     }
 
@@ -121,6 +128,16 @@ public partial class Hud : CanvasLayer
         for (int i = 0; i < _messages.Count; i++) _messages[i] = (_messages[i].Text, _messages[i].TimeLeft - delta);
         _messages.RemoveAll(m => m.TimeLeft <= 0);
         UpdateMessages();
+    }
+
+    /// <summary>The main menu needs no displays about the village behind it.</summary>
+    public bool IsTitle
+    {
+        set
+        {
+            _left.Visible = _help.Visible = _messageArea.Visible = !value;
+            if (value) NoticePanel.Visible = EndPanel.Visible = false;
+        }
     }
 
     /// <summary>Several messages are stacked until their time is up.</summary>
@@ -156,6 +173,7 @@ public partial class Hud : CanvasLayer
         NoticePanel.ShowState(game);
         TalkPanel.ShowTalk(game);
         EndPanel.ShowState(game);
+        GoalsPanel.ShowState(game);
         ResidentPanel.ShowResident(game, game.Residents.FirstOrDefault(r => r.Id == personId));
         StrangerPanel.ShowStranger(game, game.Strangers.FirstOrDefault(s => s.Id == personId));
         TradePanel.ShowTrade(game, game.Merchant is { } merchant && merchant.Id == personId ? merchant : null);
@@ -231,10 +249,7 @@ public partial class Hud : CanvasLayer
         Ui.AddButton(buttons, L.T("Map")).Pressed += () => MapChosen?.Invoke();
         Ui.AddButton(buttons, L.T("Save")).Pressed += () => SaveChosen?.Invoke();
         Ui.AddButton(buttons, L.T("Load")).Pressed += () => LoadChosen?.Invoke();
-        // Always names the other language in its own words, so that everyone finds the way back.
-        Button language = Ui.AddButton(buttons, L.Language == L.German ? "EN" : "DE");
-        language.TooltipText = L.Language == L.German ? "English" : "Deutsch";
-        language.Pressed += () => LanguageChosen?.Invoke();
+        Ui.AddButton(buttons, L.T("Menu")).Pressed += () => MenuChosen?.Invoke();
         rows.AddChild(buttons);
         return panel;
     }

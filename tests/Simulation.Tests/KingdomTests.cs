@@ -187,9 +187,9 @@ public class KingdomTests
 
         (GameState large, Kingdom second, Neighbor capital, _) = Start(100);
         int size = InvasionBehavior.GetArmySize(large, second);
-        Assert.InRange(size, 12, 28);
+        Assert.InRange(size, 24, 50);
         capital.Residents = 400;
-        Assert.Equal(28, InvasionBehavior.GetArmySize(large, second));
+        Assert.Equal(50, InvasionBehavior.GetArmySize(large, second));
     }
 
     [Fact]

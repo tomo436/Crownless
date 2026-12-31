@@ -7,6 +7,7 @@ using Crownless.Simulation.Neighbors;
 using Crownless.Simulation.Realms;
 using Crownless.Simulation.Recruiting;
 using Crownless.Simulation.Trade;
+using Crownless.Simulation.Victory;
 using Crownless.Simulation.World;
 using Godot;
 
@@ -39,6 +40,7 @@ public partial class NoticePanel : PanelContainer
     private int _merchantId;
     private readonly VBoxContainer _caravanButtons = new();
     private readonly Dictionary<int, Button> _caravans = [];
+    private Button _victory = null!;
     private Label _goals = null!, _strangerTitle = null!, _promises = null!;
 
     public event Action<int>? StrangerChosen;
@@ -54,6 +56,9 @@ public partial class NoticePanel : PanelContainer
 
     /// <summary>Someone who is ill.</summary>
     public event Action? SickChosen;
+
+    /// <summary>The goals of the whole game.</summary>
+    public event Action? VictoryChosen;
 
     public event Action? RealmChosen;
     public event Action? LordChosen;
@@ -89,6 +94,9 @@ public partial class NoticePanel : PanelContainer
         _sick.Pressed += () => SickChosen?.Invoke();
         _weather = Ui.AddLabel(rows);
         _weather.AddThemeColorOverride("font_color", Ui.DangerColor);
+        _victory = Ui.AddButton(rows, "");
+        _victory.TooltipText = L.T("How to win the game, and how far you are (G)");
+        _victory.Pressed += () => VictoryChosen?.Invoke();
         _goals = Ui.AddLabel(rows);
         _realm = Ui.AddButton(rows, "");
         _realm.Pressed += () => RealmChosen?.Invoke();
@@ -193,11 +201,13 @@ public partial class NoticePanel : PanelContainer
 
         List<string> goals = GetGoals(game);
         _goals.Visible = goals.Count > 0;
-        _goals.Text = L.T("Goals\n") + string.Join("\n", goals);
+        _goals.Text = L.T("Next steps\n") + string.Join("\n", goals);
+        int reached = game.Chronicle.Triumphs.Count;
+        _victory.Text = reached == 0 ? L.T("Goals") : L.F($"Goals: {reached} of {Enum.GetValues<VictoryGoal>().Length} reached");
         _strangerTitle.Visible = strangers.Count > 0;
         _promises.Visible = game.Promises.Count > 0;
         _promises.Text = DescribePromises(game);
-        Visible = goals.Count > 0 || _fire.Visible || _sick.Visible || _weather.Visible || strangers.Count > 0 || game.Promises.Count > 0 || game.Enemies.Any() || game.Camp is not null || game.Squads.Count > 0 || game.Caravans.Count > 0 || game.Captives.Count > 0 || _merchant.Visible || _realm.Visible || _lord.Visible || _envoy.Visible || _messenger.Visible || _plea.Visible || _army.Visible || _march.Visible || _war.Visible || _settlers.Visible;
+        Visible = true;
         FitHeight();
     }
 

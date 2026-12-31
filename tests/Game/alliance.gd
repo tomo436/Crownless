@@ -38,11 +38,11 @@ func _initialize() -> void:
 	await open_from_map(main, friend)
 	check("On site both can be negotiated", shown(main, "Alliance (") and shown(main, "Negotiate (") and fits(panel_of(button_with(main, "Alliance ("))))
 	await shot("alliance_negotiation")
-	await click(main, "DE")
+	await switch_language(main)
 	var wide := panel_of(button_with(main, String(TranslationServer.translate("Campaign"))))
 	check("The German panel fits too", fits(wide) and wide.global_position.x > 420, wide.global_position.x)
 	await shot("alliance_german")
-	await click(main, "EN")
+	await switch_language(main)
 	var tries := 0
 	await press(button_with(main, "Alliance ("))
 	while visible_label(main, friend.Name + " does not want an alliance") and tries < 8:

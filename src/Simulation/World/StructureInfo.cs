@@ -34,6 +34,12 @@ public sealed record StructureInfo(int WoodCost, int WorkSlots = 0, int Housing 
         [StructureKind.TradingPost] = new(25),
         [StructureKind.Well] = new(20),
         [StructureKind.Healer] = new(20, WorkSlots: 1),
+        [StructureKind.Townhouse] = new(15, Housing: 8, StoneCost: 20),
+        [StructureKind.Pasture] = new(15, WorkSlots: 1),
+        [StructureKind.Weaver] = new(15, WorkSlots: 1, StoneCost: 5),
+        [StructureKind.Chapel] = new(20, StoneCost: 30),
+        [StructureKind.Watchtower] = new(10, StoneCost: 20),
+        [StructureKind.Wall] = new(0, StoneCost: 4),
     };
 
     /// <summary>Gold can also be mined in a mine.</summary>

@@ -33,6 +33,38 @@ public class PerformanceTests(ITestOutputHelper output)
         Assert.True(average < 5, $"{average:F2} ms per tick");
     }
 
+    /// <summary>A town for five hundred people with all kinds of workplaces, towers and walls, while bandits are around.</summary>
+    [Fact]
+    public void ALargeTownRunsSmoothly()
+    {
+        GameState game = GameState.NewGame(42);
+        (StructureKind Kind, int Count)[] town =
+        [
+            (StructureKind.Farmhouse, 12), (StructureKind.Townhouse, 62), (StructureKind.Bakery, 8), (StructureKind.Woodcutter, 12), (StructureKind.CharcoalKiln, 10),
+            (StructureKind.Workshop, 4), (StructureKind.Pasture, 6), (StructureKind.Weaver, 4), (StructureKind.Smithy, 3), (StructureKind.Chapel, 6), (StructureKind.Healer, 3),
+            (StructureKind.Well, 6), (StructureKind.Storage, 5), (StructureKind.Watchtower, 6), (StructureKind.HunterLodge, 6),
+        ];
+        foreach ((StructureKind kind, int count) in town)
+        {
+            for (int i = 0; i < count; i++) Player.BuildFinished(game, kind);
+        }
+        while (game.Residents.Count < 500) StartingVillage.AddResident(game, game.Map.Start with { Y = game.Map.Start.Y + 2 });
+        game.Stock[Resource.Bread] = game.Stock[Resource.Coal] = 1_000_000;
+        game.Stock[Resource.Wood] = 100;
+
+        const int ticks = 3000;
+        var times = new List<double>();
+        for (int i = 0; i < ticks; i++)
+        {
+            long start = Stopwatch.GetTimestamp();
+            game.Advance();
+            times.Add(Stopwatch.GetElapsedTime(start).TotalMilliseconds);
+        }
+        times.Sort();
+        output.WriteLine($"Town with {game.Residents.Count} residents and {game.Map.Structures.Count} buildings: {times.Average():F2} ms per tick, 95 % below {times[times.Count * 95 / 100]:F1} ms, slowest {times[^1]:F1} ms");
+        Assert.True(times.Average() < 8, $"{times.Average():F2} ms per tick");
+    }
+
     /// <summary>Everyone searches a long path at the same time. That must not make the game stutter.</summary>
     [Fact]
     public void FiveHundredFightersMarchSmoothly()
@@ -156,7 +188,7 @@ public class PerformanceTests(ITestOutputHelper output)
         var kingdom = new Realms.Kingdom { CapitalId = capital.Id, Color = 0 };
         game.AddKingdom(kingdom);
         int size = InvasionBehavior.GetArmySize(game, kingdom);
-        Assert.Equal(28, size);
+        Assert.Equal(50, size);
         // A kingdom without vassals only persists while it puts down a revolt.
         InvasionBehavior.Prepare(game, kingdom, size, isPunishment: true);
         for (int i = 0; i < 20 * Time.GameDate.TicksPerDay && game.Invasion is { State: not Realms.InvasionState.Attacking }; i++) game.Advance();

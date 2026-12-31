@@ -46,7 +46,7 @@ func _initialize() -> void:
 	check("The heir is still there after loading", visible_label(panel, ("Queen " if heir.IsFemale else "King ") + heir.Name))
 	await open_from_map(main, unhappy)
 	check("The village is free", visible_label(main, "Consent to becoming a vassal") and not visible_label(main, "Vassal of "))
-	await press(button_with(main, "DE"))
+	await switch_language(main)
 	await open_from_map(main, capital)
 	check("The ruler is also shown in German", visible_label(main, "Es herrscht "))
 	await shot("ruler_german")

@@ -16,6 +16,7 @@ public enum Resource : byte
     Gold,
     Salt,
     Clothes,
+    Wool,
 }
 
 /// <summary>An amount of a resource, for example in a resident's hands.</summary>

@@ -4,6 +4,7 @@ using Crownless.Simulation.People;
 using Crownless.Simulation.Realms;
 using Crownless.Simulation.Recruiting;
 using Crownless.Simulation.Trade;
+using Crownless.Simulation.Victory;
 using Crownless.Simulation.World;
 
 namespace Crownless.Simulation.Saving;
@@ -32,7 +33,7 @@ internal sealed record DisasterData(bool AreEnabled, bool IsEpidemic, int Epidem
 
 internal sealed record ReignData(string? Name, bool IsFemale, long StartTick, bool IsFamily);
 
-internal sealed record ChronicleData(int MostResidents, int Recruited, int Deaths, int Births, ReignData[]? Reigns);
+internal sealed record ChronicleData(int MostResidents, int Recruited, int Deaths, int Births, ReignData[]? Reigns, Triumph[]? Triumphs, int RichYears);
 
 internal sealed record StructureData(
     StructureKind Kind, int X, int Y, int Id, WorkPriority Priority, int WorkDone, FieldState[]? Fields, Resource? Product, float Fire, float Damage);

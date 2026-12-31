@@ -22,16 +22,7 @@ public partial class NewGamePanel : ColorRect
 
     public override void _Ready()
     {
-        Color = new Color(0, 0, 0, 0.6f);
-        SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        var center = new CenterContainer();
-        AddChild(center);
-        center.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        var panel = new PanelContainer();
-        center.AddChild(panel);
-
-        VBoxContainer rows = Ui.AddRows(panel);
-        rows.AddThemeConstantOverride("separation", 8);
+        VBoxContainer rows = Ui.AddOverlay(this);
         Ui.AddTitle(rows, L.T("Found a village"));
         Ui.AddLabel(rows).Text = L.T("Homeland");
         var homes = new HBoxContainer();
@@ -70,7 +61,6 @@ public partial class NewGamePanel : ColorRect
         Ui.AddButton(buttons, L.T("Close")).Pressed += () => CloseChosen?.Invoke();
         rows.AddChild(buttons);
         ShowChoice();
-        Visible = false;
     }
 
     public void Open()

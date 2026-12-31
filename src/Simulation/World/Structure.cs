@@ -22,6 +22,12 @@ public enum StructureKind : byte
     TradingPost,
     Well,
     Healer,
+    Townhouse,
+    Pasture,
+    Weaver,
+    Chapel,
+    Watchtower,
+    Wall,
 }
 
 public enum WorkPriority : byte
@@ -94,8 +100,8 @@ public sealed class Structure
 
     public IEnumerable<TilePos> SurroundingTiles => Area(1).Except(Tiles);
 
-    /// <summary>Tiles from which the building is used: around the fire, otherwise in front of the door.</summary>
-    public IEnumerable<TilePos> AccessTiles => Kind == StructureKind.Campfire
+    /// <summary>Tiles from which the building is used: around the fire and walls, otherwise in front of the door.</summary>
+    public IEnumerable<TilePos> AccessTiles => Kind is StructureKind.Campfire or StructureKind.Wall
         ? SurroundingTiles
         : [new(Position.X, Position.Y + Size), new(Position.X + 1, Position.Y + Size)];
 

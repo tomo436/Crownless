@@ -84,6 +84,8 @@ public enum TaskKind : byte
     Extinguish,
     /// <summary>Cares for someone who is ill or wounded.</summary>
     Heal,
+    /// <summary>Shears a sheep near the pasture.</summary>
+    Shear,
 }
 
 /// <summary>A single step of work.</summary>

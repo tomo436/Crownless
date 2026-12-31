@@ -168,6 +168,7 @@ public partial class StructurePanel : PanelContainer
         if (structure.Kind == StructureKind.Campfire) return game.FireBurns ? L.T("The fire is burning.") : L.T("The fire is out. There is no coal!");
         if (structure.Info.SoldierPlaces > 0) return DescribeBarracks(game, structure);
         if (structure.Kind == StructureKind.TradingPost) return DescribeCaravan(game, game.FindCaravan(structure.Id));
+        if (structure.Kind == StructureKind.Chapel) return L.F($"Residents with a seat: {game.Solace:P0}");
         if (structure.Info.WorkSlots == 0) return "";
 
         List<string> workers = game.Residents.Where(r => r.EmployerId == structure.Id).Select(r => r.Name).ToList();

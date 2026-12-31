@@ -7,6 +7,7 @@ using Crownless.Simulation.Realms;
 using Crownless.Simulation.Recruiting;
 using Crownless.Simulation.Time;
 using Crownless.Simulation.Trade;
+using Crownless.Simulation.Victory;
 using Crownless.Simulation.World;
 
 namespace Crownless.Simulation;
@@ -32,6 +33,7 @@ public sealed class GameState
     private const float CloseCommunity = 10f;
     private const int DaysOfWinterWarning = 3;
     private const int TicksBetweenAssignments = 10;
+    private const int MaxBlows = 100;
     private const int TicksBetweenSaplings = 2;
     private const int TilesPerSapling = 256 * 256;
 
@@ -53,6 +55,7 @@ public sealed class GameState
     private readonly List<War> _wars = [];
     private readonly List<Settlers> _settlers = [];
     private List<News> _news = [];
+    private List<Blow> _blows = [];
 
     internal GameState(WorldMap map, GameDate date, GameRandom random, GameRandom? fate = null)
     {
@@ -102,6 +105,15 @@ public sealed class GameState
     public bool IsLost => Leader is null;
 
     public Chronicle Chronicle { get; } = new();
+
+    /// <summary>New years in a row on which no other village was as wealthy as yours.</summary>
+    internal int RichYears { get; set; }
+
+    /// <summary>How far you are from each goal.</summary>
+    public VictoryProgress GetProgress() => VictoryBehavior.GetProgress(this);
+
+    /// <summary>What it takes to reach the goals.</summary>
+    public const int VassalsForKingdom = VictoryBehavior.VassalsForKingdom, YearsForRichest = VictoryBehavior.YearsForRichest, WealthForRichest = VictoryBehavior.MinWealth;
 
     /// <summary>Strangers nearby who do not belong to the village yet.</summary>
     public IReadOnlyList<Stranger> Strangers => _strangers;
@@ -236,6 +248,15 @@ public sealed class GameState
 
     /// <summary>Number of housing places in finished buildings.</summary>
     public int Housing => Map.Structures.Where(s => s.IsBuilt).Sum(s => s.Info.Housing);
+
+    /// <summary>Share of the residents who find a seat in a chapel, from 0 to 1. They are more content.</summary>
+    public float Solace => Math.Min(1, Map.Structures.Count(s => s is { Kind: StructureKind.Chapel, IsBuilt: true }) * Needs.SeatsPerChapel / (float)Math.Max(1, _residents.Count));
+
+    /// <summary>So many residents find a seat in one chapel.</summary>
+    public const int SeatsPerChapel = Needs.SeatsPerChapel;
+
+    /// <summary>Range of a watchtower in tiles.</summary>
+    public const int WatchtowerRange = WatchtowerBehavior.Range;
 
     internal GameRandom Random { get; }
 
@@ -702,6 +723,7 @@ public sealed class GameState
             if (_bandits.Contains(bandit)) BanditBehavior.Advance(this, bandit);
         }
         BanditBehavior.Update(this);
+        WatchtowerBehavior.Update(this);
         foreach (Defender defender in _defenders.ToArray())
         {
             if (_defenders.Contains(defender)) BattleBehavior.Advance(this, defender);
@@ -714,6 +736,20 @@ public sealed class GameState
         List<News> news = _news;
         if (news.Count > 0) _news = [];
         return news;
+    }
+
+    /// <summary>Returns all blows and shots since the last call, only for display.</summary>
+    public IReadOnlyList<Blow> TakeBlows()
+    {
+        List<Blow> blows = _blows;
+        if (blows.Count > 0) _blows = [];
+        return blows;
+    }
+
+    internal void AddBlow(TilePos from, TilePos to)
+    {
+        // Nobody may be watching.
+        if (_blows.Count < MaxBlows) _blows.Add(new Blow(from, to));
     }
 
     internal void AddResident(Resident resident)
@@ -833,6 +869,7 @@ public sealed class GameState
         DiseaseBehavior.StartDay(this);
         FireBehavior.StartDay(this);
         WeatherBehavior.StartDay(this);
+        VictoryBehavior.StartDay(this);
         AnimalBehavior.StartDay(this);
         BanditBehavior.StartDay(this);
         if (Date.Season == Season.Autumn) WarnOfWinter();
@@ -849,7 +886,7 @@ public sealed class GameState
     private void AdvanceResidents()
     {
         int housing = Housing;
-        var surroundings = new Surroundings(Date, Climate, IsStorm, IsThirsty: IsDrought && Climate == Biome.Desert && !Map.Structures.Any(s => s is { Kind: StructureKind.Well, IsBuilt: true }));
+        var surroundings = new Surroundings(Date, Climate, IsStorm, IsThirsty: IsDrought && Climate == Biome.Desert && !Map.Structures.Any(s => s is { Kind: StructureKind.Well, IsBuilt: true }), Solace);
         List<Resident>? dead = null;
         int homes = 0;
         for (int i = 0; i < _residents.Count; i++)

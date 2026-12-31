@@ -53,6 +53,7 @@ public partial class NeighborPanel : PanelContainer
 
         _table = new GridContainer { Columns = 4 };
         _table.AddThemeConstantOverride("h_separation", 12);
+        _table.AddThemeConstantOverride("v_separation", 1);
         Ui.AddLabel(_table).Text = L.T("Goods");
         foreach (string title in new[] { L.T("Stock"), L.T("Buy"), L.T("Sell") }) AddNumber(_table).Text = title;
         foreach (Resource resource in Merchant.Wares)

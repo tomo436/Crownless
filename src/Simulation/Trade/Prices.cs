@@ -18,7 +18,7 @@ public static class Prices
     public static int GetBasePrice(Resource resource) => resource switch
     {
         Resource.Wood or Resource.Coal or Resource.Grain or Resource.Bread or Resource.Meat => 1,
-        Resource.Stone => 2,
+        Resource.Stone or Resource.Wool => 2,
         Resource.Iron => 3,
         Resource.Salt => 5,
         Resource.Tools or Resource.Bows => 8,

@@ -9,7 +9,9 @@ using Crownless.Simulation.Realms;
 using Crownless.Simulation.Recruiting;
 using Crownless.Simulation.Time;
 using Crownless.Simulation.Trade;
+using Crownless.Simulation.Victory;
 using Crownless.Simulation.World;
+using Crownless.Sound;
 using Godot;
 
 namespace Crownless;
@@ -24,6 +26,12 @@ public partial class Main : Node2D
     private const int MaxRandomSeed = 1_000_000;
     private const double NewsSeconds = 8;
 
+    /// <summary>The main menu shows more of the surroundings.</summary>
+    private const int TitleZoom = 3;
+
+    /// <summary>Options that skip the main menu.</summary>
+    private static readonly string[] DirectStart = ["seed", "home", "tick", "map", "screenshot"];
+
     /// <summary>If the mouse moves fewer pixels than this, it was a click and not a drag.</summary>
     private const float ClickTolerance = 6;
 
@@ -33,8 +41,9 @@ public partial class Main : Node2D
 
     private readonly TickClock _clock = new();
     private readonly GameCamera _camera = new();
+    private readonly Audio _audio = new();
     private Hud _hud = null!;
-    private SaveFile _saveFile = null!;
+    private SaveStore _saves = null!;
     private GameState _game = null!;
     private WorldView? _world;
     private GameSpeed _speedBeforePause = GameSpeed.Normal;
@@ -45,6 +54,12 @@ public partial class Main : Node2D
     private bool _isTalkOpen;
     private bool _isPausedForTalk;
     private bool _isPausedForChoice;
+
+    /// <summary>The main menu is open, the village behind it is only for show.</summary>
+    private bool _isTitle;
+
+    /// <summary>Seasons since the start of the game when it was last saved automatically.</summary>
+    private long _savedSeason;
     private int? _personId;
     private int? _structureId;
     private int? _enemyId;
@@ -73,25 +88,38 @@ public partial class Main : Node2D
 
     public override void _Ready()
     {
-        _saveFile = new SaveFile(GetOption("save") ?? SaveFile.DefaultPath);
+        _saves = new SaveStore(GetOption("save") ?? SaveStore.DefaultPath);
         if (GetOption("language") is { } language) Language = language;
-        L.Use(Language.Length > 0 ? Language : Settings.LoadLanguage());
+        Settings.IsTemporary = Language.Length > 0;
+        Settings.Load();
+        L.Use(Language.Length > 0 ? Language : Settings.Language);
+        ApplyFullscreen();
+        AddChild(_audio);
         AddChild(_camera);
         AddChild(_preview);
         AddChild(_sitePreview);
         _hud = CreateHud();
+        Ui.ButtonPressed += PlayClick;
 
+        // Whoever asks for a certain world wants to play it at once.
+        if (DirectStart.Any(o => GetOption(o) is not null)) StartGame(CreateRequestedGame());
+        else OpenTitle();
+
+        if (int.TryParse(GetOption("zoom"), out int zoom)) _camera.SetZoomLevel(zoom);
+        if (GetOption("map") is not null) ToggleMap();
+        if (GetOption("screenshot") is { } path) SaveScreenshotAndQuit(path);
+    }
+
+    /// <summary>The world described by the options.</summary>
+    private static GameState CreateRequestedGame()
+    {
         Biome home = Enum.TryParse(GetOption("home"), ignoreCase: true, out Biome chosen) ? chosen : Biome.Grassland;
         GameState game = GameState.NewGame(int.TryParse(GetOption("seed"), out int seed) ? seed : RandomSeed(), home);
         if (int.TryParse(GetOption("tick"), out int ticks))
         {
             for (int i = 0; i < ticks; i++) game.Advance();
         }
-        StartGame(game);
-
-        if (int.TryParse(GetOption("zoom"), out int zoom)) _camera.SetZoomLevel(zoom);
-        if (GetOption("map") is not null) ToggleMap();
-        if (GetOption("screenshot") is { } path) SaveScreenshotAndQuit(path);
+        return game;
     }
 
     private Hud CreateHud()
@@ -99,8 +127,21 @@ public partial class Main : Node2D
         var hud = new Hud();
         hud.SpeedChosen += SetSpeed;
         hud.SaveChosen += Save;
-        hud.LoadChosen += Load;
-        hud.LanguageChosen += SwitchLanguage;
+        hud.LoadChosen += () => Load(_saves.Quick);
+        hud.MenuChosen += ToggleMenu;
+        hud.MenuPanel.CloseChosen += ToggleMenu;
+        hud.MenuPanel.NewGameChosen += ChooseNewWorld;
+        hud.MenuPanel.TitleChosen += OpenTitle;
+        hud.MenuPanel.QuitChosen += Quit;
+        hud.MenuPanel.LanguageChosen += SwitchLanguage;
+        hud.MenuPanel.FullscreenToggled += () =>
+        {
+            Settings.SetFullscreen(!Settings.IsFullscreen);
+            ApplyFullscreen();
+        };
+        hud.MenuPanel.VolumeChanged += Audio.ApplyVolumes;
+        hud.MenuPanel.SaveChosen += SaveInSlot;
+        hud.MenuPanel.LoadChosen += Load;
         hud.BuildPanel.KindChosen += ToggleBuilding;
         hud.StructurePanel.PriorityChosen += SetPriority;
         hud.StructurePanel.DemolishChosen += Demolish;
@@ -109,11 +150,13 @@ public partial class Main : Node2D
         hud.StructurePanel.DischargeChosen += Discharge;
         hud.StructurePanel.PayToggled += TogglePay;
         hud.ResidentPanel.SuccessorChosen += NameSuccessor;
-        hud.EndPanel.LoadChosen += Load;
+        hud.EndPanel.LoadChosen += () => Load(_saves.Quick);
         hud.ResidentPanel.MarriageChosen += Marry;
         hud.EndPanel.NewGameChosen += ChooseNewWorld;
         hud.NewGamePanel.CloseChosen += ChooseNewWorld;
         hud.NewGamePanel.StartChosen += StartNewWorld;
+        hud.NoticePanel.VictoryChosen += ToggleGoals;
+        hud.GoalsPanel.CloseChosen += ToggleGoals;
         hud.NoticePanel.FireChosen += ShowStructure;
         hud.NoticePanel.SickChosen += () =>
         {
@@ -239,11 +282,14 @@ public partial class Main : Node2D
     private void SwitchLanguage()
     {
         L.Use(L.Language == L.German ? L.English : L.German);
-        if (Language.Length == 0) Settings.SaveLanguage(L.Language);
+        Settings.SetLanguage(L.Language);
+        bool isMenuOpen = _hud.MenuPanel.Visible;
+        MenuPage page = _hud.MenuPanel.Page;
         Hud old = _hud;
         _hud = CreateHud();
         old.QueueFree();
         if (_game.IsTalking) _hud.TalkPanel.Say(Texts.Greeting(_game.TalkPartner!.Kind));
+        if (isMenuOpen) _hud.MenuPanel.Open(_saves, _isTitle, page);
         ShowState();
     }
 
@@ -252,12 +298,29 @@ public partial class Main : Node2D
         int ticks = _clock.Advance(delta);
         for (int i = 0; i < ticks && !_game.IsLost; i++) _game.Advance();
         if (ticks > 0) ShowState();
+        IReadOnlyList<Blow> blows = _game.TakeBlows();
+        _world?.ShowBlows(_game, blows);
+        PlaySounds(blows, delta);
         if (_game.IsLost && _clock.Speed != GameSpeed.Paused) SetSpeed(GameSpeed.Paused);
-        if (_game.IsTalking != _isTalkOpen) ToggleTalk();
+        if (!_isTitle && Season(_game) != _savedSeason) SaveAutomatically();
+        if (_game.IsTalking != _isTalkOpen && !_isTitle) ToggleTalk();
         // In every frame, so that the figures also move smoothly between ticks.
         _world?.ShowCreatures(_game, _clock.TickFraction, _personId, _enemyId, _squadId, _column);
         _hud.MapPanel.ShowState(_game, VisibleWorld);
         ShowPreview(delta);
+    }
+
+    private void PlayClick() => _audio.Play(Effect.Click);
+
+    public override void _ExitTree() => Ui.ButtonPressed -= PlayClick;
+
+    private void PlaySounds(IReadOnlyList<Blow> blows, double delta)
+    {
+        Rect2 visible = VisibleWorld;
+        _audio.Update(_game, visible, _clock.Speed != GameSpeed.Paused, delta);
+        List<Blow> seen = blows.Where(b => visible.HasPoint(WorldView.ToPixel(b.To))).ToList();
+        if (seen.Any(b => b.IsArrow)) _audio.Play(Effect.Arrow);
+        if (seen.Any(b => !b.IsArrow)) _audio.Play(Effect.Blades);
     }
 
     public override void _Input(InputEvent @event)
@@ -290,6 +353,11 @@ public partial class Main : Node2D
     {
         if (@event is not InputEventKey { Pressed: true, Echo: false } key) return;
 
+        if (_hud.MenuPanel.Visible && !_hud.NewGamePanel.Visible)
+        {
+            if (key.Keycode == Key.Escape && !_hud.MenuPanel.GoBack() && !_isTitle) ToggleMenu();
+            return;
+        }
         switch (key.Keycode)
         {
             case Key.Space: TogglePause(); break;
@@ -298,36 +366,110 @@ public partial class Main : Node2D
             case Key.Key3: SetSpeed(GameSpeed.VeryFast); break;
             case Key.M: ToggleAlarm(); break;
             case Key.K: ToggleMap(); break;
+            case Key.B: _hud.BuildPanel.Visible = !_hud.BuildPanel.Visible; break;
+            case Key.G: ToggleGoals(); break;
             case Key.H: CenterOnVillage(); break;
             case Key.Escape when _hud.NewGamePanel.Visible: ChooseNewWorld(); break;
+            case Key.Escape when _hud.GoalsPanel.Visible: ToggleGoals(); break;
             case Key.Escape when _hud.MapPanel.Visible: ToggleMap(); break;
-            case Key.Escape: Cancel(); break;
+            case Key.Escape when HasSelection: Cancel(); break;
+            case Key.Escape: ToggleMenu(); break;
             case Key.F5: Save(); break;
-            case Key.F9: Load(); break;
+            case Key.F9: Load(_saves.Quick); break;
             case Key.N: ChooseNewWorld(); break;
         }
     }
 
     private static int RandomSeed() => Random.Shared.Next(MaxRandomSeed);
 
+    /// <summary>Something is selected or about to be placed, which Esc cancels first.</summary>
+    private bool HasSelection => _preview.Kind is not null || _sitePreview.IsChoosing || _isCampSelected || _isLordSelected || _column is not null || _settlement is not null
+        || new[] { _personId, _structureId, _enemyId, _squadId, _neighborId, _caravanPostId, _campaignTargetId, _settledCampaignId, _vassalId }.Any(id => id is not null);
+
+    private void ToggleMenu()
+    {
+        if (Close(_hud.MenuPanel)) return;
+        PauseForChoice();
+        _hud.MenuPanel.Open(_saves, isTitle: false);
+    }
+
+    /// <summary>Leaves the game and shows the main menu in front of a small village.</summary>
+    private void OpenTitle()
+    {
+        SaveAutomatically();
+        StartGame(GameState.NewGame(RandomSeed()));
+        _isTitle = true;
+        SetSpeed(GameSpeed.Normal);
+        _camera.SetZoomLevel(TitleZoom);
+        _hud.MenuPanel.Open(_saves, isTitle: true);
+    }
+
+    private void Quit()
+    {
+        SaveAutomatically();
+        GetTree().Quit();
+    }
+
+    public override void _Notification(int what)
+    {
+        // The window is about to close.
+        if (what == NotificationWMCloseRequest) SaveAutomatically();
+    }
+
+    private static void ApplyFullscreen()
+    {
+        if (Settings.IsTemporary) return;
+        DisplayServer.WindowSetMode(Settings.IsFullscreen ? DisplayServer.WindowMode.Fullscreen : DisplayServer.WindowMode.Windowed);
+    }
+
     /// <summary>Opens or closes the choice of a homeland. Time stands still meanwhile.</summary>
     private void ChooseNewWorld()
     {
-        NewGamePanel panel = _hud.NewGamePanel;
-        if (panel.Visible)
+        // The menu below it stays open.
+        if (_hud.MenuPanel.Visible)
         {
-            panel.Visible = false;
-            if (_isPausedForChoice && _clock.Speed == GameSpeed.Paused) SetSpeed(_speedBeforePause);
-            _isPausedForChoice = false;
+            if (_hud.NewGamePanel.Visible) _hud.NewGamePanel.Visible = false;
+            else _hud.NewGamePanel.Open();
             return;
         }
-        _isPausedForChoice = _clock.Speed != GameSpeed.Paused;
+        if (Close(_hud.NewGamePanel)) return;
+        PauseForChoice();
+        _hud.NewGamePanel.Open();
+    }
+
+    private void ToggleGoals()
+    {
+        if (!Close(_hud.GoalsPanel)) ShowGoals(null);
+    }
+
+    /// <param name="reached">The goal to celebrate, or null.</param>
+    private void ShowGoals(VictoryGoal? reached)
+    {
+        PauseForChoice();
+        _hud.GoalsPanel.Open(_game, reached);
+    }
+
+    private void PauseForChoice()
+    {
+        if (_clock.Speed == GameSpeed.Paused) return;
+        _isPausedForChoice = true;
         SetSpeed(GameSpeed.Paused);
-        panel.Open();
+    }
+
+    /// <summary>Hides a panel that covers the game, and lets time go on if it stopped for it.</summary>
+    /// <returns>False if it was not open.</returns>
+    private bool Close(Control panel)
+    {
+        if (!panel.Visible) return false;
+        panel.Visible = false;
+        if (_isPausedForChoice && _clock.Speed == GameSpeed.Paused) SetSpeed(_speedBeforePause);
+        _isPausedForChoice = false;
+        return true;
     }
 
     private void StartNewWorld(Biome home, bool hasDisasters, int? seed)
     {
+        SaveAutomatically();
         _hud.NewGamePanel.Visible = false;
         _isPausedForChoice = false;
         StartGame(GameState.NewGame(seed ?? RandomSeed(), home, hasDisasters));
@@ -338,8 +480,14 @@ public partial class Main : Node2D
     {
         _hud.EndPanel.Cause = "";
         _game = game;
+        if (_isTitle) _camera.SetZoomLevel(GameCamera.DefaultZoomLevel);
+        _isTitle = false;
+        _savedSeason = Season(game);
+        _hud.MenuPanel.Visible = false;
         _isTalkOpen = false;
         _isPausedForTalk = false;
+        _isPausedForChoice = false;
+        _hud.GoalsPanel.Visible = false;
         Deselect();
         _preview.Stop();
         _world?.QueueFree();
@@ -353,8 +501,14 @@ public partial class Main : Node2D
     private void ShowState()
     {
         _world?.ShowState(_game, _structureId, _isCampSelected, _neighborId);
-        ShowNews(_game.TakeNews());
+        IReadOnlyList<News> news = _game.TakeNews();
+        if (!_isTitle)
+        {
+            _audio.Play(news);
+            ShowNews(news);
+        }
         _hud.ShowState(_game, _clock.Speed, _preview.Kind, _personId, _structureId, _enemyId, _squadId, _isCampSelected, _neighborId, _caravanPostId, _campaignTargetId, _settledCampaignId, _vassalId, _isLordSelected, _column, _settlement);
+        _hud.IsTitle = _isTitle;
     }
 
     /// <summary>The part of the world the screen currently shows.</summary>
@@ -630,7 +784,11 @@ public partial class Main : Node2D
         // The preview may be one frame old, so the place directly under the mouse counts.
         _preview.Start(kind);
         ShowPreview(0);
-        if (_game.TryBuild(kind, _preview.Tile) == PlacementResult.Ok) Cancel();
+        if (_game.TryBuild(kind, _preview.Tile) != PlacementResult.Ok) return;
+        _audio.Play(Effect.Place);
+        // A wall consists of many pieces, everything else can be repeated with Shift.
+        if (kind == StructureKind.Wall || Input.IsKeyPressed(Key.Shift)) ShowState();
+        else Cancel();
     }
 
     private void SetProduct(Simulation.Economy.Resource product)
@@ -692,6 +850,7 @@ public partial class Main : Node2D
                 else if (item is HelpRequested or AllianceOffered) ShowMessenger();
                 else ShowArmy();
             }
+            if (item is GoalReached goal) ShowGoals(goal.Goal);
             if (item is BecameVassal)
             {
                 SetSpeed(GameSpeed.Paused);
@@ -1033,11 +1192,36 @@ public partial class Main : Node2D
 
     /// <summary>A lost game must not overwrite the last good save.</summary>
     private void Save() =>
-        _hud.ShowMessage(_game.IsLost ? L.T("A lost game is not saved.") : _saveFile.TrySave(_game) ?? L.T("Saved"));
+        _hud.ShowMessage(_game.IsLost ? L.T("A lost game is not saved.") : _saves.Quick.TrySave(_game) ?? L.T("Saved"));
 
-    private void Load()
+    private void SaveInSlot(SaveFile file)
     {
-        string? error = _saveFile.TryLoad(out GameState? game);
+        if (_game.IsLost || file.TrySave(_game) is not { } error)
+        {
+            Close(_hud.MenuPanel);
+            _hud.ShowMessage(_game.IsLost ? L.T("A lost game is not saved.") : L.T("Saved"));
+        }
+        else _hud.MenuPanel.ShowError(error);
+    }
+
+    private static long Season(GameState game) => game.Date.Tick / GameDate.TicksPerSeason;
+
+    /// <summary>At the start of every season and whenever a game is left. Only speaks up if something goes wrong.</summary>
+    private void SaveAutomatically()
+    {
+        if (_isTitle || _game is not { IsLost: false, Date.Tick: > 0 }) return;
+        _savedSeason = Season(_game);
+        if (_saves.Auto.TrySave(_game) is { } error) _hud.ShowMessage(error);
+    }
+
+    private void Load(SaveFile file)
+    {
+        string? error = file.TryLoad(out GameState? game);
+        if (error is not null && _hud.MenuPanel.Visible)
+        {
+            _hud.MenuPanel.ShowError(error);
+            return;
+        }
         if (game is not null)
         {
             StartGame(game);

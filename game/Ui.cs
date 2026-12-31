@@ -1,3 +1,4 @@
+using System;
 using Godot;
 
 namespace Crownless;
@@ -13,6 +14,9 @@ public static class Ui
     /// <summary>Colours of foreign kingdoms, by number. Your own realm can have none of them.</summary>
     public static readonly Color[] KingdomColors = [Color.FromHtml("f07f1f"), Color.FromHtml("d9dde2")];
 
+    /// <summary>Some button was pressed, so that it can click.</summary>
+    public static event Action? ButtonPressed;
+
     private static readonly StyleBoxFlat PanelStyle = CreatePanelStyle();
 
     /// <summary>Fills a panel with stacked rows and some margin.</summary>
@@ -24,6 +28,23 @@ public static class Ui
         var rows = new VBoxContainer();
         margin.AddChild(rows);
         panel.AddChild(margin);
+        return rows;
+    }
+
+    /// <summary>Darkens the whole screen, catches all clicks and puts a panel in the middle. Hidden at first.</summary>
+    /// <returns>The rows of the panel.</returns>
+    public static VBoxContainer AddOverlay(ColorRect cover)
+    {
+        cover.Color = new Color(0, 0, 0, 0.6f);
+        cover.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        cover.Visible = false;
+        var center = new CenterContainer();
+        cover.AddChild(center);
+        center.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        var panel = new PanelContainer();
+        center.AddChild(panel);
+        VBoxContainer rows = AddRows(panel);
+        rows.AddThemeConstantOverride("separation", 8);
         return rows;
     }
 
@@ -53,6 +74,7 @@ public static class Ui
     {
         // Without focus, otherwise the space bar would trigger the last clicked button.
         var button = new Button { Text = text, FocusMode = Control.FocusModeEnum.None };
+        button.Pressed += () => ButtonPressed?.Invoke();
         parent.AddChild(button);
         return button;
     }

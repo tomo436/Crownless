@@ -20,6 +20,8 @@ internal static class JobAssignment
         StructureKind.Quarry,
         StructureKind.Mine,
         StructureKind.Smithy,
+        StructureKind.Weaver,
+        StructureKind.Pasture,
     ];
 
     public static void Update(GameState game)

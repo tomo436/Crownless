@@ -120,6 +120,8 @@ public static class Sprites
         Show(sprite, sheet, StructureSize, row, column, visiblePart);
     }
 
+    public static void ShowWallTop(Sprite2D sprite, float visiblePart) => Show(sprite, DrawnBuildings.WallTop, StructureSize, row: 1, column: 1, visiblePart);
+
     /// <summary>The leader's house in the capital of a realm.</summary>
     public static void ShowRoyalHall(Sprite2D sprite) => Show(sprite, "buildings/royal_halls", StructureSize, row: 2, column: 8);
 
@@ -264,6 +266,20 @@ public static class Sprites
             "..OOO.."),
         Position = new Vector2(0.5f, -CharacterSize - 4.5f),
         ZIndex = 1,
+    };
+
+    /// <summary>A sheep looking to the right. The reference point is at the bottom centre.</summary>
+    public static Sprite2D CreateSheep() => new()
+    {
+        Texture = Draw(
+            "..OOOOO...",
+            ".OWWWWWOO.",
+            "OWWWWWWOOO",
+            "OWWWWWWOOO",
+            ".OWWWWWOO.",
+            "..OOOOO...",
+            "..O...O..."),
+        Offset = new Vector2(0, -3.5f),
     };
 
     /// <summary>Banner of a realm. The reference point is at the bottom centre.</summary>

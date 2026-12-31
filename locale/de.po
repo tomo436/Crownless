@@ -479,12 +479,6 @@ msgstr "Ja, Vasall werden!"
 msgid "Submit"
 msgstr "Sich unterwerfen"
 
-msgid "Space: pause   1 2 3: speed   WASD, right drag: move   Wheel: zoom   H: village   M: alarm   K: map\n"
-msgstr "Leertaste: Pause   1 2 3: Tempo   WASD, rechts ziehen: bewegen   Mausrad: Zoom   H: Dorf   M: Alarm   K: Karte\n"
-
-msgid "Click: inspect   Right click: send or attack   Esc: cancel   F5: save   F9: load   N: new world"
-msgstr "Klick: ansehen   Rechtsklick: schicken oder angreifen   Esc: abbrechen   F5: speichern   F9: laden   N: neue Welt"
-
 msgid "Year {0}, {1}, day {2} of {3}   (world {4})"
 msgstr "Jahr {0}, {1}, Tag {2} von {3}   (Welt {4})"
 
@@ -904,9 +898,6 @@ msgstr "Gefangene aus Dörfern: {0}"
 
 msgid "Realm of {0}, vassals: {1}"
 msgstr "Reich {0}, Vasallen: {1}"
-
-msgid "Goals\n"
-msgstr "Ziele\n"
 
 msgid "Vassal of {0}, tribute in {1}"
 msgstr "Vasall von {0}, Tribut in {1}"
@@ -3725,3 +3716,243 @@ msgstr "Ohne Kinder erbt die angetraute Person die Führung."
 
 msgid "Their children inherit the leadership."
 msgstr "Ihre Kinder erben die Führung."
+
+msgid "Your goals"
+msgstr "Deine Ziele"
+
+msgid "Victory!"
+msgstr "Sieg!"
+
+msgid "Reach one of them to win. You may keep playing afterwards and go for the others."
+msgstr "Erreiche eines davon, um zu gewinnen. Danach kannst du weiterspielen und auch die anderen angehen."
+
+msgid "{0}: reached in year {1}"
+msgstr "{0}: erreicht in Jahr {1}"
+
+msgid "Keep playing"
+msgstr "Weiterspielen"
+
+msgid "How to win the game, and how far you are (G)"
+msgstr "Wie du das Spiel gewinnst und wie weit du bist (G)"
+
+msgid "Next steps\n"
+msgstr "Nächste Schritte\n"
+
+msgid "Goals"
+msgstr "Ziele"
+
+msgid "Goals: {0} of {1} reached"
+msgstr "Ziele: {0} von {1} erreicht"
+
+msgid "Goals reached: {0}\n"
+msgstr "Erreichte Ziele: {0}\n"
+
+msgid "Your own kingdom"
+msgstr "Dein eigenes Königreich"
+
+msgid "The richest town"
+msgstr "Die reichste Stadt"
+
+msgid "All realms united"
+msgstr "Alle Reiche vereint"
+
+msgid "A handful of people by a campfire have become a kingdom. You serve nobody, and three villages follow you."
+msgstr "Aus einer Handvoll Leuten am Lagerfeuer ist ein Königreich geworden. Du dienst niemandem, und drei Dörfer folgen dir."
+
+msgid "Merchants tell of your storage houses in every village. No place in the world is wealthier than yours."
+msgstr "In jedem Dorf erzählen die Händler von deinen Lagern. Kein Ort der Welt ist wohlhabender als deiner."
+
+msgid "No foreign banner flies any more. From the snow to the desert everyone stands by you."
+msgstr "Kein fremdes Banner weht mehr. Vom Schnee bis in die Wüste stehen alle zu dir."
+
+msgid "Have {0} vassals and serve no lord.\n"
+msgstr "Habe {0} Vasallen und diene keinem Lehnsherrn.\n"
+
+msgid "Vassals: {0} of {1}"
+msgstr "Vasallen: {0} von {1}"
+
+msgid ", but you serve a lord"
+msgstr ", aber du dienst einem Lehnsherrn"
+
+msgid "Own the most valuable goods of all villages at {0} new years in a row, worth at least {1} gold.\n"
+msgstr "Besitze an {0} Neujahrstagen in Folge die wertvollsten Waren aller Dörfer, mindestens {1} Gold wert.\n"
+
+msgid "Your goods: {0} gold."
+msgstr "Deine Waren: {0} Gold."
+
+msgid "Richest neighbour: {0} with {1}."
+msgstr "Reichster Nachbar: {0} mit {1}."
+
+msgid "New years so far: {0} of {1}"
+msgstr "Neujahrstage bisher: {0} von {1}"
+
+msgid "Lead a kingdom while no foreign kingdom is left and every village is your vassal or ally.\n"
+msgstr "Führe ein Königreich, während kein fremdes mehr besteht und jedes Dorf dein Vasall oder Verbündeter ist.\n"
+
+msgid "Villages on your side: {0} of {1}. Foreign kingdoms: {2}"
+msgstr "Dörfer auf deiner Seite: {0} von {1}. Fremde Königreiche: {2}"
+
+msgid "Goal reached: {0}!"
+msgstr "Ziel erreicht: {0}!"
+
+msgid "The goals in the save game are invalid."
+msgstr "Die Ziele im Spielstand sind ungültig."
+
+msgid "Residents with a seat: {0:P0}"
+msgstr "Einwohner mit Sitzplatz: {0:P0}"
+
+msgid "Wool"
+msgstr "Wolle"
+
+msgid "Townhouse"
+msgstr "Stadthaus"
+
+msgid "Pasture"
+msgstr "Weide"
+
+msgid "Weaver"
+msgstr "Weberei"
+
+msgid "Chapel"
+msgstr "Kapelle"
+
+msgid "Watchtower"
+msgstr "Wachturm"
+
+msgid "Wall"
+msgstr "Mauer"
+
+msgid ""
+"Housing for 8 people.\n"
+"Stone walls do not burn."
+msgstr ""
+"Wohnraum für 8 Personen.\n"
+"Steinwände brennen nicht."
+
+msgid ""
+"Sheep graze around it and are\n"
+"shorn from spring to autumn."
+msgstr ""
+"Ringsum grasen Schafe. Geschoren\n"
+"wird von Frühling bis Herbst."
+
+msgid ""
+"Turns 2 wool into 1 piece of\n"
+"clothing, for the winter or\n"
+"for sale."
+msgstr ""
+"Macht aus 2 Wolle 1 Kleidungsstück,\n"
+"für den Winter oder zum\n"
+"Verkaufen."
+
+msgid ""
+"Makes up to {0} residents\n"
+"more content."
+msgstr ""
+"Macht bis zu {0} Einwohner\n"
+"zufriedener."
+
+msgid ""
+"Shoots at attackers up to {0} tiles\n"
+"away while residents are near."
+msgstr ""
+"Schießt auf Angreifer bis {0} Felder\n"
+"weit, solange Einwohner nah sind."
+
+msgid ""
+"Forces attackers to take a detour.\n"
+"A gate always has to stay open."
+msgstr ""
+"Zwingt Angreifer zu einem Umweg.\n"
+"Ein Tor muss immer offen bleiben."
+
+msgid "{0} stone"
+msgstr "{0} Stein"
+
+msgid "Menu"
+msgstr "Menü"
+
+msgid "Back"
+msgstr "Zurück"
+
+msgid "From a campfire to a kingdom"
+msgstr "Vom Lagerfeuer zum Königreich"
+
+msgid "Continue"
+msgstr "Fortsetzen"
+
+msgid "Back to the game"
+msgstr "Zurück zum Spiel"
+
+msgid "Save game"
+msgstr "Spiel speichern"
+
+msgid "New game"
+msgstr "Neues Spiel"
+
+msgid "Settings"
+msgstr "Einstellungen"
+
+msgid "Licences"
+msgstr "Lizenzen"
+
+msgid "Main menu"
+msgstr "Hauptmenü"
+
+msgid "Quit"
+msgstr "Beenden"
+
+msgid "Version {0}"
+msgstr "Version {0}"
+
+msgid "empty"
+msgstr "leer"
+
+msgid "not readable"
+msgstr "nicht lesbar"
+
+msgid "Year {0}, {1}   {2}, residents: {3}   ({4:g})"
+msgstr "Jahr {0}, {1}   {2}, Einwohner: {3}   ({4:g})"
+
+msgid "{0}: click again to overwrite"
+msgstr "{0}: zum Überschreiben erneut klicken"
+
+msgid "The game saves itself at the start of every season and when you leave."
+msgstr "Das Spiel speichert selbst zu Beginn jeder Jahreszeit und beim Verlassen."
+
+msgid "Quick save (F5)"
+msgstr "Schnellspeicher (F5)"
+
+msgid "Automatic"
+msgstr "Automatisch"
+
+msgid "Slot {0}"
+msgstr "Platz {0}"
+
+msgid "Fullscreen: on"
+msgstr "Vollbild: an"
+
+msgid "Fullscreen: off"
+msgstr "Vollbild: aus"
+
+msgid "Music"
+msgstr "Musik"
+
+msgid "Sounds"
+msgstr "Geräusche"
+
+msgid ""
+"The pictures were made with PixelLab (AI) or are drawn by the game, all music and sounds are created by the game.\n"
+"The game stores everything on your computer and transmits nothing."
+msgstr ""
+"Die Bilder wurden mit PixelLab (KI) erstellt oder werden vom Spiel gezeichnet, Musik und Geräusche erzeugt das Spiel selbst.\n"
+"Das Spiel speichert alles auf deinem Computer und überträgt nichts."
+
+msgid "Space: pause   1 2 3: speed   WASD, right drag: move   Wheel: zoom   H: village   Esc: cancel, menu\n"
+msgstr "Leertaste: Pause   1 2 3: Tempo   WASD, rechts ziehen: bewegen   Mausrad: Zoom   H: Dorf   Esc: abbrechen, Menü\n"
+
+msgid "Click: inspect   Right click: send or attack   M: alarm   K: map   G: goals   N: new world\n"
+msgstr "Klick: ansehen   Rechtsklick: schicken, angreifen   M: Alarm   K: Karte   G: Ziele   N: neue Welt\n"
+
+msgid "B: build menu   Shift: build several   F5: save   F9: load"
+msgstr "B: Baumenü   Umschalt: mehrere bauen   F5: speichern   F9: laden"

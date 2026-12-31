@@ -42,6 +42,9 @@ internal sealed class Player(GameState game, params StructureKind[] plan)
     private const int MaxSites = 2;
     private const int ResidentsForWorkshop = 12;
     private const int ResidentsForHealer = 20;
+    private const int ResidentsForWool = 16;
+    private const int ResidentsForChapel = 25;
+    private const int ResidentsPerTower = 18;
     private const int GrainPerBakery = 200;
     private const int FarmsPerBakery = 3;
 
@@ -67,6 +70,9 @@ internal sealed class Player(GameState game, params StructureKind[] plan)
 
     /// <summary>Digs wells next to the fields and builds a house for a healer before disasters come.</summary>
     public bool Prepares { get; init; } = true;
+
+    /// <summary>Quarries stone for townhouses, a chapel and watchtowers, and makes clothing from the wool of its own sheep.</summary>
+    public bool Urbanizes { get; init; }
 
     /// <summary>Buys nothing while serving a lord.</summary>
     public bool Saves { get; init; }
@@ -103,7 +109,7 @@ internal sealed class Player(GameState game, params StructureKind[] plan)
             }
             if (Expands && _plan.Count == 0 && game.Date.Tick % TicksBetweenPlans == 0 && FindNeed() is { } need) _plan.Enqueue(need);
             if (Expands && game.Date.Tick % TicksBetweenPlans == 0) SecureFuel();
-            if (game.Successor is null && game.Residents.FirstOrDefault(r => r is { IsLeader: false, IsChild: false }) is { } heir) game.NameSuccessor(heir);
+            if (game.Successor is null && game.Residents.FirstOrDefault(r => r is { IsLeader: false, IsChild: false, IsLevy: false }) is { } heir) game.NameSuccessor(heir);
             if (Expands && game.Date.Tick % TicksBetweenPlans == 0 && game.Residents.FirstOrDefault(r => game.CheckMarriage(r) == MarriageProblem.None && r.IsFemale != game.Leader!.IsFemale) is { } partner) game.TryMarry(partner);
             if (Recruits) Recruit();
             if (Defends) TrainSoldiers();
@@ -132,7 +138,7 @@ internal sealed class Player(GameState game, params StructureKind[] plan)
     private (Resource Resource, int Reserve)[] Surplus =>
     [
         (Resource.Wood, 60), (Resource.Coal, Provisions.CoalForWinter(game.Residents.Count) + 20),
-        (Resource.Stone, 30), (Resource.Bread, FoodReserve * game.Residents.Count), (Resource.Meat, FoodReserve * game.Residents.Count),
+        (Resource.Clothes, game.Residents.Count), (Resource.Stone, 30), (Resource.Bread, FoodReserve * game.Residents.Count), (Resource.Meat, FoodReserve * game.Residents.Count),
     ];
 
     /// <summary>What is not available at home and is bought on the way with the earned gold.</summary>
@@ -205,10 +211,20 @@ internal sealed class Player(GameState game, params StructureKind[] plan)
         if (needsFood && !game.Map.Structures.Any(s => s.Kind == StructureKind.HunterLodge && game.Residents.All(r => r.EmployerId != s.Id)) && FindHuntingGround() is not null) return StructureKind.HunterLodge;
         if (Count(StructureKind.Woodcutter) * ResidentsPerWoodcutter < residents) return StructureKind.Woodcutter;
         if (Count(StructureKind.CharcoalKiln) * ResidentsPerKiln < residents) return StructureKind.CharcoalKiln;
-        if (game.Housing <= residents) return StructureKind.Hut;
+        if (Urbanizes && FindTownNeed(residents) is { } need) return need;
+        if (game.Housing <= residents) return Urbanizes && CanAfford(StructureKind.Townhouse) ? StructureKind.Townhouse : StructureKind.Hut;
         if (!Prepares || game.Date.Year < 2) return NeedForDefense(residents);
         if (game.Map.Structures.Any(s => NeedsWell(s))) return StructureKind.Well;
         return residents >= ResidentsForHealer && Count(StructureKind.Healer) == 0 ? StructureKind.Healer : NeedForDefense(residents);
+    }
+
+    private StructureKind? FindTownNeed(int residents)
+    {
+        if (residents >= ResidentsForSoldiers && Count(StructureKind.Quarry) == 0) return StructureKind.Quarry;
+        if (residents >= ResidentsForWool && Count(StructureKind.Pasture) == 0) return StructureKind.Pasture;
+        if (residents >= ResidentsForWool && Count(StructureKind.Weaver) == 0) return StructureKind.Weaver;
+        if (residents >= ResidentsPerTower * (Count(StructureKind.Watchtower) + 1)) return StructureKind.Watchtower;
+        return residents >= ResidentsForChapel && Count(StructureKind.Chapel) * GameState.SeatsPerChapel < residents ? StructureKind.Chapel : null;
     }
 
     /// <summary>Poor soil needs more fields for the same number of people.</summary>

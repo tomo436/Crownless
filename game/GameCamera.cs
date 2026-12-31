@@ -7,7 +7,7 @@ namespace Crownless;
 public partial class GameCamera : Camera2D
 {
     private const float PixelsPerSecond = 900f;
-    private const int DefaultZoomLevel = 5;
+    public const int DefaultZoomLevel = 5;
 
     // Whole numbers only from 1 on, so that all pixels stay the same size.
     private static readonly float[] ZoomLevels = [0.25f, 0.5f, 1f, 2f, 3f, 4f, 6f, 8f];

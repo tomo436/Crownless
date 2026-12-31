@@ -7,9 +7,26 @@ using Godot;
 namespace Crownless;
 
 /// <summary>Saves the game as a file on the player's computer. Nothing is transmitted.</summary>
-public sealed class SaveFile(string path)
+/// <param name="number">Number of the place in the list, or 0.</param>
+public sealed class SaveFile(string path, int number = 0)
 {
-    public static string DefaultPath => ProjectSettings.GlobalizePath("user://saves/savegame.json");
+    public int Number => number;
+
+    /// <summary>When the file was written, or null if there is none.</summary>
+    public DateTime? SavedAt => File.Exists(path) ? File.GetLastWriteTime(path) : null;
+
+    /// <returns>What is saved here, or null if the file is missing or damaged.</returns>
+    public SaveSummary? ReadSummary()
+    {
+        try
+        {
+            return File.Exists(path) ? SaveSummary.Read(File.ReadAllText(path)) : null;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            return null;
+        }
+    }
 
     /// <returns>An error message, or null if everything worked.</returns>
     public string? TrySave(GameState state)

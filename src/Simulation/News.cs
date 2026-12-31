@@ -10,6 +10,9 @@ namespace Crownless.Simulation;
 /// <summary>Something the player should learn about.</summary>
 public abstract record News;
 
+/// <summary>You have reached a goal and may keep playing.</summary>
+public sealed record GoalReached(Victory.VictoryGoal Goal) : News;
+
 public enum DeathCause
 {
     Hunger,

@@ -73,6 +73,19 @@ func click(main: Node, text: String) -> void:
 		func(b): return b.text == text and b.is_visible_in_tree())
 	await mouse(MOUSE_BUTTON_LEFT, visible[0].get_global_rect().get_center())
 
+# The text in the current language, {0} and so on are replaced by the values.
+func text(english: String, values := []) -> String:
+	return String(TranslationServer.translate(english)).format(values)
+
+# Switches between English and German in the settings of the menu, whose texts depend on the language.
+func switch_language(main: Node) -> void:
+	await click(main, text("Menu"))
+	await click(main, text("Settings"))
+	var language := button_with(main, "Language: English" if TranslationServer.get_locale() == "en" else "Sprache: Deutsch")
+	await mouse(MOUSE_BUTTON_LEFT, language.get_global_rect().get_center())
+	await click(main, text("Back"))
+	await click(main, text("Back to the game"))
+
 func right_click(position: Vector2) -> void:
 	await mouse(MOUSE_BUTTON_RIGHT, position)
 

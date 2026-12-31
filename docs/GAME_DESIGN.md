@@ -175,9 +175,9 @@ Your village can be subjugated too, voluntarily or after a defeat. You pay tribu
 
 ## 9. Victory goals
 
-1. **Own kingdom:** Your place is a capital with several vassals. (proposal: at least 3)
-2. **Richest town:** Your place is the wealthiest in the world. (proposal: two years in a row)
-3. **Unite all realms:** Every capital is conquered or has submitted to you.
+1. **Own kingdom:** Your place is a capital with several vassals. (at least 3, and no lord above you)
+2. **Richest town:** Your place is the wealthiest in the world. (at three new years in a row)
+3. **Unite all realms:** You have your own kingdom, there is no other one, and every inhabited village is your vassal or ally.
 
 You may continue playing after every victory.
 
@@ -239,7 +239,7 @@ You may continue playing after every victory.
 | 0.4 | Lords and vassals | done on 2026-12-31 |
 | 0.5 | Alliances, wars between AI kingdoms, kingdoms falling apart, newly founded villages | done on 2026-12-31 |
 | 0.6 | Births, families, dynasty, diseases and disasters, starting in snow or desert | done on 2026-12-31 |
-| 1.0 | Victory goals, large towns, balancing, sound, menus | open |
+| 1.0 | Victory goals, large towns, balancing, sound, menus | done on 2026-12-31 |
 | Later | Hand-made maps, more types of troops, possibly multiplayer | open |
 
 ### Version 0.1: Village and winter
@@ -488,6 +488,55 @@ Not included: victory goals, main menu and sound (1.0), illness and disasters in
 **Greatest risk:** Disasters that kill a village without a way out. That is why whole games were measured with and without them, and with a prepared and an unprepared player.
 
 **New graphics:** Well, healer, flames, snow and the sign of illness are drawn by the game. Children are the adult figures at a smaller size.
+
+### Version 1.0: The whole game
+
+**Goal:** The game has something to strive for, holds up when the village becomes a town, and feels finished from the first menu to the victory.
+
+Included:
+
+- The three victory goals of section 9, with progress at any time and endless play afterwards
+- Buildings for large towns: townhouse, pasture, weaver, chapel, watchtower and wall
+- Main menu, menu during the game, save slots, automatic saves, settings and licences
+- Music and sounds
+- Balancing in whole games
+
+Not included: hand-made maps, more types of troops, siege engines, multiplayer (later), a published build for download.
+
+**Done when:** You can start the game without any options, win it in more than one way, save and come back later, and a town of 500 people runs smoothly.
+
+**Decided** (2026-12-31, by Claude, open to change)
+
+- **Victory does not end the game.** Every goal is celebrated once, and you may go for the others.
+- **Allies count for uniting the realms.** Otherwise the goal would force you to break alliances.
+- **Wool is a new good** instead of clothing straight from the pasture. This keeps the chain visible, and wool can be sold.
+- **Music and sounds are created by the game.** Nothing has to be downloaded, licensed or credited.
+- **The game saves by itself** at the start of every season and when you leave, in a place of its own. It never overwrites your slots.
+
+**Rules (all proposals)**
+
+- **Own kingdom:** Three vassals and no lord.
+- **Richest town:** At three new years in a row your goods are worth more than those of any other village, and at least 1500 gold.
+- **Townhouse:** Housing for 8 for 15 wood and 20 stone. Like chapel and watchtower it does not burn.
+- **Wool:** Sheep around the pasture are shorn from spring to autumn. A weaver turns 2 wool into 1 piece of clothing.
+- **Chapel:** Seats for 60 people, who are up to 10 points more content.
+- **Watchtower:** Shoots at attackers within 9 tiles as long as a healthy grown resident is within 20 tiles.
+- **Wall:** Pieces of 2 by 2 tiles for 4 stone that block the way. One opening always has to remain, because every place has to stay reachable. That is why there are no siege engines: attackers take the way through the gate.
+- **Storage:** Woodcutters and quarries stop at larger supplies when the town is larger.
+- **Large towns are feared:** From 50 residents on, kingdoms call up more people against you, up to twice as many and at most 50.
+- **Save games from 0.1 on** can still be loaded.
+
+**Build steps**
+
+1. Victory goals (done on 2026-12-31)
+2. Large towns (done on 2026-12-31)
+3. Menus, save slots and settings (done on 2026-12-31)
+4. Music and sounds (done on 2026-12-31)
+5. Balancing in whole games, documentation (done on 2026-12-31)
+
+**Greatest risk:** A town that has outgrown every danger. Whole games showed exactly that, so kingdoms now raise larger armies against large towns.
+
+**New graphics:** The six new buildings, sheep and arrows are drawn by the game.
 
 ## 13. Greatest risks
 

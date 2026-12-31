@@ -6,7 +6,8 @@ namespace Crownless.Simulation.People;
 
 /// <summary>What acts on everyone in the village alike.</summary>
 /// <param name="IsThirsty">Desert drought without a well.</param>
-internal readonly record struct Surroundings(GameDate Date, Biome Climate = Biome.Grassland, bool IsStorm = false, bool IsThirsty = false);
+/// <param name="Solace">Share of the people who find a seat in a chapel, from 0 to 1.</param>
+internal readonly record struct Surroundings(GameDate Date, Biome Climate = Biome.Grassland, bool IsStorm = false, bool IsThirsty = false, float Solace = 0);
 
 /// <summary>Changes hunger, warmth, health and contentment with every tick.</summary>
 internal static class Needs
@@ -28,6 +29,10 @@ internal static class Needs
     private const float WellAbove = 30f;
     private const float SicklyFactor = 1.5f;
     private const float SaltBonus = 10f;
+    private const float ChapelBonus = 10f;
+
+    /// <summary>So many people find solace in one chapel.</summary>
+    public const int SeatsPerChapel = 60;
     private const float ChildAppetite = 0.5f;
 
     /// <summary>With warm clothing people cool down only half as fast in winter.</summary>
@@ -56,7 +61,7 @@ internal static class Needs
         bool isWell = resident.Satiety > WellAbove && resident.Warmth > WellAbove && suffering == 0;
         resident.Health = Clamp(resident.Health - damage + (isWell ? PerTick(DaysToHeal) : 0));
 
-        float mood = 0.4f * resident.Satiety + 0.3f * resident.Warmth + 0.3f * resident.Health - (hasHome ? 0 : HomelessPenalty) + (resident.HasSaltedFood ? SaltBonus : 0);
+        float mood = 0.4f * resident.Satiety + 0.3f * resident.Warmth + 0.3f * resident.Health - (hasHome ? 0 : HomelessPenalty) + (resident.HasSaltedFood ? SaltBonus : 0) + ChapelBonus * place.Solace;
         resident.Contentment = Clamp(resident.Contentment + Math.Clamp(mood - resident.Contentment, -ContentmentPerTick, ContentmentPerTick));
 
         if (resident.Health > 0) return null;

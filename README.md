@@ -4,11 +4,12 @@ A medieval village and kingdom builder in pixel art, made with Godot and C#. Sta
 
 ![A village in Crownless](docs/screenshot.png)
 
-**Status:** Version 0.6, playable but unfinished. Single player against the AI, entirely offline.
+**Status:** Version 1.0, everything planned for the first full version is in the game. Single player against the AI, entirely offline.
 
 ## What is in the game
 
-- **Village:** 15 kinds of buildings to place, residents with names, traits and needs, jobs with priorities, short production chains
+- **Goals:** found your own kingdom, own the richest town or unite all realms, and keep playing afterwards
+- **Village:** 21 kinds of buildings to place, from huts to a walled town of several hundred people, residents with names, traits and needs, jobs with priorities, short production chains
 - **Seasons:** sowing in spring, harvest in autumn and winters in which people freeze without coal
 - **People:** persuade wanderers with offers and promises, lose the game without an heir
 - **Families:** weddings, births, children who grow up and inherit the leadership, old age
@@ -17,6 +18,7 @@ A medieval village and kingdom builder in pixel art, made with Godot and C#. Sta
 - **World:** a homeland in grassland, snow or desert, four biomes and five to ten villages that grow, starve, trade and send out settlers without you
 - **Trade:** travelling merchants, caravans with escorts, prices that follow supply
 - **Politics:** campaigns, vassals, daughter villages, tribute, loyalty and revolts, foreign kingdoms with rulers, envoys, armies and wars against each other, alliances with a duty to help on both sides
+- **Music and sounds:** composed and created by the game itself, there are no sound files
 
 ## Getting started
 
@@ -35,7 +37,7 @@ godot --path .
 
 You can also open the folder in the Godot editor and press F5.
 
-The game starts in English. The **DE** button at the top left switches to German, **EN** back to English.
+The game starts in English. **Settings** in the menu switches to German and back, and also holds the volumes and fullscreen.
 
 ## Controls
 
@@ -50,19 +52,23 @@ The game starts in English. The **DE** button at the top left switches to German
 | H | Jump to the village |
 | M | Alarm: call the militia or give the all-clear |
 | K | Overview map |
-| Esc | Cancel or close |
+| G | Your goals |
+| B | Show or hide the build menu |
+| Shift while building | Place several buildings of the same kind (walls always) |
+| Esc | Cancel or close, otherwise the menu: save slots, settings, licences |
 | F5, F9 | Save, load |
-| N | Found a new village: homeland, disasters and world number (discards the current game unless you saved it) |
+| N | Found a new village: homeland, disasters and world number (the current game is saved automatically first) |
 
 ## Project structure
 
 | Folder | Content |
 |---|---|
 | `src/Simulation` | All rules of the game in plain C#, without Godot |
+| `src/Sound` | Music and sounds, created from numbers in plain C# |
 | `game` | Presentation and input in Godot |
 | `locale` | German translation, the English texts in the code are the keys |
 | `assets` | Graphics, listed in [docs/ASSETS.md](docs/ASSETS.md) |
-| `tests/Simulation.Tests` | Tests of the rules, the performance and the translation |
+| `tests/Simulation.Tests` | Tests of the rules, the performance, the sounds and the translation |
 | `tests/Game` | Checks that play the real game with simulated input |
 | `docs` | [Design document and roadmap](docs/GAME_DESIGN.md), [development log](docs/DEVLOG.md), [asset list](docs/ASSETS.md), [prompts for graphics](docs/ASSET_PROMPTS.md) |
 
@@ -75,9 +81,9 @@ dotnet test tests/Simulation.Tests
 godot --path . --script tests/Game/controls.gd -- --seed=42 --save=C:/Temp/test.json
 ```
 
-Every file in `tests/Game` names its own call at the top. The checks overwrite the save game given with `--save`, so do not use your own.
+Every file in `tests/Game` names its own call at the top. The checks overwrite the save game given with `--save`, so do not use your own. They run without sound.
 
-Useful options after `--`: `--seed=42` for a certain world, `--home=snow` or `desert`, `--tick=9000` to simulate ahead, `--zoom=0` to `7`, `--map=1`, `--language=de`, `--screenshot=picture.png`.
+Useful options after `--`: `--seed=42` for a certain world, `--home=snow` or `desert`, `--tick=9000` to simulate ahead, `--zoom=0` to `7`, `--map=1`, `--language=de`, `--screenshot=picture.png`. Options that ask for a certain world skip the main menu.
 
 ## Translation
 

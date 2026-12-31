@@ -509,3 +509,40 @@ All code, tests and documents are now in English. The game speaks English and Ge
 
 - **A healer pays off:** In 8 worlds each nobody died of an illness with a healer, without one 17 people did.
 - **Small samples:** The numbers show the order of difficulty, not exact shares. Whether a village perishes often depends on a single bad autumn.
+
+## Version 1.0: The whole game
+
+1. Victory goals (done on 2026-12-31)
+2. Large towns: townhouse, pasture, weaver, chapel, watchtower, wall (done on 2026-12-31)
+3. Main menu, save slots, automatic saves, settings, licences (done on 2026-12-31)
+4. Music and sounds (done on 2026-12-31)
+5. Balancing in whole games (done on 2026-12-31)
+
+- **Save games** have version 28. Older ones have reached no goal and own no wool.
+- **A new good can change the whole world:** Giving the neighbours a random supply of wool drew one more random number per village, and five tests that rely on the course of a certain world failed. They now start without wool.
+- **Watchtowers were not the reason for easy victories:** With the new buildings the test player lost 1 of 28 battles for its town instead of 16 of 34. Slower towers changed little (2 of 28), and without any towers it was 2 of 18. The towns had simply outgrown the armies, which were limited to 28 people and to the fighters of the kingdom.
+- **Large towns are feared:** From 50 residents on kingdoms call up to twice as many people, at most 50.
+- **The richest town came too early:** Two new years in a row were enough by the middle of the sixth year on average. Three are required now.
+- **Drawing by scale:** The picture is always laid out for 1280 by 720 and scaled to the window, so that everything keeps its size on large screens.
+- **Sounds nobody listened to:** Tests check that instruments are in tune, that nothing is silent, cut off or too loud, and that loops have no seam. How it sounds has to be judged by a person.
+
+**Measured: large towns in grassland** (test player over eight years in the same 12 worlds, disasters on, militia only, no surrender)
+
+| | Without the new buildings | With them |
+|---|---|---|
+| Worlds lost | 1 | 0 |
+| Residents at the end, average of all worlds | 69 | 100 |
+| Battles for the village won / lost | 16 / 20 | 20 / 10 |
+| Residents who moved away | 122 | 15 |
+| Worlds that became the richest town, average year | 6, year 7.5 | 11, year 6.8 |
+
+**Measured: homelands with the new buildings** (same player, 12 worlds each)
+
+| Homeland | Worlds lost | Residents at the end | Battles won / lost | Richest town |
+|---|---|---|---|---|
+| Grassland | 0 | 100 | 20 / 10 | 11 |
+| Desert | 3 | 72 | 11 / 8 | 6 |
+| Snow | 5 | 52 | 12 / 21 | 8 |
+
+- **Performance:** 502 residents in a town of 158 buildings take 0.2 to 0.7 ms per tick on average on the development computer, depending on the run. The slowest tick took 25 ms. At the highest speed there are 20 ms for every tick.
+- **Not measured:** The goals "your own kingdom" and "unite all realms". The test player conquers nothing, so only tests of the rules and one check in the real game cover them.

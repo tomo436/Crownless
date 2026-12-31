@@ -1,4 +1,6 @@
+using System.Collections.Generic;
 using Crownless.Simulation;
+using Crownless.Simulation.Combat;
 using Crownless.Simulation.Time;
 using Crownless.Simulation.World;
 using Godot;
@@ -24,6 +26,7 @@ public partial class WorldView : Node2D
     private readonly CampaignLayer _campaigns = new();
     private readonly NeighborLayer _neighbors = new();
     private readonly ColumnLayer _columns = new();
+    private readonly ArrowLayer _arrows = new();
 
     public WorldView(WorldMap map)
     {
@@ -72,6 +75,7 @@ public partial class WorldView : Node2D
         objects.AddChild(_campaigns);
         objects.AddChild(_neighbors);
         objects.AddChild(_columns);
+        AddChild(_arrows);
     }
 
     /// <summary>Shows everything that changes at most once per tick.</summary>
@@ -99,6 +103,8 @@ public partial class WorldView : Node2D
         _neighbors.ShowFigures(game, tickFraction);
         _columns.ShowColumns(game, tickFraction, column);
     }
+
+    public void ShowBlows(GameState game, IReadOnlyList<Blow> blows) => _arrows.Add(game, blows);
 
     /// <returns>The number of the animal or bandit at this place in the world, or null.</returns>
     public int? FindEnemyAt(Vector2 worldPosition) => _enemies.FindAt(worldPosition);

@@ -97,6 +97,7 @@ func _initialize() -> void:
 	await tap(KEY_M)
 	var scroll: ScrollContainer = button_with(main, "Squad 1").find_parent("*ScrollContainer*")
 	var zoom: Vector2 = root.get_camera_2d().zoom
+	root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
 	root.size = Vector2i(1280, 120)
 	await frames(5)
 	var list := scroll.get_global_rect()

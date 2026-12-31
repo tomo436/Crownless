@@ -91,7 +91,6 @@ func _initialize() -> void:
 	check("The all-clear leaves the soldiers standing", button(main, "Alarm") != null and button_with(main, "Soldiers 1 (2)") != null and button_with(main, "Squad 2") == null)
 
 	# Discharging
-	await tap(KEY_ESCAPE)
 	await tap(KEY_H)
 	await mouse(MOUSE_BUTTON_LEFT, root.get_canvas_transform() * site)
 	await click(main, "Discharge")

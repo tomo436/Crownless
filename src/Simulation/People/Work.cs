@@ -32,10 +32,13 @@ internal static class Work
     private const int StonePerTrip = 3;
     private const int IronPerTrip = 2;
     private const int GoldPerTrip = 4;
+    private const int WoolPerSheep = 2;
 
     private const int TreeRange = 30;
     private const int HuntRange = 14;
     private const int HuntAttempts = 40;
+    private const int PastureRange = 4;
+    private const int SheepAttempts = 12;
 
     private const int BuildStepTicks = 50;
     private const int HelperBuildSpeed = 1;
@@ -56,15 +59,19 @@ internal static class Work
     private const int MealsPerSalt = 20;
 
     // From these supplies on work rests so that people can do something else.
-    private const int WoodLimit = 150;
+    private const int MinWoodLimit = 150;
+    private const int WoodLimitPerPerson = 2;
     private const int WoodReserve = 10;
     private const float CoalLimitInWinters = 1.5f;
 
     /// <summary>In the desert only the smithy needs coal.</summary>
     private const int MinCoalLimit = 30;
     private const int FoodLimitPerPerson = 25;
-    private const int StoneLimit = 100;
+    private const int MinStoneLimit = 100;
+    private const int StoneLimitPerPerson = 1;
     private const int IronLimit = 50;
+    private const int WoolLimit = 40;
+    private const int MinClothesLimit = 20;
     private const int WeaponLimit = 30;
 
     /// <summary>Is there anything to do for this building right now?</summary>
@@ -72,15 +79,19 @@ internal static class Work
     {
         StructureKind.Workshop => game.Map.Structures.Any(s => !s.IsBuilt),
         StructureKind.Farmhouse => workplace.Fields.Any(f => Farming.NeedsWork(f, game.Date)),
-        StructureKind.Woodcutter => game.Stock[Resource.Wood] < WoodLimit,
+        StructureKind.Woodcutter => game.Stock[Resource.Wood] < Math.Max(MinWoodLimit, WoodLimitPerPerson * game.Residents.Count),
         StructureKind.HunterLodge => game.Stock.Food < FoodLimitPerPerson * Provisions.CountPortions(game) && HasGame(game, workplace),
         StructureKind.CharcoalKiln =>
             IsProcessing(game, workplace)
             || (CanSpareWood(game, workplace) && game.Stock[Resource.Coal] < Math.Max(MinCoalLimit, CoalLimitInWinters * Provisions.CoalForWinter(game))),
         StructureKind.Bakery =>
             IsProcessing(game, workplace) || game.Stock[Resource.Grain] >= Recipe.For(workplace)!.Input.Amount,
-        StructureKind.Quarry => game.Stock[Resource.Stone] < StoneLimit,
+        StructureKind.Quarry => game.Stock[Resource.Stone] < Math.Max(MinStoneLimit, StoneLimitPerPerson * game.Residents.Count),
         StructureKind.Mine => FindMinable(game, workplace).Any(),
+        // The sheep keep their coat in winter.
+        StructureKind.Pasture => game.Date.Season != Season.Winter && game.Stock[Resource.Wool] < WoolLimit,
+        StructureKind.Weaver => IsProcessing(game, workplace)
+            || (game.Stock[Resource.Wool] >= Recipe.For(workplace)!.Input.Amount && game.Stock[Resource.Clothes] < Math.Max(MinClothesLimit, game.Residents.Count)),
         StructureKind.Smithy => GetSmithyProblem(game, workplace) == SmithyProblem.None,
         StructureKind.Healer => game.Residents.Any(Disasters.DiseaseBehavior.NeedsCare),
         _ => false,
@@ -144,6 +155,7 @@ internal static class Work
             StructureKind.Woodcutter => TryChop(game, resident, employer),
             StructureKind.HunterLodge => TryHunt(game, resident, employer),
             StructureKind.Quarry or StructureKind.Mine => HasWork(game, employer) && TryMine(game, resident, employer),
+            StructureKind.Pasture => HasWork(game, employer) && TryShear(game, resident, employer),
             StructureKind.Healer => TryHeal(game, resident),
             _ => recipe is not null && HasWork(game, employer) && TryFetch(game, resident, employer),
         };
@@ -164,6 +176,7 @@ internal static class Work
             TaskKind.Build => BuildStepTicks,
             TaskKind.Extinguish => 30,
             TaskKind.Heal => 60,
+            TaskKind.Shear => 160,
             _ => 5,
         };
         float factor = resident.Traits.Contains(Trait.Diligent) ? DiligentFactor : 1f;
@@ -206,6 +219,9 @@ internal static class Work
             case TaskKind.MineGold when game.Map.GetDeposit(target) == Deposit.Gold:
                 resident.Carrying = new Goods(Resource.Gold, GoldPerTrip);
                 break;
+            case TaskKind.Shear when structure is not null:
+                resident.Carrying = new Goods(Resource.Wool, WoolPerSheep);
+                break;
             case TaskKind.Sow or TaskKind.Harvest when structure is not null:
                 CompleteFieldWork(game, resident, structure, target);
                 break;
@@ -244,7 +260,7 @@ internal static class Work
 
     /// <summary>Activities in which tools help.</summary>
     private static bool IsLabor(TaskKind kind) => kind is TaskKind.ChopTree or TaskKind.Sow or TaskKind.Harvest
-        or TaskKind.Produce or TaskKind.Build or TaskKind.BreakStone or TaskKind.MineIron or TaskKind.MineGold;
+        or TaskKind.Produce or TaskKind.Build or TaskKind.BreakStone or TaskKind.MineIron or TaskKind.MineGold or TaskKind.Shear;
 
     private static void CompleteFieldWork(GameState game, Resident resident, Structure farm, TilePos target)
     {
@@ -342,6 +358,19 @@ internal static class Work
             bool isForest = game.Map.GetTerrain(tile.X, tile.Y) == Terrain.ForestFloor;
             bool isLastTry = i >= HuntAttempts * 3 / 4;
             if ((isForest || isLastTry) && Go(game, resident, [tile], new WorkTask(TaskKind.Hunt, lodge.Id, tile))) return true;
+        }
+        return false;
+    }
+
+    /// <summary>The sheep graze around the pasture.</summary>
+    private static bool TryShear(GameState game, Resident shepherd, Structure pasture)
+    {
+        for (int i = 0; i < SheepAttempts; i++)
+        {
+            var tile = new TilePos(
+                pasture.Position.X + game.Random.Next(-PastureRange, PastureRange + Structure.Size),
+                pasture.Position.Y + game.Random.Next(-PastureRange, PastureRange + Structure.Size));
+            if (game.Map.IsWalkable(tile) && game.IsOnMainland(tile) && Go(game, shepherd, [tile], new WorkTask(TaskKind.Shear, pasture.Id, tile))) return true;
         }
         return false;
     }

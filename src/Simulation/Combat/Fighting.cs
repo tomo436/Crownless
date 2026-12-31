@@ -50,6 +50,7 @@ internal static class Fighting
         if (attacker.AttackCooldown > 0) return true;
 
         attacker.AttackCooldown = attack.Cooldown;
+        game.AddBlow(attacker.Tile, victim.Tile);
         Hit(game, attacker, victim, game.Random.Next(attack.MinDamage, attack.MaxDamage + 1));
         return true;
     }
@@ -97,7 +98,8 @@ internal static class Fighting
         return true;
     }
 
-    private static void Hit(GameState game, Creature attacker, Creature victim, int damage)
+    /// <param name="attacker">Whoever is attacked fights back against them.</param>
+    public static void Hit(GameState game, Creature attacker, Creature victim, int damage)
     {
         // Swordsmen absorb part of the damage with shield and armour.
         if (victim is Resident { Weapon: Weapon.Sword } or Defender { Weapon: Weapon.Sword }) damage = Math.Max(1, (int)(damage * ShieldFactor));

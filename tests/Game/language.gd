@@ -3,10 +3,6 @@
 # godot --path . --script tests/Game/language.gd -- --seed=42 --save=C:/Temp/test.json
 extends "res://tests/Game/game_test.gd"
 
-# The text in the current language, {0} and so on are replaced by the values.
-func text(english: String, values := []) -> String:
-	return String(TranslationServer.translate(english)).format(values)
-
 func building(kind: String, wood: int) -> String:
 	return text(kind) + "\n" + text("{0} wood", [wood])
 
@@ -19,7 +15,7 @@ func _initialize() -> void:
 	check("The hint is English", label_with(main, "Click to build") != null or label_with(main, "no free space") != null)
 	await shot("language_english")
 
-	await click(main, "DE")
+	await switch_language(main)
 	check("The translation is loaded", TranslationServer.get_locale() == "de" and text("Load") != "Load")
 	check("A click switches everything to German", label_with(main, text("Year {0}, {1}, day {2} of {3}   (world {4})", [1, text("Spring"), 1, 10, 42])) != null and button(main, text("Load")) != null and button(main, building("Farm", 15)) != null)
 	check("No English text is left", label_with(main, "Year") == null and button(main, "Load") == null and label_with(main, "Space: pause") == null)
@@ -39,7 +35,7 @@ func _initialize() -> void:
 	check("Loading keeps the language", label_with(main, text("Loaded, the game is paused")) != null and button(main, text("All-clear")) != null)
 
 	var german := text("Load")
-	await click(main, "EN")
+	await switch_language(main)
 	check("A click switches back to English", button(main, "Load") != null and button(main, "All-clear") != null and button(main, german) == null)
 	check("The selected squad is still shown", button(main, "Disband") != null)
 	finish()

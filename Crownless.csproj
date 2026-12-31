@@ -9,5 +9,6 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="src/Simulation/Crownless.Simulation.csproj" />
+    <ProjectReference Include="src/Sound/Crownless.Sound.csproj" />
   </ItemGroup>
 </Project>

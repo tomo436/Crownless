@@ -8,6 +8,7 @@ using Crownless.Simulation.Realms;
 using Crownless.Simulation.Recruiting;
 using Crownless.Simulation.Time;
 using Crownless.Simulation.Trade;
+using Crownless.Simulation.Victory;
 using Crownless.Simulation.World;
 
 namespace Crownless.Simulation.Saving;
@@ -46,8 +47,9 @@ public static class SaveSerializer
     /// Version 25 also settlers on the road.
     /// Version 26 also alliances, allies asking for help and the pact of the kingdoms. Older save games have none of them.
     /// Version 27 also families, heirs, illness, fires and the weather. In older save games nobody is married and disasters are switched on.
+    /// Version 28 also the goals reached so far and wool. Older save games have neither.
     /// </summary>
-    public const int CurrentVersion = 27;
+    public const int CurrentVersion = 28;
 
     private const int MaxTiles = 4096 * 4096;
     private const byte TreeFlag = 0x80;
@@ -80,7 +82,7 @@ public static class SaveSerializer
             state.Promises.ToArray(),
             state.SuccessorId,
             new ChronicleData(state.Chronicle.MostResidents, state.Chronicle.Recruited, state.Chronicle.Deaths, state.Chronicle.Births,
-                state.Chronicle.Reigns.Select(r => new ReignData(r.Name, r.IsFemale, r.StartTick, r.IsFamily)).ToArray()),
+                state.Chronicle.Reigns.Select(r => new ReignData(r.Name, r.IsFemale, r.StartTick, r.IsFamily)).ToArray(), state.Chronicle.Triumphs.ToArray(), state.RichYears),
             state.NextAnimalId,
             state.Animals.Select(PackAnimal).ToArray(),
             state.Squads.Select(s => new SquadData(s.Id, s.Order, s.Position.X, s.Position.Y, s.TargetId, s.Morale, s.IsRouted, s.IsProfessional, s.CaravanId, s.CampaignId, s.VassalId)).ToArray(),
@@ -132,7 +134,7 @@ public static class SaveSerializer
             VillageData village = data.Village!;
             if (data.Version <= 2) village = AddResources(map, village);
             if (data.Version <= 3) village = AddRecruiting(village);
-            if (data.Version <= 4) village = village with { Chronicle = new ChronicleData(village.Residents!.Length, 0, 0, 0, null) };
+            if (data.Version <= 4) village = village with { Chronicle = new ChronicleData(village.Residents!.Length, 0, 0, 0, null, null, 0) };
             if (data.Version <= 7) village = village with { NextAnimalId = 1, Animals = [] };
             if (data.Version <= 8) village = AddSquads(village);
             if (data.Version <= 10) village = village with { Bandits = [] };
@@ -146,6 +148,7 @@ public static class SaveSerializer
             if (data.Version <= 22) village = village with { Kingdoms = village.Kingdoms?.Select(k => k with { March = null }).ToArray(), Wars = [] };
             if (data.Version <= 24) village = village with { Settlers = [] };
             if (data.Version <= 26) village = AddFamilies(village);
+            if (data.Version <= 27) village = village with { Chronicle = village.Chronicle is null ? null : village.Chronicle with { Triumphs = [] } };
             GameState game = UnpackVillage(map, date, village);
             if (data.Version <= 6) AddDeposits(game);
             return data.Version <= 13 ? AddNeighbors(game) : game;
@@ -403,6 +406,12 @@ public static class SaveSerializer
         game.Chronicle.Deaths = data.Chronicle.Deaths;
         game.Chronicle.Births = data.Chronicle.Births;
         foreach (ReignData reign in data.Chronicle.Reigns!) game.Chronicle.Add(new Reign(reign.Name!, reign.IsFemale, reign.StartTick, reign.IsFamily));
+        Triumph[]? triumphs = data.Chronicle.Triumphs;
+        Require(
+            data.Chronicle.RichYears >= 0 && triumphs is not null && triumphs.All(t => t is { Tick: >= 0 } && Enum.IsDefined(t.Goal)) && triumphs.DistinctBy(t => t.Goal).Count() == triumphs.Length,
+            "The goals in the save game are invalid.");
+        foreach (Triumph triumph in triumphs!) game.Chronicle.Add(triumph);
+        game.RichYears = data.Chronicle.RichYears;
         Require(AreUnique(game.People.Select(r => r.Id), game.NextResidentId), "The residents in the save game are not unique.");
         Require(AreUnique(map.Structures.Select(s => s.Id), game.NextStructureId), "The buildings in the save game are not unique.");
         return game;
@@ -606,8 +615,9 @@ public static class SaveSerializer
     private static void UnpackStock(Stock stock, int[]? amounts)
     {
         Resource[] resources = Enum.GetValues<Resource>();
-        Require(amounts is not null && amounts.Length == resources.Length && amounts.All(a => a >= 0), "A stock in the save game is invalid.");
-        foreach (Resource resource in resources) stock[resource] = amounts![(int)resource];
+        Require(amounts is not null && amounts.Length >= (int)Resource.Wool && amounts.Length <= resources.Length && amounts.All(a => a >= 0), "A stock in the save game is invalid.");
+        // Goods added in later versions are missing at the end.
+        for (int i = 0; i < amounts!.Length; i++) stock[resources[i]] = amounts[i];
     }
 
     private static bool IsValid(GoodsData goods) => Enum.IsDefined(goods.Resource) && goods.Amount > 0;

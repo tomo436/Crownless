@@ -33,7 +33,7 @@ internal static class NeighborEconomy
     {
         [Resource.Wood] = 3, [Resource.Coal] = 3, [Resource.Grain] = 4, [Resource.Bread] = 6, [Resource.Meat] = 4,
         [Resource.Stone] = 1, [Resource.Iron] = 0.5, [Resource.Tools] = 0.3, [Resource.Swords] = 0.06, [Resource.Bows] = 0.1,
-        [Resource.Salt] = 0.5, [Resource.Clothes] = 0.3,
+        [Resource.Salt] = 0.5, [Resource.Clothes] = 0.3, [Resource.Wool] = 0.3,
     };
 
     private const int MinUsualStock = 3;
@@ -87,7 +87,8 @@ internal static class NeighborEconomy
     /// <summary>Supplies at the start of the game, in spring and thus long before the next harvest.</summary>
     public static void Stockpile(Neighbor neighbor, GameRandom random)
     {
-        foreach (Resource resource in UsualPerHead.Keys)
+        // They weave their own wool at once.
+        foreach (Resource resource in UsualPerHead.Keys.Where(r => r != Resource.Wool))
         {
             neighbor.Stock[resource] = GetUsualStock(resource, neighbor.Residents) * random.Next(50, 151) / 100;
         }

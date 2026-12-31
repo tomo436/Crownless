@@ -239,6 +239,7 @@ public class EconomyTests(ITestOutputHelper output)
             if (i % 40 == 0)
             {
                 game.Stock[Resource.Wood] += 5;
+                game.Stock[Resource.Stone] += 2;
                 game.Stock[Resource.Meat] += 1;
                 Structure any = game.Map.Structures[random.Next(game.Map.Structures.Count)];
                 var tile = new TilePos(game.Map.Start.X + random.Next(-14, 15), game.Map.Start.Y + random.Next(-10, 11));

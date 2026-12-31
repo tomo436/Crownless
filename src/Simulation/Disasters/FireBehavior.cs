@@ -64,7 +64,8 @@ internal static class FireBehavior
     /// <summary>Stone walls and holes in the ground do not burn, and the village always keeps one storage.</summary>
     public static bool CanBurn(GameState game, Structure structure) => structure.IsBuilt
         && structure.Info.WoodCost > 0
-        && structure.Kind is not (StructureKind.Campfire or StructureKind.Well or StructureKind.Quarry or StructureKind.Mine or StructureKind.Barracks)
+        && structure.Kind is not (StructureKind.Campfire or StructureKind.Well or StructureKind.Quarry or StructureKind.Mine or StructureKind.Barracks
+            or StructureKind.Townhouse or StructureKind.Chapel or StructureKind.Watchtower)
         && (structure.Kind != StructureKind.Storage || game.Map.Structures.Count(s => s.Kind == StructureKind.Storage && s.IsBuilt) > 1);
 
     /// <summary>Everyone at home drops what they are doing and hurries to help.</summary>

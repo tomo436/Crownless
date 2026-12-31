@@ -43,7 +43,11 @@ Every third-party or AI-generated file is entered here before it ends up in the 
 | `assets/items/banners.png` | Banners, 16x16, columns 2 to 4 are clean, as is column 1 from row 2 on, in the game row 8, column 3 (the cloth is coloured by the game) | PixelLab (AI) | as above | 2026-12-31 | approved |
 | `assets/buildings/royal_halls.png` | 64 royal halls, 32x32, in the game row 2, column 8 | PixelLab (AI) | as above | 2026-12-31 | approved |
 
-**Drawn by the game:** Ground, trees, cacti, rock faces, the coin above merchants, the speech bubbles, well, healer, flames, falling snow and the sign of illness are drawn by the game itself, there are no files for them.
+**Drawn by the game:** Ground, trees, cacti, rock faces, the coin above merchants, the speech bubbles, well, healer, townhouse, pasture, weaver, chapel, watchtower, wall, sheep, arrows, flames, falling snow and the sign of illness are drawn by the game itself, there are no files for them.
+
+**Created by the game:** All music and sounds. `src/Sound` computes them from simple waves and noise, and the music follows its own rules for scale, chords and melody. No recordings, sound libraries or existing pieces are used, so there are no licences to observe.
+
+**Licence texts:** The page **Licences** in the menu shows the MIT licence of Godot, the licences of all parts of the engine and a note on .NET.
 
 ## Licence of the PixelLab graphics
 

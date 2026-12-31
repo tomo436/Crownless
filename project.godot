@@ -4,7 +4,7 @@ config_version=5
 [application]
 
 config/name="Crownless"
-config/version="0.6.0"
+config/version="1.0.0"
 run/main_scene="res://game/Main.tscn"
 config/features=PackedStringArray("4.8", "C#", "GL Compatibility")
 
@@ -12,6 +12,8 @@ config/features=PackedStringArray("4.8", "C#", "GL Compatibility")
 
 window/size/viewport_width=1280
 window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
 
 [dotnet]
 

@@ -12,6 +12,7 @@ public partial class StructureLayer : Node2D
     private const float FullFire = 100f;
 
     private readonly Dictionary<int, View> _views = [];
+    private readonly Dictionary<int, Flock> _flocks = [];
     private readonly Polygon2D _marker = Sprites.CreateMarker();
 
     /// <param name="Plan">Pale image of the finished building behind the construction site.</param>
@@ -30,6 +31,7 @@ public partial class StructureLayer : Node2D
         {
             _views[id].Sprite.QueueFree();
             _views.Remove(id);
+            if (_flocks.Remove(id, out Flock? flock)) flock.QueueFree();
         }
 
         _marker.Visible = false;
@@ -38,7 +40,9 @@ public partial class StructureLayer : Node2D
         {
             if (!_views.TryGetValue(structure.Id, out View? view)) view = AddView(structure);
             if (structure.Kind == StructureKind.LeaderHouse && hasVassals) Sprites.ShowRoyalHall(view.Sprite);
+            else if (structure.Kind == StructureKind.Wall && IsCovered(structures, structure)) Sprites.ShowWallTop(view.Sprite, structure.BuildProgress);
             else Sprites.Show(view.Sprite, structure.Kind, IsActive(game, structure), structure.BuildProgress);
+            if (structure is { Kind: StructureKind.Pasture, IsBuilt: true } && !_flocks.ContainsKey(structure.Id)) AddChild(_flocks[structure.Id] = new Flock(game.Map, view.Sprite.Position));
             view.Plan.Visible = !structure.IsBuilt;
             view.Flames.Strength = structure.Fire / FullFire;
 
@@ -62,6 +66,10 @@ public partial class StructureLayer : Node2D
         AddChild(sprite);
         return _views[structure.Id] = new View(sprite, plan, flames);
     }
+
+    /// <summary>Whether another piece of wall stands directly in front of this one.</summary>
+    private static bool IsCovered(IReadOnlyList<Structure> structures, Structure wall) =>
+        structures.Any(s => s is { Kind: StructureKind.Wall, IsBuilt: true } && s.Position == wall.Position with { Y = wall.Position.Y + Structure.Size });
 
     private static bool IsActive(GameState game, Structure structure) => structure.Kind switch
     {
