@@ -81,6 +81,7 @@ func _initialize() -> void:
 	await tap(KEY_SPACE)
 	await tap(KEY_F5)
 	await tap(KEY_N)
+	await click(main, "Set out")
 	await click(main, "Load")
 	check("Bows and smithy survive loading", amount(supplies, "Bows") >= 1 and sprites(main, "smithies").size() >= 1)
 

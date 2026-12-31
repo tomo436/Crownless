@@ -56,7 +56,7 @@ Reputation connects almost all systems:
 
 1. **Persuading (from the start):** The leader talks to wanderers and the homeless. The conversation reveals what the person needs, for example food, a house, protection, gold or work, and you make an offer. Charisma and reputation determine the chance of success.
 2. **Promises:** An offer can be a commitment for later, such as "a house before winter". If it is broken, reputation and contentment drop, and the person may leave.
-3. **Births (later in the game):** Couples with a house and enough food have children.
+3. **Births:** Couples with a house and enough food have children.
 
 ### What a resident consists of
 
@@ -238,7 +238,7 @@ You may continue playing after every victory.
 | 0.3 | Neighbours and trade | done on 2026-12-30 |
 | 0.4 | Lords and vassals | done on 2026-12-31 |
 | 0.5 | Alliances, wars between AI kingdoms, kingdoms falling apart, newly founded villages | done on 2026-12-31 |
-| 0.6 | Births, families, dynasty, diseases and disasters, starting in snow or desert | open |
+| 0.6 | Births, families, dynasty, diseases and disasters, starting in snow or desert | done on 2026-12-31 |
 | 1.0 | Victory goals, large towns, balancing, sound, menus | open |
 | Later | Hand-made maps, more types of troops, possibly multiplayer | open |
 
@@ -437,6 +437,57 @@ Not included: families and heirs of the rulers (0.6), more types of troops, wall
 **Greatest risk:** Too many wars bleed the villages dry, too few leave the world as rigid as before. That is why step 1 already measures how often villages change hands and how many people live in the world after twelve years.
 
 **New graphics:** None are strictly needed. Portraits of king and queen from the list for 0.4 would fit step 2.
+
+### Version 0.6: Families and disasters
+
+**Goal:** Your village becomes a home over generations, and it has to prepare for more than winter and enemies.
+
+Included:
+
+- Weddings, births, children who grow up, old age, and mourning within the family
+- A ruling family whose children inherit the leadership, and heirs for foreign rulers
+- Administration as the third skill of a leader
+- Epidemics with a healer, fires with wells, droughts and snowstorms
+- Starting in snow or desert
+
+Not included: victory goals, main menu and sound (1.0), illness and disasters in foreign villages, earthquakes and floods.
+
+**Done when:** A child born in your village takes over the leadership, an epidemic and a fire end better in a prepared village than in an unprepared one, and you survive the first years in snow and in the desert.
+
+**Decided** (2026-12-31, by Claude, open to change)
+
+- **Weddings:** Residents marry on their own. Only the leader's marriage is up to you, because it decides who inherits.
+- **Growth:** Children are only born when there is a free bed and food for 15 days. You decide through housing and storage whether the village grows.
+- **Disasters** can be switched off when founding a village. They never come in the first year, epidemics not before the third.
+- **Preparation helps:** There is a building against every disaster, and all of them cost only wood.
+
+**Rules (all proposals)**
+
+- **Children:** They are born to married couples, eat half and neither work nor fight. Nobody attacks them. At 16, after eight game years, they are grown up. Skills and one trait often come from the parents.
+- **Old age:** From 58 on, dying within a year becomes 3% more likely with every year of age.
+- **Succession:** An appointed successor comes first, then the eldest grown child, other relatives of the ruling family and finally the partner. Without any of them the game is lost.
+- **A stranger on the throne:** Whoever is not family starts a new dynasty and loses 15 loyalty with every vassal.
+- **The leader's wedding:** It costs 10 meals and lifts everyone's mood by 10. The partner has to be content.
+- **Administration:** Every point above or below 5 makes all work 2% faster or slower.
+- **Foreign heirs:** If a grown child follows a ruler, the vassals waver by 8 instead of 15.
+- **Epidemics:** The ill rest by the fire and lose health for three to seven days, children, old and sickly people more than others. Afterwards they are immune for three years. A healer walks from patient to patient and shortens the illness. The wounded are cared for too.
+- **Fire:** Kilns, bakeries and smithies burn more easily, as does everything in summer. Up to ten people run to help. A saved building is undamaged, otherwise it burns down and sparks spread to the neighbours. A well nearby doubles the effect of the water.
+- **Drought:** A dry summer takes 30% of the harvest unless a well is within 12 tiles. In the desert people also need more food without a well.
+- **Snowstorm:** For two days it cools down twice as fast and the fire burns twice the coal. It is announced a day before.
+- **Snow:** Fields yield 60%, the winter needs 40% more coal and storms are frequent. Hunters sometimes bring fur, which becomes clothing.
+- **Desert:** No winter fire. Fields yield 40%, with a well 60%, every second summer is dry, and wood is scarce. The village starts with more wood and finds salt when breaking stone.
+- **Save games from 0.1 on** can still be loaded. Everyone in them is single, and the leader founds a family.
+
+**Build steps**
+
+1. Weddings, births, growing up, old age, ruling family and administration (done on 2026-12-31)
+2. Epidemics, healer, fires, wells, droughts and snowstorms (done on 2026-12-31)
+3. Starting in snow or desert, with a choice before every new world (done on 2026-12-31)
+4. Fine-tuning: measuring whole games in all three homelands, checking performance (done on 2026-12-31)
+
+**Greatest risk:** Disasters that kill a village without a way out. That is why whole games were measured with and without them, and with a prepared and an unprepared player.
+
+**New graphics:** Well, healer, flames, snow and the sign of illness are drawn by the game. Children are the adult figures at a smaller size.
 
 ## 13. Greatest risks
 

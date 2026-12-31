@@ -1,4 +1,5 @@
 using Crownless.Simulation.Combat;
+using Crownless.Simulation.Disasters;
 using Crownless.Simulation.Economy;
 using Crownless.Simulation.Neighbors;
 using Crownless.Simulation.People;
@@ -17,11 +18,15 @@ namespace Crownless.Simulation;
 public sealed class GameState
 {
     internal const float StartingReputation = 50f;
+    internal const ulong FateSeed = 0x5DEECE66DF0F0F0Ful;
     private const float MaxReputation = 100f;
     private const float ReputationPerGoodDay = 0.3f;
     private const float ReputationPerStarved = -8f;
     private const float WellFed = 20f;
     private const float GriefPerDeath = 20f;
+
+    /// <summary>From this contentment on someone would marry the leader.</summary>
+    public const float WillingContentment = 55f;
 
     /// <summary>In larger villages not everyone knows everyone, so a death affects each individual less.</summary>
     private const float CloseCommunity = 10f;
@@ -49,9 +54,11 @@ public sealed class GameState
     private readonly List<Settlers> _settlers = [];
     private List<News> _news = [];
 
-    internal GameState(WorldMap map, GameDate date, GameRandom random)
+    internal GameState(WorldMap map, GameDate date, GameRandom random, GameRandom? fate = null)
     {
+        Fate = fate ?? new GameRandom(random.State ^ FateSeed);
         Map = map;
+        Climate = map.GetBiome(map.Start);
         Date = date;
         Random = random;
         Pathfinder = new Pathfinder(map);
@@ -69,8 +76,27 @@ public sealed class GameState
 
     public Resident? Leader => _residents.Find(r => r.IsLeader);
 
-    /// <summary>Takes over when the leader dies.</summary>
-    public Resident? Successor => _residents.Find(r => r.Id == SuccessorId && !r.IsLeader);
+    /// <summary>Takes over when the leader dies: whoever was appointed, otherwise the eldest grown child or the spouse.</summary>
+    public Resident? Successor => _residents.Find(r => r.Id == SuccessorId && !r.IsLeader) ?? (Leader is { } leader ? FamilyBehavior.FindHeir(this, leader) : null);
+
+    /// <summary>Whether the successor descends from the ruling family or is married to the leader.</summary>
+    public bool IsDynastySafe => Leader is { } leader && Successor is { } next && FamilyBehavior.ContinuesFamily(leader, next);
+
+    /// <summary>Whether the player has chosen the successor.</summary>
+    public bool IsSuccessorAppointed => _residents.Exists(r => r.Id == SuccessorId && !r.IsLeader);
+
+    public Resident? FindSpouse(Resident resident) => FamilyBehavior.FindSpouse(this, resident);
+
+    public IEnumerable<Resident> GetChildren(Resident parent) => FamilyBehavior.ChildrenOf(this, parent);
+
+    /// <summary>Whether the leader can marry this person right now.</summary>
+    public MarriageProblem CheckMarriage(Resident partner) => FamilyBehavior.CheckMarriage(this, partner);
+
+    /// <summary>The leader marries. The village eats and celebrates.</summary>
+    public bool TryMarry(Resident partner) => FamilyBehavior.TryMarry(this, partner);
+
+    /// <summary>Meals the leader's wedding costs.</summary>
+    public const int FeastMeals = FamilyBehavior.FeastMeals;
 
     /// <summary>Without a leader the game is lost.</summary>
     public bool IsLost => Leader is null;
@@ -177,13 +203,44 @@ public sealed class GameState
 
     public bool IsTalking => Leader?.Activity == Activity.Talking && TalkPartner is not null;
 
-    /// <summary>The fire needs coal only in winter.</summary>
-    public bool FireBurns => Date.Season != Season.Winter || FuelTicks > 0;
+    /// <summary>The fire needs coal only in winter, and none at all in the desert.</summary>
+    public bool FireBurns => Date.Season != Season.Winter || FuelTicks > 0 || !World.Climate.NeedsWinterFire(Climate);
+
+    /// <summary>Biome the village stands in.</summary>
+    public Biome Climate { get; }
+
+    /// <summary>Whether epidemics, fires, droughts and storms can happen in this game.</summary>
+    public bool HasDisasters { get; internal set; } = true;
+
+    /// <summary>Whether someone in the village is or was ill since the last outbreak.</summary>
+    public bool IsEpidemic { get; internal set; }
+
+    /// <summary>People the current or last epidemic has cost.</summary>
+    internal int EpidemicDeaths { get; set; }
+
+    /// <summary>Start of the last or next snowstorm, 0 before the first one.</summary>
+    internal long StormTick { get; set; }
+
+    public bool IsStorm => StormTick != 0 && Date.Tick >= StormTick && Date.Tick < StormTick + WeatherBehavior.StormTicks;
+
+    /// <summary>Last year whose summer was too dry, 0 if none was.</summary>
+    internal long DroughtYear { get; set; }
+
+    public bool IsDrought => DroughtYear == Date.Year && Date.Season == Season.Summer;
+
+    /// <summary>Whether a finished well waters the fields of this farm.</summary>
+    public bool IsWatered(Structure farm) => FireBehavior.HasWell(this, farm.Position, WeatherBehavior.WellRange);
+
+    /// <summary>Grain each field of this farm yields this year.</summary>
+    public int GetGrainPerField(Structure farm) => Work.GetGrainPerField(this, farm);
 
     /// <summary>Number of housing places in finished buildings.</summary>
     public int Housing => Map.Structures.Where(s => s.IsBuilt).Sum(s => s.Info.Housing);
 
     internal GameRandom Random { get; }
+
+    /// <summary>Separate random numbers for families, illness and disasters.</summary>
+    internal GameRandom Fate { get; }
     internal Pathfinder Pathfinder { get; }
     internal List<Promise> OpenPromises { get; } = [];
     internal int SuccessorId { get; set; }
@@ -203,12 +260,14 @@ public sealed class GameState
     /// <summary>Number of meals the opened salt still seasons.</summary>
     internal int SaltedMeals { get; set; }
 
-    public static GameState NewGame(int seed) => NewGame(WorldGenerator.Generate(seed));
+    /// <param name="home">Biome the village is founded in.</param>
+    public static GameState NewGame(int seed, Biome home = Biome.Grassland, bool hasDisasters = true) => NewGame(WorldGenerator.Generate(seed, home: home), hasDisasters);
 
-    internal static GameState NewGame(WorldMap map)
+    internal static GameState NewGame(WorldMap map, bool hasDisasters = true)
     {
-        var game = new GameState(map, default, new GameRandom((ulong)(uint)map.Seed)) { NextMerchantTick = MerchantBehavior.FirstArrivalTick };
+        var game = new GameState(map, default, new GameRandom((ulong)(uint)map.Seed)) { NextMerchantTick = MerchantBehavior.FirstArrivalTick, HasDisasters = hasDisasters };
         StartingVillage.Found(game);
+        game.Chronicle.Add(new Reign(game.Leader!.Name, game.Leader.IsFemale, 0, IsFamily: true));
         NeighborPlacer.Place(game);
         return game;
     }
@@ -248,7 +307,7 @@ public sealed class GameState
 
     public void NameSuccessor(Resident resident)
     {
-        if (resident.IsLeader || resident.IsLevy || !_residents.Contains(resident)) throw new ArgumentException("Only residents can become successor.", nameof(resident));
+        if (resident.IsLeader || resident.IsLevy || resident.IsChild || !_residents.Contains(resident)) throw new ArgumentException("Only grown residents can become successor.", nameof(resident));
         SuccessorId = resident.Id;
     }
 
@@ -626,6 +685,7 @@ public sealed class GameState
         MarchBehavior.Update(this);
         SettlerBehavior.Update(this);
         CaptiveBehavior.Update(this);
+        FireBehavior.Update(this);
         AdvanceResidents();
         // Backwards, because someone may leave the map in the process.
         for (int i = _strangers.Count - 1; i >= 0; i--) StrangerBehavior.Advance(this, _strangers[i]);
@@ -769,6 +829,10 @@ public sealed class GameState
         AllianceBehavior.StartDay(this);
         PleaBehavior.StartDay(this);
         if (IsLost) return;
+        FamilyBehavior.StartDay(this);
+        DiseaseBehavior.StartDay(this);
+        FireBehavior.StartDay(this);
+        WeatherBehavior.StartDay(this);
         AnimalBehavior.StartDay(this);
         BanditBehavior.StartDay(this);
         if (Date.Season == Season.Autumn) WarnOfWinter();
@@ -778,13 +842,14 @@ public sealed class GameState
     /// <summary>Always shortly before winter, at the start of autumn only if there is not enough coal yet.</summary>
     private void WarnOfWinter()
     {
-        int days = GameDate.DaysPerSeason - Date.DayOfSeason + 1, coal = (int)Provisions.DaysOfCoal(this);
+        int days = GameDate.DaysPerSeason - Date.DayOfSeason + 1, coal = (int)Math.Min(GameDate.DaysPerYear, Provisions.DaysOfCoal(this));
         if (days == DaysOfWinterWarning || (days == GameDate.DaysPerSeason && coal < GameDate.DaysPerSeason)) AddNews(new WinterIsNear(days, coal));
     }
 
     private void AdvanceResidents()
     {
         int housing = Housing;
+        var surroundings = new Surroundings(Date, Climate, IsStorm, IsThirsty: IsDrought && Climate == Biome.Desert && !Map.Structures.Any(s => s is { Kind: StructureKind.Well, IsBuilt: true }));
         List<Resident>? dead = null;
         int homes = 0;
         for (int i = 0; i < _residents.Count; i++)
@@ -793,17 +858,19 @@ public sealed class GameState
             // Only an attack can kill someone between two ticks.
             DeathCause? death = resident.Health <= 0
                 ? resident.KilledBy ?? DeathCause.WildAnimal
-                : Needs.Advance(resident, Date.Season, ResidentBehavior.IsNearFire(this, resident), hasHome: resident.IsLevy || homes++ < housing);
+                : Needs.Advance(resident, surroundings, ResidentBehavior.IsNearFire(this, resident), hasHome: resident.IsLevy || homes++ < housing);
             if (death is { } cause)
             {
                 (dead ??= []).Add(resident);
                 _news.Add(new ResidentDied(resident.Name, resident.IsFemale, resident.IsLeader, cause));
                 if (cause == DeathCause.Hunger) ChangeReputation(ReputationPerStarved);
+                if (cause == DeathCause.Disease) EpidemicDeaths++;
             }
             else ResidentBehavior.Advance(this, resident);
         }
 
         if (dead is null) return;
+        Resident? leader = dead.Find(r => r.IsLeader), heir = leader is null ? null : FindLivingSuccessor(leader);
         foreach (Resident resident in dead)
         {
             SquadBehavior.Lose(this, resident);
@@ -811,35 +878,40 @@ public sealed class GameState
         }
         _residents.RemoveAll(dead.Contains);
         Chronicle.Deaths += dead.Count;
-        if (dead.Exists(r => r.IsLeader))
+        if (leader is not null)
         {
             SquadBehavior.LeaderDied(this);
-            Succeed();
+            if (heir is not null) Succeed(leader!, heir);
         }
         float grief = GriefPerDeath * Math.Min(1, CloseCommunity / Math.Max(1, Villagers));
         foreach (Resident resident in _residents)
         {
             resident.Contentment = Needs.Clamp(resident.Contentment - grief * dead.Count(d => !d.IsLevy));
         }
+        FamilyBehavior.Mourn(this, dead);
     }
 
-    private void Succeed()
+    /// <summary>Leader and successor may die in the same moment.</summary>
+    private Resident? FindLivingSuccessor(Resident leader) =>
+        _residents.Find(r => r.Id == SuccessorId && !r.IsLeader && r.Health > 0) ?? (FamilyBehavior.FindHeir(this, leader) is { Health: > 0 } heir ? heir : null);
+
+    private void Succeed(Resident old, Resident next)
     {
-        if (Successor is not { } next) return;
         next.IsLeader = true;
+        FamilyBehavior.Crown(this, old, next);
         next.EmployerId = null;
         Barracks.Discharge(this, next);
         // Anyone already away leads the village only after returning.
         if (FindCaravan(next.CaravanId) is { State: CaravanState.Gathering }) CaravanBehavior.Leave(next);
         if (FindCampaign(next.CampaignId) is { State: CampaignState.Gathering }) CampaignBehavior.Leave(next);
         if (next.SquadId != 0) SquadBehavior.Remove(next);
-        AddNews(new LeaderSucceeded(next.Name));
     }
 
     private void BurnFuel()
     {
-        if (FuelTicks > 0) FuelTicks--;
-        if (FuelTicks == 0 && Stock.TryTake(new Goods(Resource.Coal, 1))) FuelTicks = Provisions.TicksPerCoal(_residents.Count);
+        if (!World.Climate.NeedsWinterFire(Climate)) return;
+        if (FuelTicks > 0) FuelTicks = Math.Max(0, FuelTicks - (IsStorm ? WeatherBehavior.StormFuel : 1));
+        if (FuelTicks == 0 && Stock.TryTake(new Goods(Resource.Coal, 1))) FuelTicks = Provisions.TicksPerCoal(this);
     }
 
     private int CountTreesAround(TilePos tile)

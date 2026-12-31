@@ -4,15 +4,17 @@ A medieval village and kingdom builder in pixel art, made with Godot and C#. Sta
 
 ![A village in Crownless](docs/screenshot.png)
 
-**Status:** Version 0.5, playable but unfinished. Single player against the AI, entirely offline.
+**Status:** Version 0.6, playable but unfinished. Single player against the AI, entirely offline.
 
 ## What is in the game
 
-- **Village:** 13 kinds of buildings to place, residents with names, traits and needs, jobs with priorities, short production chains
+- **Village:** 15 kinds of buildings to place, residents with names, traits and needs, jobs with priorities, short production chains
 - **Seasons:** sowing in spring, harvest in autumn and winters in which people freeze without coal
-- **People:** persuade wanderers with offers and promises, appoint a successor, lose the game without an heir
+- **People:** persuade wanderers with offers and promises, lose the game without an heir
+- **Families:** weddings, births, children who grow up and inherit the leadership, old age
 - **Dangers:** wolves, bears and bandits, fought with militia and professional soldiers in squads
-- **World:** four biomes and five to ten villages that grow, starve, trade and send out settlers without you
+- **Disasters:** epidemics, fires, droughts and snowstorms, with healers and wells against them, or switched off
+- **World:** a homeland in grassland, snow or desert, four biomes and five to ten villages that grow, starve, trade and send out settlers without you
 - **Trade:** travelling merchants, caravans with escorts, prices that follow supply
 - **Politics:** campaigns, vassals, daughter villages, tribute, loyalty and revolts, foreign kingdoms with rulers, envoys, armies and wars against each other, alliances with a duty to help on both sides
 
@@ -50,7 +52,7 @@ The game starts in English. The **DE** button at the top left switches to German
 | K | Overview map |
 | Esc | Cancel or close |
 | F5, F9 | Save, load |
-| N | New world (discards the current game unless you saved it) |
+| N | Found a new village: homeland, disasters and world number (discards the current game unless you saved it) |
 
 ## Project structure
 
@@ -75,7 +77,7 @@ godot --path . --script tests/Game/controls.gd -- --seed=42 --save=C:/Temp/test.
 
 Every file in `tests/Game` names its own call at the top. The checks overwrite the save game given with `--save`, so do not use your own.
 
-Useful options after `--`: `--seed=42` for a certain world, `--tick=9000` to simulate ahead, `--zoom=0` to `7`, `--map=1`, `--language=de`, `--screenshot=picture.png`.
+Useful options after `--`: `--seed=42` for a certain world, `--home=snow` or `desert`, `--tick=9000` to simulate ahead, `--zoom=0` to `7`, `--map=1`, `--language=de`, `--screenshot=picture.png`.
 
 ## Translation
 

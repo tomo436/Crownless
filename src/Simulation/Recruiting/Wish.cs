@@ -33,9 +33,9 @@ public static class Wishes
     internal static bool IsMet(GameState game, Wish wish, int residents) => wish switch
     {
         Wish.Home => game.Housing >= residents,
-        Wish.Work => CountWorkplaces(game) + game.Residents.Count(r => r.Soldier != Combat.SoldierKind.None) >= residents - (game.Leader is null ? 0 : 1),
+        Wish.Work => CountWorkplaces(game) + game.Residents.Count(r => r.Soldier != Combat.SoldierKind.None) >= residents - game.Residents.Count(r => r.IsChild) - (game.Leader is null ? 0 : 1),
         Wish.Food => game.Stock.Food >= MealsPerPerson * residents,
-        Wish.Warmth => game.Stock[Resource.Coal] >= Provisions.CoalForWinter(residents),
+        Wish.Warmth => game.Stock[Resource.Coal] >= Provisions.CoalForWinter(game, residents),
         Wish.Protection => game.Residents.Count(r => r.IsTrainedSoldier) >= SoldiersNeeded(residents),
         Wish.Gold => game.Stock[Resource.Gold] >= WelcomeGold,
         _ => throw new ArgumentOutOfRangeException(nameof(wish)),

@@ -14,7 +14,7 @@ public enum PlacementResult
     Unreachable,
     NotEnoughWood,
     NotEnoughStone,
-    /// <summary>Grain grows only in grassland.</summary>
+    /// <summary>Nothing grows on mountain scree.</summary>
     Infertile,
     /// <summary>Quarry and mine need a deposit nearby.</summary>
     NoDeposit,
@@ -32,7 +32,7 @@ internal static class Construction
         var structure = new Structure(0, kind, position, isBuilt: false);
         if (game.Neighbors.Any(n => structure.Tiles.Concat(structure.FieldTiles).Any(n.Contains))
             || game.Settlers.Any(s => structure.Tiles.Concat(structure.FieldTiles).Any(s.Contains))) return PlacementResult.ForeignLand;
-        if (structure.FieldTiles.Any(t => game.Map.Contains(t) && game.Map.GetBiome(t) != Biome.Grassland)) return PlacementResult.Infertile;
+        if (structure.FieldTiles.Any(t => game.Map.Contains(t) && game.Map.GetBiome(t) == Biome.Mountains)) return PlacementResult.Infertile;
         if (!structure.Info.CanBuild || !game.Map.CanPlace(structure)) return PlacementResult.Blocked;
         // Nobody builds in the middle of the bandit camp.
         if (game.Camp is { } camp && structure.Tiles.Concat(structure.FieldTiles).Any(t => camp.DistanceTo(t) <= BanditBehavior.Clearing)) return PlacementResult.Blocked;
@@ -56,7 +56,8 @@ internal static class Construction
     }
 
     public static bool CanDemolish(GameState game, Structure structure) =>
-        structure.Info.CanBuild
+        // Nobody carries beams out of a burning house.
+        structure.Info.CanBuild && !structure.IsBurning
         && (structure.Kind != StructureKind.Storage
             || !structure.IsBuilt
             || game.Map.Structures.Count(s => s.Kind == StructureKind.Storage && s.IsBuilt) > 1);
@@ -89,13 +90,19 @@ internal static class Construction
         (int wood, int stone) = GetRefund(structure);
         game.Stock[Resource.Wood] += wood;
         game.Stock[Resource.Stone] += stone;
+        Remove(game, structure);
+        return true;
+    }
+
+    /// <summary>The building is gone, whether demolished or burned down.</summary>
+    public static void Remove(GameState game, Structure structure)
+    {
         game.Map.RemoveStructure(structure);
         foreach (Resident resident in game.Residents.Where(r => r.EmployerId == structure.Id).ToList())
         {
             Barracks.Discharge(game, resident);
             resident.EmployerId = null;
         }
-        return true;
     }
 
     /// <summary>Afterwards nobody stands inside the building and no path in progress leads through it.</summary>

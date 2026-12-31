@@ -38,7 +38,7 @@ internal static class StrangerBehavior
             if (game.ArrivalsReplaced > 0) game.ArrivalsReplaced--;
             else TryArrive(game, game.Random.Next(100) < HomelessPercent ? StrangerKind.Homeless : StrangerKind.Wanderer);
         }
-        foreach (Resident resident in game.Residents.Where(r => r is { IsLeader: false, CaravanId: 0, CampaignId: 0, IsLevy: false } && r.Contentment < LeavesBelowContentment).ToList())
+        foreach (Resident resident in game.Residents.Where(r => r is { IsLeader: false, IsChild: false, CaravanId: 0, CampaignId: 0, IsLevy: false } && r.Contentment < LeavesBelowContentment).ToList())
         {
             if (game.Random.Next(100) < LeavesPercentPerDay) LeaveVillage(game, resident);
         }
@@ -105,7 +105,7 @@ internal static class StrangerBehavior
             Person = person,
             Kind = kind,
             Origin = origin,
-            Wish = (Wish)random.Next(game.Date.Year == 1 ? (int)Wish.Protection : Enum.GetValues<Wish>().Length),
+            Wish = PickWish(game, random),
             Camp = camp,
             LeavesTick = game.Date.Tick + days * GameDate.TicksPerDay,
         };
@@ -158,5 +158,12 @@ internal static class StrangerBehavior
             if (isInRange && game.Map.IsWalkable(tile) && game.IsOnMainland(tile)) return tile;
         }
         return null;
+    }
+
+    private static Wish PickWish(GameState game, GameRandom random)
+    {
+        var wish = (Wish)random.Next(game.Date.Year == 1 ? (int)Wish.Protection : Enum.GetValues<Wish>().Length);
+        // Nobody worries about winter in the desert.
+        return wish == Wish.Warmth && !Climate.NeedsWinterFire(game.Climate) ? Wish.Food : wish;
     }
 }

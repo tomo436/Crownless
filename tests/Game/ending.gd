@@ -60,6 +60,7 @@ func _initialize() -> void:
 	await tap(KEY_1)
 	await create_timer(0.5).timeout
 	await click(main, "Start a new world")
+	await click(main, "Set out")
 	check("The new world runs right away", not label_with(main, "Your village is lost").is_visible_in_tree()
 		and button(main, "1x").button_pressed and label_with(main, "Residents: 4") != null)
 	finish()

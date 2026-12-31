@@ -40,7 +40,7 @@ func _initialize() -> void:
 	is_ready = edit('("Name":"%s".*?"HouseCount":)\\d+,"Residents":\\d+' % capital.Name, '${1}10,"Residents":40') and is_ready
 	is_ready = edit('"Kingdoms":\\[\\]', '"Kingdoms":[%s,%s]' % [kingdom % [capital.Id, 0], kingdom % [other.Id, 1]]) and is_ready
 	# The envoy is a copy of a resident with a new number and already stands in the village.
-	var person := RegEx.create_from_string('\\{"Id":2,"Name":.*?"LevyOf":0\\}').search(text).get_string().replace('"Id":2,', '"Id":900,')
+	var person := RegEx.create_from_string('\\{"Id":2,"Name":.*?"LevyOf":0[^{}]*\\}').search(text).get_string().replace('"Id":2,', '"Id":900,')
 	is_ready = edit('"NextResidentId":\\d+', '"NextResidentId":901') and is_ready
 	is_ready = edit('"Envoy":null', '"Envoy":{"Person":%s,"KingdomId":%d,"Demand":[{"Resource":3,"Amount":75},{"Resource":0,"Amount":31},{"Resource":10,"Amount":7}],"Gift":[{"Resource":3,"Amount":24},{"Resource":0,"Amount":10}],"ArmySize":6,"LeavesTick":0,"IsWaiting":false,"IsLeaving":false}' % [person, capital.Id]) and is_ready
 	check("Two kingdoms and an envoy are prepared", is_ready)

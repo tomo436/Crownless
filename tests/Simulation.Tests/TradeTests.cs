@@ -158,12 +158,12 @@ public class TradeTests
         Resident bare = Person(0), dressed = Person(Work.ClothesDuration);
         for (int i = 0; i < 200; i++)
         {
-            Needs.Advance(bare, Season.Winter, isNearFire: false, hasHome: true);
-            Needs.Advance(dressed, Season.Winter, isNearFire: false, hasHome: true);
+            Needs.Advance(bare, In(Season.Winter), isNearFire: false, hasHome: true);
+            Needs.Advance(dressed, In(Season.Winter), isNearFire: false, hasHome: true);
         }
         Assert.Equal(100 - bare.Warmth, 2 * (100 - dressed.Warmth), 1f);
         Assert.Equal(Work.ClothesDuration - 200, dressed.ClothesTicks);
-        Needs.Advance(dressed, Season.Summer, isNearFire: false, hasHome: true);
+        Needs.Advance(dressed, In(Season.Summer), isNearFire: false, hasHome: true);
         Assert.Equal(Work.ClothesDuration - 200, dressed.ClothesTicks);
     }
 
@@ -182,7 +182,7 @@ public class TradeTests
             {
                 r.Satiety = 60;
                 r.Warmth = 60;
-                Needs.Advance(r, Season.Spring, isNearFire: false, hasHome: true);
+                Needs.Advance(r, In(Season.Spring), isNearFire: false, hasHome: true);
             }
         }
         Assert.InRange(happy.Contentment - plain.Contentment, 8, 12);
@@ -297,4 +297,6 @@ public class TradeTests
         Assert.True(merchant.IsTrading);
         return game;
     }
+
+    private static Surroundings In(Season season) => new(new GameDate((long)season * GameDate.TicksPerSeason));
 }

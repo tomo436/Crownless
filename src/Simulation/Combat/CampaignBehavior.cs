@@ -114,7 +114,7 @@ internal static class CampaignBehavior
             List<Resident> members = MembersOf(game, campaign).ToList();
             if (IsGarrison(game, campaign))
             {
-                foreach (Resident member in members.Where(m => m is { SquadId: 0, IsWounded: false })) SquadBehavior.RejoinGarrison(game, member);
+                foreach (Resident member in members.Where(m => m is { SquadId: 0, IsFit: true })) SquadBehavior.RejoinGarrison(game, member);
             }
             foreach (Resident member in members) member.IsTravelling = IsOnRoad(campaign, member);
             switch (campaign.State)

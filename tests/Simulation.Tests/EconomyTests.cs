@@ -29,7 +29,7 @@ public class EconomyTests(ITestOutputHelper output)
             output.WriteLine($"Seed {seed}, after season {season}: {stock}; {needs}; {deaths}");
         }
         // Four people cannot fend off a band, but they can pay. That does not fully protect against wolves.
-        Assert.InRange(game.Residents.Count, 3, 4);
+        Assert.InRange(game.Residents.Count(r => !r.IsChild), 3, 4);
         Assert.NotNull(game.Leader);
     }
 

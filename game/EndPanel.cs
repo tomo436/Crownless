@@ -48,6 +48,8 @@ public partial class EndPanel : ColorRect
         _summary.Text = L.F($"End: year {date.Year}, {Texts.Name(date.Season)}, day {date.DayOfSeason}\n")
             + L.F($"Most residents: {game.Chronicle.MostResidents}\n")
             + L.F($"Persuaded: {game.Chronicle.Recruited}\n")
-            + L.F($"Died: {game.Chronicle.Deaths}");
+            + L.F($"Born: {game.Chronicle.Births}\n")
+            + L.F($"Died: {game.Chronicle.Deaths}\n")
+            + Texts.DescribeReigns(game);
     }
 }

@@ -25,12 +25,17 @@ internal sealed record VillageData(
     CaravanData[]? Caravans, float[]? Wildlife, CampaignData[]? Campaigns,
     DefenderData[]? Defenders, CaptiveData[]? Captives, RealmData? Realm,
     KingdomData[]? Kingdoms, EnvoyData? Envoy, InvasionData? Invasion, long TruceTick, long NextFoundingTick, LordData? Lord, WarData[]? Wars, SettlersData[]? Settlers,
-    PleaData? Plea, MessengerData? Messenger, bool HasPact);
+    PleaData? Plea, MessengerData? Messenger, bool HasPact,
+    ulong Fate, DisasterData? Disasters);
 
-internal sealed record ChronicleData(int MostResidents, int Recruited, int Deaths);
+internal sealed record DisasterData(bool AreEnabled, bool IsEpidemic, int EpidemicDeaths, long StormTick, long DroughtYear);
+
+internal sealed record ReignData(string? Name, bool IsFemale, long StartTick, bool IsFamily);
+
+internal sealed record ChronicleData(int MostResidents, int Recruited, int Deaths, int Births, ReignData[]? Reigns);
 
 internal sealed record StructureData(
-    StructureKind Kind, int X, int Y, int Id, WorkPriority Priority, int WorkDone, FieldState[]? Fields, Resource? Product);
+    StructureKind Kind, int X, int Y, int Id, WorkPriority Priority, int WorkDone, FieldState[]? Fields, Resource? Product, float Fire, float Damage);
 
 internal sealed record ResidentData(
     int Id, string? Name, bool IsLeader, int Look, long BornTick, Trait[]? Traits,
@@ -38,7 +43,8 @@ internal sealed record ResidentData(
     Activity Activity, int WaitTicks, int X, int Y, int[]? Path, int StepElapsed, int StepDuration,
     int? EmployerId, TaskData? Task, GoodsData? Carrying, int Charisma, bool IsFemale, int ToolUses,
     bool IsWounded, int TargetId, int AttackCooldown, int SquadId, int PostX, int PostY, Weapon Weapon, int Leadership, SoldierKind Soldier, int Training, DeathCause? KilledBy,
-    bool IsPaid, int ClothesTicks, bool HasSaltedFood, int CaravanId, bool IsEscort, int CampaignId, int LevyOf);
+    bool IsPaid, int ClothesTicks, bool HasSaltedFood, int CaravanId, bool IsEscort, int CampaignId, int LevyOf,
+    bool IsChild, int MotherId, int FatherId, int SpouseId, bool IsOfRulingFamily, int Administration, int SickTicks, long ImmuneUntilTick);
 
 internal sealed record StrangerData(
     ResidentData? Person, StrangerKind Kind, Wish Wish, int CampX, int CampY, long LeavesTick,
@@ -58,7 +64,7 @@ internal sealed record FealtyData(int LordId, VassalageData? Bond);
 internal sealed record KingdomData(
     int CapitalId, int Color, TributeLevel Tribute, long NextConquestTick, long PeaceUntilTick, bool IsAngry, int Payments, int Delays, MarchData? March, long NextWarTick, RulerData? Ruler);
 
-internal sealed record RulerData(string? Name, bool IsFemale, long BornTick);
+internal sealed record RulerData(string? Name, bool IsFemale, long BornTick, RulerData? Heir);
 
 /// <param name="Route">X and Y in turn.</param>
 /// <param name="Contingents">Village and number of people in turn.</param>

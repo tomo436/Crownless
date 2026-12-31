@@ -43,7 +43,7 @@ Every third-party or AI-generated file is entered here before it ends up in the 
 | `assets/items/banners.png` | Banners, 16x16, columns 2 to 4 are clean, as is column 1 from row 2 on, in the game row 8, column 3 (the cloth is coloured by the game) | PixelLab (AI) | as above | 2026-12-31 | approved |
 | `assets/buildings/royal_halls.png` | 64 royal halls, 32x32, in the game row 2, column 8 | PixelLab (AI) | as above | 2026-12-31 | approved |
 
-**Drawn by the game:** Ground, trees, cacti, rock faces, the coin above merchants and the speech bubbles are drawn by the game itself, there are no files for them.
+**Drawn by the game:** Ground, trees, cacti, rock faces, the coin above merchants, the speech bubbles, well, healer, flames, falling snow and the sign of illness are drawn by the game itself, there are no files for them.
 
 ## Licence of the PixelLab graphics
 

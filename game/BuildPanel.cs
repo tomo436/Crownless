@@ -12,6 +12,9 @@ namespace Crownless;
 /// <summary>The build menu with all buildings the player can place.</summary>
 public partial class BuildPanel : PanelContainer
 {
+    /// <summary>Small enough for the whole list to fit on the screen.</summary>
+    private const int FontSize = 13;
+
     private readonly Dictionary<StructureKind, Button> _buttons = [];
 
     public event Action<StructureKind>? KindChosen;
@@ -29,6 +32,8 @@ public partial class BuildPanel : PanelContainer
             button.SizeFlagsHorizontal = SizeFlags.ExpandFill;
             button.Icon = Sprites.CreateIcon(kind);
             button.Alignment = HorizontalAlignment.Left;
+            button.AddThemeFontSizeOverride("font_size", FontSize);
+            button.AddThemeConstantOverride("line_spacing", -2);
             button.TooltipText = Texts.Description(kind);
             button.Pressed += () => KindChosen?.Invoke(kind);
             _buttons[kind] = button;

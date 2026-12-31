@@ -162,7 +162,9 @@ public partial class StructurePanel : PanelContainer
 
     private static string DescribeState(GameState game, Structure structure)
     {
+        if (structure.IsBurning) return L.F($"On fire! {structure.Damage:P0} destroyed");
         if (!structure.IsBuilt) return L.F($"Construction site: {structure.BuildProgress:P0} done");
+        if (structure.Kind == StructureKind.Campfire && !Climate.NeedsWinterFire(game.Climate)) return L.T("No coal is needed in this warm land.");
         if (structure.Kind == StructureKind.Campfire) return game.FireBurns ? L.T("The fire is burning.") : L.T("The fire is out. There is no coal!");
         if (structure.Info.SoldierPlaces > 0) return DescribeBarracks(game, structure);
         if (structure.Kind == StructureKind.TradingPost) return DescribeCaravan(game, game.FindCaravan(structure.Id));
@@ -172,6 +174,7 @@ public partial class StructurePanel : PanelContainer
         string text = L.F($"Workers: {workers.Count} of {structure.Info.WorkSlots}");
         if (workers.Count > 0) text += $"\n{string.Join(", ", workers)}";
         if (structure.Kind == StructureKind.Woodcutter) text += "\n" + Texts.DescribeForest(game.CountTrees(structure));
+        if (structure.Kind == StructureKind.Healer) text += L.F($"\nPatients: {game.Residents.Count(r => !r.IsFit)}");
         if (structure.Kind == StructureKind.HunterLodge) text += "\n" + Texts.DescribeWildlife(game.GetWildlife(structure));
         if (structure.Product is not null && Recipe.For(structure) is { } recipe)
         {
@@ -182,6 +185,6 @@ public partial class StructurePanel : PanelContainer
         if (structure.FieldTiles.Count == 0) return text;
 
         int Count(FieldState state) => Enumerable.Range(0, structure.FieldTiles.Count).Count(i => structure.GetField(i) == state);
-        return text + L.F($"\nFields: {Count(FieldState.Fallow)} empty, {Count(FieldState.Sown)} sown, {Count(FieldState.Ripe)} ripe");
+        return text + L.F($"\nHarvest per field: {game.GetGrainPerField(structure)} grain") + (game.IsWatered(structure) ? L.T("\nA well waters the fields.") : "") + L.F($"\nFields: {Count(FieldState.Fallow)} empty, {Count(FieldState.Sown)} sown, {Count(FieldState.Ripe)} ripe");
     }
 }

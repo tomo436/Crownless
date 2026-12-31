@@ -381,9 +381,6 @@ msgstr "Meiste Einwohner: {0}\n"
 msgid "Persuaded: {0}\n"
 msgstr "Überredet: {0}\n"
 
-msgid "Died: {0}"
-msgstr "Gestorben: {0}"
-
 msgid ""
 "{0}\n"
 "{1}\n"
@@ -493,13 +490,6 @@ msgstr "Jahr {0}, {1}, Tag {2} von {3}   (Welt {4})"
 
 msgid "Residents: {0}   Housing: {1}   Reputation: {2:F0} of 100\n"
 msgstr "Einwohner: {0}   Wohnplätze: {1}   Ruf: {2:F0} von 100\n"
-
-msgid ""
-"\n"
-"Lasts for: food {0}, winter fire {1}"
-msgstr ""
-"\n"
-"Reicht für: Essen {0}, Winterfeuer {1}"
 
 msgid "All-clear"
 msgstr "Entwarnung"
@@ -1138,13 +1128,6 @@ msgid ""
 msgstr ""
 "\n"
 "Hat warme Kleidung"
-
-msgid ""
-"Charisma: {0} of 10\n"
-"Leadership: {1} of 10"
-msgstr ""
-"Charisma: {0} von 10\n"
-"Führung: {1} von 10"
 
 msgid "Promised: {0}"
 msgstr "Versprochen: {0}"
@@ -1802,9 +1785,6 @@ msgstr "Klicken zum Bauen, Esc zum Abbrechen"
 
 msgid "There is no free space here"
 msgstr "Hier ist kein freier Platz"
-
-msgid "No grain grows here, fields need grassland"
-msgstr "Hier wächst kein Getreide, Felder brauchen Grasland"
 
 msgid "That would block a path"
 msgstr "Das würde einen Weg versperren"
@@ -3471,3 +3451,277 @@ msgstr "Der Verbündete, der im Spielstand um Hilfe bittet, ist ungültig."
 
 msgid "The messenger in the save game is invalid."
 msgstr "Der Bote im Spielstand ist ungültig."
+
+msgid "Born: {0}\n"
+msgstr "Geboren: {0}\n"
+
+msgid "Died: {0}\n"
+msgstr "Gestorben: {0}\n"
+
+msgid ""
+"\n"
+"Lasts for: food {0}"
+msgstr ""
+"\n"
+"Reicht für: Essen {0}"
+
+msgid ", winter fire {0}"
+msgstr ", Winterfeuer {0}"
+
+msgid ", no winter fire needed"
+msgstr ", kein Winterfeuer nötig"
+
+msgid "Homeland"
+msgstr "Heimat"
+
+msgid "Epidemics, fires, droughts and snowstorms, from the second year on."
+msgstr "Seuchen, Brände, Dürren und Schneestürme, ab dem zweiten Jahr."
+
+msgid "World number"
+msgstr "Weltnummer"
+
+msgid "random"
+msgstr "zufällig"
+
+msgid "The same number always creates the same world."
+msgstr "Dieselbe Nummer erzeugt immer dieselbe Welt."
+
+msgid "Disasters: on"
+msgstr "Katastrophen: an"
+
+msgid "Disasters: off"
+msgstr "Katastrophen: aus"
+
+msgid "Fire: {0}"
+msgstr "Feuer: {0}"
+
+msgid "Fire! Burning buildings: {0}"
+msgstr "Feuer! Brennende Gebäude: {0}"
+
+msgid "Illness in the village: {0}"
+msgstr "Krankheit im Dorf: {0}"
+
+msgid "Snowstorm: twice as cold"
+msgstr "Schneesturm: doppelt so kalt"
+
+msgid "Drought: fields need a well"
+msgstr "Dürre: Felder brauchen einen Brunnen"
+
+msgid "Let your leader marry (click a resident)"
+msgstr "Heirat für die Führung (Bewohner anklicken)"
+
+msgid "Marry your leader"
+msgstr "Mit der Führung verheiraten"
+
+msgid "Plays until the age of {0}"
+msgstr "Spielt noch, bis es {0} ist"
+
+msgid "Is ill, recovers in about {0}"
+msgstr "Ist krank, gesund in etwa {0}"
+
+msgid ""
+"Charisma: {0} of 10\n"
+"Leadership: {1} of 10\n"
+"Administration: {2} of 10"
+msgstr ""
+"Charisma: {0} von 10\n"
+"Führung: {1} von 10\n"
+"Verwaltung: {2} von 10"
+
+msgid "On fire! {0:P0} destroyed"
+msgstr "Es brennt! {0:P0} zerstört"
+
+msgid "No coal is needed in this warm land."
+msgstr "In diesem warmen Land ist keine Kohle nötig."
+
+msgid ""
+"\n"
+"Patients: {0}"
+msgstr ""
+"\n"
+"Kranke und Verwundete: {0}"
+
+msgid ""
+"\n"
+"Harvest per field: {0} grain"
+msgstr ""
+"\n"
+"Ernte je Feld: {0} Getreide"
+
+msgid ""
+"\n"
+"A well waters the fields."
+msgstr ""
+"\n"
+"Ein Brunnen bewässert die Felder."
+
+msgid "Well"
+msgstr "Brunnen"
+
+msgid "Healer"
+msgstr "Heilerhaus"
+
+msgid ""
+"Waters fields nearby in a\n"
+"drought and makes it twice\n"
+"as easy to put out fires."
+msgstr ""
+"Bewässert nahe Felder bei\n"
+"Dürre und macht das Löschen\n"
+"von Bränden doppelt so leicht."
+
+msgid ""
+"Cares for the sick and the\n"
+"wounded, so that they recover\n"
+"faster and rarely die."
+msgstr ""
+"Pflegt Kranke und Verwundete.\n"
+"Sie werden schneller gesund\n"
+"und sterben nur selten."
+
+msgid ""
+"\n"
+"Heir: {0}, aged {1}"
+msgstr ""
+"\n"
+"Erbe: {0}, {1} Jahre alt"
+
+msgid ""
+"\n"
+"Has no heir"
+msgstr ""
+"\n"
+"Hat keinen Erben"
+
+msgid "No grain grows in the mountains"
+msgstr "Im Gebirge wächst kein Getreide"
+
+msgid "The easiest start: fertile fields and much forest. In winter you need coal, and from time to time a summer is too dry."
+msgstr "Der leichteste Start: fruchtbare Felder und viel Wald. Im Winter brauchst du Kohle, und ab und zu ist ein Sommer zu trocken."
+
+msgid "The hardest start: fields yield little, winters eat much coal, and storms are frequent. In return the animals carry warm fur."
+msgstr "Der schwerste Start: Felder tragen wenig, der Winter frisst viel Kohle, und Stürme sind häufig. Dafür haben die Tiere warmes Fell."
+
+msgid "No winter fire is needed, but hardly any tree grows and droughts are frequent. Fields need a well. You find salt when breaking stone."
+msgstr "Du brauchst kein Winterfeuer, aber es wächst kaum ein Baum, und Dürren sind häufig. Felder brauchen einen Brunnen. Beim Steinebrechen findest du Salz."
+
+msgid "Still a child."
+msgstr "Noch ein Kind."
+
+msgid "Is already married."
+msgstr "Ist schon verheiratet."
+
+msgid "They are close relatives."
+msgstr "Sie sind eng verwandt."
+
+msgid "Only marries when content: at least {0:F0} of 100."
+msgstr "Heiratet nur, wenn zufrieden: mindestens {0:F0} von 100."
+
+msgid "Both have to be at home and in no squad."
+msgstr "Beide müssen zu Hause und in keinem Trupp sein."
+
+msgid "The feast needs {0} meals."
+msgstr "Das Fest braucht {0} Mahlzeiten."
+
+msgid "Leaders: "
+msgstr "Führung: "
+
+msgid ""
+",\n"
+"then without kinship "
+msgstr ""
+",\n"
+"dann ohne Verwandtschaft "
+
+msgid "{0} (year {1})"
+msgstr "{0} (Jahr {1})"
+
+msgid "Belongs to the ruling family"
+msgstr "Gehört zur Herrscherfamilie"
+
+msgid "Married to {0}"
+msgstr "Verheiratet mit {0}"
+
+msgid "Child of {0}"
+msgstr "Kind von {0}"
+
+msgid " and "
+msgstr " und "
+
+msgid "{0} ({1})"
+msgstr "{0} ({1})"
+
+msgid "Children: "
+msgstr "Kinder: "
+
+msgid " died of old age."
+msgstr " ist an Altersschwäche gestorben."
+
+msgid " died of an illness."
+msgstr " ist an einer Krankheit gestorben."
+
+msgid "{0} of {1} has died at the age of {2}. Their child {3} inherits the throne."
+msgstr "{0} von {1} ist mit {2} Jahren gestorben. {3}, eigenes Kind, erbt den Thron."
+
+msgid "{0} inherits the leadership of your village."
+msgstr "{0} erbt die Führung deines Dorfes."
+
+msgid "{0} and {1} are married! The whole village celebrates."
+msgstr "{0} und {1} sind verheiratet! Das ganze Dorf feiert."
+
+msgid "{0} and {1} are married."
+msgstr "{0} und {1} haben geheiratet."
+
+msgid "A daughter is born: {0}, child of {1} and {2}."
+msgstr "Eine Tochter ist geboren: {0}, Kind von {1} und {2}."
+
+msgid "A son is born: {0}, child of {1} and {2}."
+msgstr "Ein Sohn ist geboren: {0}, Kind von {1} und {2}."
+
+msgid "{0} has grown up and can work now."
+msgstr "{0} ist erwachsen und kann jetzt arbeiten."
+
+msgid "An illness is spreading! {0} was the first to fall ill. A healer would help."
+msgstr "Eine Krankheit geht um! {0} wurde zuerst krank. Ein Heilerhaus hilft."
+
+msgid "The illness is over. Everyone has recovered."
+msgstr "Die Krankheit ist vorbei. Alle sind wieder gesund."
+
+msgid "The illness is over. It has cost {0}."
+msgstr "Die Krankheit ist vorbei. Tote: {0}."
+
+msgid "Fire! Burning: {0}. Everyone nearby runs to put it out."
+msgstr "Feuer! Es brennt: {0}. Alle in der Nähe laufen zum Löschen."
+
+msgid "The fire is out. Saved: {0}."
+msgstr "Das Feuer ist gelöscht. Gerettet: {0}."
+
+msgid "Burned down: {0}."
+msgstr "Abgebrannt: {0}."
+
+msgid "A drought! Fields without a well nearby will yield less this year."
+msgstr "Eine Dürre! Felder ohne Brunnen in der Nähe tragen dieses Jahr weniger."
+
+msgid "A snowstorm is coming tomorrow. Keep everyone close to the fire!"
+msgstr "Morgen kommt ein Schneesturm. Haltet euch nah am Feuer!"
+
+msgid "Snowstorm! For {0} it is twice as cold and the fire burns twice the coal."
+msgstr "Schneesturm! {0} lang ist es doppelt so kalt, und das Feuer frisst doppelt so viel Kohle."
+
+msgid "Putting out the fire"
+msgstr "Löscht das Feuer"
+
+msgid "Caring for a patient"
+msgstr "Pflegt Kranke"
+
+msgid "The weather in the save game is invalid."
+msgstr "Das Wetter im Spielstand ist ungültig."
+
+msgid "The village celebrates with {0} meals from storage.\n"
+msgstr "Das Dorf feiert mit {0} Mahlzeiten aus dem Lager.\n"
+
+msgid "Without children, your leader's partner inherits the leadership."
+msgstr "Ohne Kinder erbt die angetraute Person die Führung."
+
+msgid "Their children inherit the leadership."
+msgstr "Ihre Kinder erben die Führung."

@@ -41,7 +41,7 @@ internal static class SquadBehavior
     public static int CallMilitia(GameState game)
     {
         List<Resident> called = game.Residents
-            .Where(r => r is { IsLeader: false, IsWounded: false, SquadId: 0, CaravanId: 0, CampaignId: 0, Soldier: SoldierKind.None, IsLevy: false } && r.Health >= Fighting.WoundedBelow)
+            .Where(r => r.IsAvailable && r.Health >= Fighting.WoundedBelow)
             .ToList();
         var changed = new HashSet<Squad>();
         foreach (Resident resident in called)

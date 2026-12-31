@@ -43,6 +43,7 @@ public partial class Hud : CanvasLayer
     private Label _date = null!, _supplies = null!, _warning = null!;
     private readonly List<(string Text, double TimeLeft)> _messages = [];
     private VBoxContainer _messageArea = null!;
+    private readonly StormOverlay _storm = new();
 
     public BuildPanel BuildPanel { get; } = new();
     public ResidentPanel ResidentPanel { get; } = new();
@@ -67,6 +68,7 @@ public partial class Hud : CanvasLayer
     public LordPanel LordPanel { get; } = new();
     public ColumnPanel ColumnPanel { get; } = new();
     public SettlerPanel SettlerPanel { get; } = new();
+    public NewGamePanel NewGamePanel { get; } = new();
 
     public event Action<GameSpeed>? SpeedChosen;
     public event Action? AlarmChosen;
@@ -79,6 +81,7 @@ public partial class Hud : CanvasLayer
     {
         // All texts are translated by L already.
         AutoTranslateMode = AutoTranslateModeEnum.Disabled;
+        AddChild(_storm);
         // The panels on the left are stacked and move down when a warning appears at the top.
         var left = new VBoxContainer { Position = new Vector2(12, 12), MouseFilter = Control.MouseFilterEnum.Ignore };
         left.AddChild(CreateStatusPanel());
@@ -109,6 +112,7 @@ public partial class Hud : CanvasLayer
         AddChild(CaravanPanel);
         AddChild(MapPanel);
         AddChild(EndPanel);
+        AddChild(NewGamePanel);
     }
 
     public override void _Process(double delta)
@@ -140,11 +144,14 @@ public partial class Hud : CanvasLayer
         _season.Value = date.SeasonProgress;
         _supplies.Text = L.F($"Residents: {game.Villagers}   Housing: {game.Housing}   Reputation: {game.Reputation:F0} of 100\n")
             + string.Join("\n", SupplyLines.Select(line => string.Join("   ", line.Select(r => $"{Texts.Name(r)} {game.Stock[r]}"))))
-            + L.F($"\nLasts for: food {Texts.Days((int)Provisions.DaysOfFood(game))}, winter fire {Texts.Days((int)Provisions.DaysOfCoal(game))}");
+            + L.F($"\nLasts for: food {Texts.Days((int)Provisions.DaysOfFood(game))}")
+            + (Climate.NeedsWinterFire(game.Climate) ? L.F($", winter fire {Texts.Days((int)Provisions.DaysOfCoal(game))}") : L.T(", no winter fire needed"));
         _warning.Text = GetWarning(game);
         _warning.Visible = _warning.Text.Length > 0;
         foreach ((GameSpeed key, Button button) in _speedButtons) button.SetPressedNoSignal(key == speed);
 
+        _storm.IsActive = game.IsStorm;
+        _storm.IsMoving = speed != GameSpeed.Paused;
         BuildPanel.ShowState(game, placing);
         NoticePanel.ShowState(game);
         TalkPanel.ShowTalk(game);

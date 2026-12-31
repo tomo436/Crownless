@@ -50,7 +50,7 @@ public partial class TalkPanel : PanelContainer
         _wishOffer.Text = L.F($"{Texts.OfferText(stranger.Wish, isMet)} ({game.GetChance(stranger, Offer.Wish)}%)");
         _invite.Text = L.F($"Just come with me to my village. ({game.GetChance(stranger, Offer.Invitation)}%)");
         _note.Visible = stranger.IsWishKnown && !isMet;
-        _note.Text = L.F($"A promise holds until the onset of winter, but at least 10 days. Required: {Texts.Requirement(stranger.Wish, game.Villagers + 1)}.");
+        _note.Text = L.F($"A promise holds until the onset of winter, but at least 10 days. Required: {Texts.Requirement(game, stranger.Wish, game.Villagers + 1)}.");
         ResetSize();
     }
 

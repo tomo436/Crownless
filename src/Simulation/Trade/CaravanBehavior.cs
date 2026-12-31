@@ -281,13 +281,17 @@ internal static class CaravanBehavior
     }
 
     /// <summary>Preferably healthy people without a job nearby. The successor stays in the village.</summary>
-    private static IEnumerable<Resident> FindCandidates(GameState game, Structure post) => game.Residents
-        .Where(r => r is { IsLeader: false, IsWounded: false, Soldier: SoldierKind.None, SquadId: 0, CaravanId: 0, CampaignId: 0, IsLevy: false }
-            && r != game.Successor && r.Health >= Fighting.WoundedBelow)
-        .OrderBy(r => r.Traits.Contains(Trait.Sickly))
-        .ThenBy(r => r.EmployerId is not null)
-        .ThenBy(r => post.DistanceTo(r.Tile))
-        .ThenBy(r => r.Id);
+    private static IEnumerable<Resident> FindCandidates(GameState game, Structure post)
+    {
+        Resident? successor = game.Successor;
+        return game.Residents
+            .Where(r => r.IsAvailable
+                && r != successor && r.Health >= Fighting.WoundedBelow)
+            .OrderBy(r => r.Traits.Contains(Trait.Sickly))
+            .ThenBy(r => r.EmployerId is not null)
+            .ThenBy(r => post.DistanceTo(r.Tile))
+            .ThenBy(r => r.Id);
+    }
 
     public static int DaysUntilWinter(GameDate date) =>
         (int)Season.Winter * GameDate.DaysPerSeason - (int)(date.Tick % GameDate.TicksPerYear / GameDate.TicksPerDay);

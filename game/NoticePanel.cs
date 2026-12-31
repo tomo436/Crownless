@@ -7,6 +7,7 @@ using Crownless.Simulation.Neighbors;
 using Crownless.Simulation.Realms;
 using Crownless.Simulation.Recruiting;
 using Crownless.Simulation.Trade;
+using Crownless.Simulation.World;
 using Godot;
 
 namespace Crownless;
@@ -32,6 +33,9 @@ public partial class NoticePanel : PanelContainer
     private int _pleaId;
     private Button _envoy = null!, _army = null!, _march = null!, _war = null!, _settlers = null!;
     private Button _raiders = null!, _camp = null!, _merchant = null!, _ours = null!, _captives = null!, _realm = null!, _lord = null!;
+    private Button _fire = null!, _sick = null!;
+    private Label _weather = null!;
+    private int _fireId;
     private int _merchantId;
     private readonly VBoxContainer _caravanButtons = new();
     private readonly Dictionary<int, Button> _caravans = [];
@@ -44,6 +48,12 @@ public partial class NoticePanel : PanelContainer
     public event Action? CampChosen;
     public event Action<int>? MerchantChosen;
     public event Action<int>? CaravanChosen;
+
+    /// <summary>A burning building.</summary>
+    public event Action<int>? FireChosen;
+
+    /// <summary>Someone who is ill.</summary>
+    public event Action? SickChosen;
 
     public event Action? RealmChosen;
     public event Action? LordChosen;
@@ -73,6 +83,12 @@ public partial class NoticePanel : PanelContainer
         MouseForcePassScrollEvents = false;
         Ui.AddRows(this).AddChild(_scroll);
         _scroll.AddChild(rows);
+        _fire = AddDanger(rows);
+        _fire.Pressed += () => FireChosen?.Invoke(_fireId);
+        _sick = AddDanger(rows);
+        _sick.Pressed += () => SickChosen?.Invoke();
+        _weather = Ui.AddLabel(rows);
+        _weather.AddThemeColorOverride("font_color", Ui.DangerColor);
         _goals = Ui.AddLabel(rows);
         _realm = Ui.AddButton(rows, "");
         _realm.Pressed += () => RealmChosen?.Invoke();
@@ -157,6 +173,7 @@ public partial class NoticePanel : PanelContainer
             _merchant.Text = L.F($"{Texts.MerchantName(merchant.Person.IsFemale)} by the fire, {Texts.Days(game.Date.DaysUntil(merchant.LeavesTick))} left");
         }
 
+        ShowDisasters(game);
         ShowKingdoms(game);
         ShowSquads(game);
         ShowCaravans(game);
@@ -180,7 +197,7 @@ public partial class NoticePanel : PanelContainer
         _strangerTitle.Visible = strangers.Count > 0;
         _promises.Visible = game.Promises.Count > 0;
         _promises.Text = DescribePromises(game);
-        Visible = goals.Count > 0 || strangers.Count > 0 || game.Promises.Count > 0 || game.Enemies.Any() || game.Camp is not null || game.Squads.Count > 0 || game.Caravans.Count > 0 || game.Captives.Count > 0 || _merchant.Visible || _realm.Visible || _lord.Visible || _envoy.Visible || _messenger.Visible || _plea.Visible || _army.Visible || _march.Visible || _war.Visible || _settlers.Visible;
+        Visible = goals.Count > 0 || _fire.Visible || _sick.Visible || _weather.Visible || strangers.Count > 0 || game.Promises.Count > 0 || game.Enemies.Any() || game.Camp is not null || game.Squads.Count > 0 || game.Caravans.Count > 0 || game.Captives.Count > 0 || _merchant.Visible || _realm.Visible || _lord.Visible || _envoy.Visible || _messenger.Visible || _plea.Visible || _army.Visible || _march.Visible || _war.Visible || _settlers.Visible;
         FitHeight();
     }
 
@@ -189,6 +206,22 @@ public partial class NoticePanel : PanelContainer
     {
         _scroll.CustomMinimumSize = new Vector2(0, Math.Min(_rows.GetCombinedMinimumSize().Y, GetViewportRect().Size.Y - Border));
         ResetSize();
+    }
+
+    private void ShowDisasters(GameState game)
+    {
+        List<Structure> burning = game.Map.Structures.Where(s => s.IsBurning).ToList();
+        _fire.Visible = burning.Count > 0;
+        if (burning.Count > 0)
+        {
+            _fireId = burning[0].Id;
+            _fire.Text = burning.Count == 1 ? L.F($"Fire: {Texts.Name(burning[0].Kind)}") : L.F($"Fire! Burning buildings: {burning.Count}");
+        }
+        int sick = game.Residents.Count(r => r.IsSick);
+        _sick.Visible = sick > 0;
+        _sick.Text = L.F($"Illness in the village: {Texts.People(sick)}");
+        _weather.Text = game.IsStorm ? L.T("Snowstorm: twice as cold") : game.IsDrought ? L.T("Drought: fields need a well") : "";
+        _weather.Visible = _weather.Text.Length > 0;
     }
 
     /// <summary>Envoys and armies of foreign kingdoms.</summary>
@@ -282,6 +315,7 @@ public partial class NoticePanel : PanelContainer
     {
         var goals = new List<string>();
         if (game.Successor is null) goals.Add(L.T("Appoint a successor (click a resident)"));
+        else if (game is { IsDynastySafe: false, Leader.SpouseId: 0 }) goals.Add(L.T("Let your leader marry (click a resident)"));
         if (game.Chronicle.MostResidents < GoalResidents) goals.Add(L.F($"Grow to {GoalResidents} residents"));
         if (game.Date.Year == 1) goals.Add(L.T("Survive the first winter"));
         return goals;

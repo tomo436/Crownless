@@ -14,8 +14,15 @@ internal static class StartingVillage
     // The bread lasts four people about 22 days, the wood is enough for the first workplaces.
     private const int StartingBread = 60;
     internal const int StartingWood = 50;
+
+    /// <summary>Hardly any tree grows there.</summary>
+    internal const int StartingWoodInDesert = 120;
+
+    /// <summary>Where fields yield less, the first year is harder.</summary>
+    internal const int ExtraBreadOnPoorSoil = 20;
     private const int Followers = 3;
-    private const int VillagerLooks = 64;
+    internal const int VillagerLooks = 64;
+    private const int AdministrationSalt = 4711;
 
     private static readonly (StructureKind Kind, int X, int Y)[] Layout =
     [
@@ -39,8 +46,8 @@ internal static class StartingVillage
             map.AddStructure(new Structure(game.NextStructureId++, kind, new TilePos(map.Start.X + x, map.Start.Y + y)));
         }
 
-        game.Stock[Resource.Bread] = StartingBread;
-        game.Stock[Resource.Wood] = StartingWood;
+        game.Stock[Resource.Bread] = StartingBread + (game.Climate == Biome.Grassland ? 0 : ExtraBreadOnPoorSoil);
+        game.Stock[Resource.Wood] = game.Climate == Biome.Desert ? StartingWoodInDesert : StartingWood;
         for (int i = 0; i <= Followers; i++)
         {
             AddResident(game, new TilePos(map.Start.X - 2 + i, map.Start.Y + 2), isLeader: i == 0);
@@ -60,22 +67,24 @@ internal static class StartingVillage
         if (!game.Map.IsWalkable(tile)) throw new ArgumentException($"Nobody can stand on {tile}.", nameof(tile));
 
         GameRandom random = game.Random;
-        int age = random.Next(18, 41);
+        int id = game.NextResidentId++, age = random.Next(18, 41);
         Trait[] traits = Enum.GetValues<Trait>();
         random.Shuffle(traits);
         bool isFemale = random.Next(2) == 0;
 
         return new Resident
         {
-            Id = game.NextResidentId++,
+            Id = id,
             Name = ResidentNames.Pick(random, isFemale, game.People.Select(p => p.Name)),
             IsFemale = isFemale,
             IsLeader = isLeader,
+            IsOfRulingFamily = isLeader,
             Look = random.Next(VillagerLooks),
             BornTick = game.Date.Tick - (long)age * GameDate.TicksPerYear / Resident.LifeYearsPerYear,
             Charisma = random.Next(isLeader ? 5 : 2, 9),
             Traits = traits[..random.Next(1, 3)],
             Leadership = random.Next(isLeader ? 5 : 2, 9),
+            Administration = (isLeader ? 5 : 2) + (int)(Noise.Hash(id, game.Map.Seed, AdministrationSalt) * (isLeader ? 4 : 7)),
             Tile = tile,
         };
     }

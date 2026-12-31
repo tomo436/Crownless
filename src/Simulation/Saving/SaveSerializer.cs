@@ -45,8 +45,9 @@ public static class SaveSerializer
     /// Version 24 also the rulers of the kingdoms. A kingdom without one crowns a new ruler.
     /// Version 25 also settlers on the road.
     /// Version 26 also alliances, allies asking for help and the pact of the kingdoms. Older save games have none of them.
+    /// Version 27 also families, heirs, illness, fires and the weather. In older save games nobody is married and disasters are switched on.
     /// </summary>
-    public const int CurrentVersion = 26;
+    public const int CurrentVersion = 27;
 
     private const int MaxTiles = 4096 * 4096;
     private const byte TreeFlag = 0x80;
@@ -57,6 +58,8 @@ public static class SaveSerializer
     private const int MaxCharisma = 10;
     private const int DefaultLeadership = 5;
     private const int MaxLeadership = 10;
+    private const int DefaultAdministration = 5;
+    private const int MaxAdministration = 10;
 
     public static string Serialize(GameState state)
     {
@@ -69,14 +72,15 @@ public static class SaveSerializer
             state.Random.State,
             state.NextResidentId,
             state.NextStructureId,
-            map.Structures.Select(s => new StructureData(s.Kind, s.Position.X, s.Position.Y, s.Id, s.Priority, s.WorkDone, s.Fields, s.Product)).ToArray(),
+            map.Structures.Select(s => new StructureData(s.Kind, s.Position.X, s.Position.Y, s.Id, s.Priority, s.WorkDone, s.Fields, s.Product, s.Fire, s.Damage)).ToArray(),
             state.Residents.Select(PackResident).ToArray(),
             state.Reputation,
             state.TalkPartnerId,
             state.Strangers.Select(PackStranger).ToArray(),
             state.Promises.ToArray(),
             state.SuccessorId,
-            new ChronicleData(state.Chronicle.MostResidents, state.Chronicle.Recruited, state.Chronicle.Deaths),
+            new ChronicleData(state.Chronicle.MostResidents, state.Chronicle.Recruited, state.Chronicle.Deaths, state.Chronicle.Births,
+                state.Chronicle.Reigns.Select(r => new ReignData(r.Name, r.IsFemale, r.StartTick, r.IsFamily)).ToArray()),
             state.NextAnimalId,
             state.Animals.Select(PackAnimal).ToArray(),
             state.Squads.Select(s => new SquadData(s.Id, s.Order, s.Position.X, s.Position.Y, s.TargetId, s.Morale, s.IsRouted, s.IsProfessional, s.CaravanId, s.CampaignId, s.VassalId)).ToArray(),
@@ -95,7 +99,7 @@ public static class SaveSerializer
             state.Defenders.Select(PackDefender).ToArray(),
             state.Captives.Select(c => new CaptiveData(PackResident(c.Person), c.IsOurs, c.NeighborId, c.CampaignId, c.EndTick, c.Refusals)).ToArray(),
             state.Realm is { } realm ? new RealmData(realm.Name, realm.Color) : null,
-            state.Kingdoms.Select(k => new KingdomData(k.CapitalId, k.Color, k.Tribute, k.NextConquestTick, k.PeaceUntilTick, k.IsAngry, k.Payments, k.Delays, PackMarch(k.March), k.NextWarTick, new RulerData(k.Ruler.Name, k.Ruler.IsFemale, k.Ruler.BornTick))).ToArray(),
+            state.Kingdoms.Select(k => new KingdomData(k.CapitalId, k.Color, k.Tribute, k.NextConquestTick, k.PeaceUntilTick, k.IsAngry, k.Payments, k.Delays, PackMarch(k.March), k.NextWarTick, PackRuler(k.Ruler))).ToArray(),
             state.Envoy is { } envoy ? new EnvoyData(PackResident(envoy.Person), envoy.KingdomId, PackGoods(envoy.Demand), PackGoods(envoy.Gift), envoy.ArmySize, envoy.LeavesTick, envoy.IsWaiting, envoy.IsLeaving) : null,
             state.Invasion is { } invasion ? new InvasionData(invasion.KingdomId, invasion.Size, invasion.State, invasion.StartsTick, invasion.Route.SelectMany(t => new[] { t.X, t.Y }).ToArray(), invasion.AttackTicks, invasion.SiegeTicks, invasion.IsPunishment) : null,
             state.TruceTick,
@@ -105,7 +109,9 @@ public static class SaveSerializer
             state.Settlers.Select(s => new SettlersData(s.HomeId, s.Count, s.Center.X, s.Center.Y, PackTiles(s.Plots), s.RuinId, PackTiles(s.Route), s.Step, s.StepElapsed, PackStock(s.Supplies))).ToArray(),
             state.Plea is { } plea ? new PleaData(plea.VillageId, plea.KingdomId, plea.Strength, plea.StrikesTick, plea.State) : null,
             state.Messenger is { } messenger ? new MessengerData(PackResident(messenger.Person), messenger.VillageId, messenger.IsOffer, messenger.LeavesTick, messenger.IsWaiting, messenger.IsLeaving) : null,
-            state.HasPact);
+            state.HasPact,
+            state.Fate.State,
+            new DisasterData(state.HasDisasters, state.IsEpidemic, state.EpidemicDeaths, state.StormTick, state.DroughtYear));
         return JsonSerializer.Serialize(new SaveData(CurrentVersion, state.Date.Tick, mapData, village));
     }
 
@@ -126,7 +132,7 @@ public static class SaveSerializer
             VillageData village = data.Village!;
             if (data.Version <= 2) village = AddResources(map, village);
             if (data.Version <= 3) village = AddRecruiting(village);
-            if (data.Version <= 4) village = village with { Chronicle = new ChronicleData(village.Residents!.Length, 0, 0) };
+            if (data.Version <= 4) village = village with { Chronicle = new ChronicleData(village.Residents!.Length, 0, 0, 0, null) };
             if (data.Version <= 7) village = village with { NextAnimalId = 1, Animals = [] };
             if (data.Version <= 8) village = AddSquads(village);
             if (data.Version <= 10) village = village with { Bandits = [] };
@@ -139,6 +145,7 @@ public static class SaveSerializer
             if (data.Version <= 20) village = village with { Kingdoms = [], TruceTick = GetTruce(date) };
             if (data.Version <= 22) village = village with { Kingdoms = village.Kingdoms?.Select(k => k with { March = null }).ToArray(), Wars = [] };
             if (data.Version <= 24) village = village with { Settlers = [] };
+            if (data.Version <= 26) village = AddFamilies(village);
             GameState game = UnpackVillage(map, date, village);
             if (data.Version <= 6) AddDeposits(game);
             return data.Version <= 13 ? AddNeighbors(game) : game;
@@ -151,6 +158,26 @@ public static class SaveSerializer
 
     /// <summary>An old village gets another year to prepare.</summary>
     private static long GetTruce(GameDate date) => Math.Max(KingdomBehavior.TruceTicks, date.Tick + GameDate.TicksPerYear);
+
+    /// <summary>Up to version 26 everyone was single. The current leader founds the ruling family.</summary>
+    private static VillageData AddFamilies(VillageData old)
+    {
+        ResidentData? leader = old.Residents!.FirstOrDefault(r => r.IsLeader);
+        return old with
+        {
+            Fate = old.Random ^ GameState.FateSeed,
+            Disasters = new DisasterData(AreEnabled: true, IsEpidemic: false, 0, 0, 0),
+            Chronicle = old.Chronicle is null ? null : old.Chronicle with { Reigns = leader is null ? [] : [new ReignData(leader.Name, leader.IsFemale, 0, IsFamily: true)] },
+            Residents = old.Residents!.Select(Grow).ToArray(),
+            Strangers = old.Strangers?.Select(s => s.Person is null ? s : s with { Person = Grow(s.Person) }).ToArray(),
+            Captives = old.Captives?.Select(c => c.Person is null ? c : c with { Person = Grow(c.Person) }).ToArray(),
+            Merchant = old.Merchant?.Person is null ? old.Merchant : old.Merchant with { Person = Grow(old.Merchant.Person) },
+            Envoy = old.Envoy?.Person is null ? old.Envoy : old.Envoy with { Person = Grow(old.Envoy.Person) },
+            Messenger = old.Messenger?.Person is null ? old.Messenger : old.Messenger with { Person = Grow(old.Messenger.Person) },
+        };
+
+        static ResidentData Grow(ResidentData person) => person with { Administration = DefaultAdministration, IsOfRulingFamily = person.IsLeader };
+    }
 
     private static VillageData AddBattles(VillageData village) => village with
     {
@@ -257,8 +284,14 @@ public static class SaveSerializer
         Require(data.FuelTicks >= 0 && data.SaltedMeals >= 0 && data.ArrivalsReplaced >= 0, "The stock in the save game is invalid.");
         foreach (StructureData structure in data.Structures!) map.AddStructure(UnpackStructure(map, structure));
 
-        var game = new GameState(map, date, new GameRandom(data.Random))
+        Require(data.Disasters is { EpidemicDeaths: >= 0, StormTick: >= 0, DroughtYear: >= 0 }, "The weather in the save game is invalid.");
+        var game = new GameState(map, date, new GameRandom(data.Random), new GameRandom(data.Fate))
         {
+            HasDisasters = data.Disasters!.AreEnabled,
+            IsEpidemic = data.Disasters.IsEpidemic,
+            EpidemicDeaths = data.Disasters.EpidemicDeaths,
+            StormTick = data.Disasters.StormTick,
+            DroughtYear = data.Disasters.DroughtYear,
             FuelTicks = data.FuelTicks,
             NextResidentId = data.NextResidentId,
             NextStructureId = data.NextStructureId,
@@ -364,10 +397,12 @@ public static class SaveSerializer
                 || (game.FindCampaign(resident.CampaignId) is { } campaign && CampaignBehavior.IsOnRoad(campaign, resident));
         }
         Require(game.Residents.Count(r => r.IsLeader) <= 1, "There are several leaders in the save game.");
-        Require(data.Chronicle is { MostResidents: >= 0, Recruited: >= 0, Deaths: >= 0 }, "The summary in the save game is invalid.");
+        Require(data.Chronicle is { MostResidents: >= 0, Recruited: >= 0, Deaths: >= 0, Births: >= 0, Reigns: not null } && data.Chronicle.Reigns.All(r => !string.IsNullOrWhiteSpace(r.Name)), "The summary in the save game is invalid.");
         game.Chronicle.MostResidents = data.Chronicle!.MostResidents;
         game.Chronicle.Recruited = data.Chronicle.Recruited;
         game.Chronicle.Deaths = data.Chronicle.Deaths;
+        game.Chronicle.Births = data.Chronicle.Births;
+        foreach (ReignData reign in data.Chronicle.Reigns!) game.Chronicle.Add(new Reign(reign.Name!, reign.IsFemale, reign.StartTick, reign.IsFamily));
         Require(AreUnique(game.People.Select(r => r.Id), game.NextResidentId), "The residents in the save game are not unique.");
         Require(AreUnique(map.Structures.Select(s => s.Id), game.NextStructureId), "The buildings in the save game are not unique.");
         return game;
@@ -401,12 +436,13 @@ public static class SaveSerializer
     private static Structure UnpackStructure(WorldMap map, StructureData data)
     {
         Require(Enum.IsDefined(data.Kind), "A building in the save game is invalid.");
-        var structure = new Structure(data.Id, data.Kind, new TilePos(data.X, data.Y)) { Priority = data.Priority, WorkDone = data.WorkDone };
+        var structure = new Structure(data.Id, data.Kind, new TilePos(data.X, data.Y)) { Priority = data.Priority, WorkDone = data.WorkDone, Fire = data.Fire, Damage = data.Damage };
         FieldState[] fields = data.Fields ?? [];
         bool isValid = map.CanRestore(structure)
             && Enum.IsDefined(data.Priority)
             && (data.Product is null ? structure.Product is null : Recipe.ProductsOf(data.Kind).Contains(data.Product.Value))
             && data.WorkDone >= 0 && data.WorkDone <= structure.Info.BuildWork
+            && data.Fire is >= 0 and <= Disasters.FireBehavior.MaxFire && data.Damage is >= 0 and <= 1
             && fields.Length == structure.Fields.Length && fields.All(Enum.IsDefined);
         Require(isValid, "A building in the save game is invalid.");
         fields.CopyTo(structure.Fields, 0);
@@ -424,7 +460,8 @@ public static class SaveSerializer
         r.Carrying is { } goods ? new GoodsData(goods.Resource, goods.Amount) : null,
         r.Charisma, r.IsFemale, r.ToolUses,
         r.IsWounded, r.TargetId, r.AttackCooldown, r.SquadId, r.Post.X, r.Post.Y, r.Weapon, r.Leadership, r.Soldier, r.Training, r.KilledBy,
-        r.IsPaid, r.ClothesTicks, r.HasSaltedFood, r.CaravanId, r.IsEscort, r.CampaignId, r.LevyOf);
+        r.IsPaid, r.ClothesTicks, r.HasSaltedFood, r.CaravanId, r.IsEscort, r.CampaignId, r.LevyOf,
+        r.IsChild, r.MotherId, r.FatherId, r.SpouseId, r.IsOfRulingFamily, r.Administration, r.SickTicks, r.ImmuneUntilTick);
 
     private static int[] PackPath(Creature creature) => creature.Path.SelectMany(t => new[] { t.X, t.Y }).ToArray();
 
@@ -701,7 +738,7 @@ public static class SaveSerializer
                 Delays = data.Delays,
                 March = UnpackMarch(game, data.March),
                 NextWarTick = data.NextWarTick,
-                Ruler = data.Ruler is { } ruler ? new Ruler { Name = ruler.Name!, IsFemale = ruler.IsFemale, BornTick = ruler.BornTick } : null!,
+                Ruler = data.Ruler is { } ruler ? UnpackRuler(ruler) : null!,
             });
         }
         Require(game.Neighbors.All(n => n.Fealty is null || game.FindKingdom(n.Fealty.LordId) is not null), "A vassal in the save game has no lord.");
@@ -920,6 +957,8 @@ public static class SaveSerializer
             && new[] { data.Satiety, data.Warmth, data.Health, data.Contentment }.All(n => n is >= 0 and <= Resident.MaxNeed)
             && data.Charisma is >= 1 and <= MaxCharisma
             && data.Leadership is >= 1 and <= MaxLeadership
+            && data.Administration is >= 1 and <= MaxAdministration
+            && data.SickTicks >= 0 && !(data.IsChild && (data.IsLeader || data.Soldier != SoldierKind.None || data.SquadId != 0 || data.CaravanId != 0))
             && Enum.IsDefined(data.Weapon)
             && Enum.IsDefined(data.Soldier)
             && (data.KilledBy is null || Enum.IsDefined(data.KilledBy.Value))
@@ -951,6 +990,14 @@ public static class SaveSerializer
             BornTick = data.BornTick,
             Charisma = data.Charisma,
             Leadership = data.Leadership,
+            Administration = data.Administration,
+            IsChild = data.IsChild,
+            MotherId = data.MotherId,
+            FatherId = data.FatherId,
+            SpouseId = data.SpouseId,
+            IsOfRulingFamily = data.IsOfRulingFamily,
+            SickTicks = data.SickTicks,
+            ImmuneUntilTick = data.ImmuneUntilTick,
             SquadId = data.SquadId,
             CaravanId = data.CaravanId,
             IsEscort = data.IsEscort,
@@ -976,6 +1023,14 @@ public static class SaveSerializer
             Task = data.Task is { } task ? new WorkTask(task.Kind, task.StructureId, new TilePos(task.X, task.Y)) : default,
             Carrying = data.Carrying is { } goods ? new Goods(goods.Resource, goods.Amount) : null,
         };
+    }
+
+    private static RulerData PackRuler(Ruler ruler) => new(ruler.Name, ruler.IsFemale, ruler.BornTick, ruler.Heir is { } heir ? PackRuler(heir) : null);
+
+    private static Ruler UnpackRuler(RulerData data)
+    {
+        Require(!string.IsNullOrWhiteSpace(data.Name), "A foreign kingdom in the save game is invalid.");
+        return new Ruler { Name = data.Name!, IsFemale = data.IsFemale, BornTick = data.BornTick, Heir = data.Heir is { } heir ? UnpackRuler(heir) : null };
     }
 
     private static string PackTiles(WorldMap map)

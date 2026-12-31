@@ -9,11 +9,13 @@ namespace Crownless;
 /// <summary>Shows buildings and construction sites. Construction sites grow from bottom to top.</summary>
 public partial class StructureLayer : Node2D
 {
+    private const float FullFire = 100f;
+
     private readonly Dictionary<int, View> _views = [];
     private readonly Polygon2D _marker = Sprites.CreateMarker();
 
     /// <param name="Plan">Pale image of the finished building behind the construction site.</param>
-    private sealed record View(Sprite2D Sprite, Sprite2D Plan);
+    private sealed record View(Sprite2D Sprite, Sprite2D Plan, Flames Flames);
 
     public override void _Ready()
     {
@@ -38,6 +40,7 @@ public partial class StructureLayer : Node2D
             if (structure.Kind == StructureKind.LeaderHouse && hasVassals) Sprites.ShowRoyalHall(view.Sprite);
             else Sprites.Show(view.Sprite, structure.Kind, IsActive(game, structure), structure.BuildProgress);
             view.Plan.Visible = !structure.IsBuilt;
+            view.Flames.Strength = structure.Fire / FullFire;
 
             if (structure.Id != selectedId) continue;
             _marker.Visible = true;
@@ -54,8 +57,10 @@ public partial class StructureLayer : Node2D
         var plan = new Sprite2D { Modulate = new Color(1, 1, 1, 0.35f), ShowBehindParent = true };
         Sprites.Show(plan, structure.Kind);
         sprite.AddChild(plan);
+        var flames = new Flames { Strength = 0 };
+        sprite.AddChild(flames);
         AddChild(sprite);
-        return _views[structure.Id] = new View(sprite, plan);
+        return _views[structure.Id] = new View(sprite, plan, flames);
     }
 
     private static bool IsActive(GameState game, Structure structure) => structure.Kind switch

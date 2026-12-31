@@ -25,7 +25,7 @@ func _initialize() -> void:
 	await tap(KEY_SPACE)
 	await change_save("Supplies are prepared", '"Stock":\\[[^\\]]*\\]', '"Stock":[900,900,0,900,0,300,0,0,0,0,200,0,0]')
 	var text := FileAccess.get_file_as_string(save_path())
-	var person := RegEx.create_from_string('\\{"Id":2,"Name":.*?"LevyOf":0\\}').search(text).get_string()
+	var person := RegEx.create_from_string('\\{"Id":2,"Name":.*?"LevyOf":0[^{}]*\\}').search(text).get_string()
 	var people := person
 	for i in 26: people += "," + person.replace('"Id":2,', '"Id":%d,' % (900 + i))
 	var file := FileAccess.open(save_path(), FileAccess.WRITE)

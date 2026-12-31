@@ -65,7 +65,7 @@ internal static class CaptiveBehavior
             Neighbor village = game.FindNeighbor(captive.NeighborId)!;
             Campaign? campaign = game.FindCampaign(captive.CampaignId);
             Resident person = captive.Person;
-            Needs.Advance(person, game.Date.Season, isNearFire: true, hasHome: true);
+            Needs.Advance(person, new Surroundings(game.Date, game.Climate, game.IsStorm), isNearFire: true, hasHome: true);
             if (person.IsWounded && person.Health >= Fighting.RecoveredAbove) person.IsWounded = false;
             if (person.Satiety < HungryBelow && TryFeed(game, captive, village, campaign)) person.Satiety = Needs.Clamp(person.Satiety + Needs.MealValue);
 

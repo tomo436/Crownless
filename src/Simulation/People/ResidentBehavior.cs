@@ -135,12 +135,14 @@ internal static class ResidentBehavior
     {
         // Squad members get something to do there in the next tick.
         if (resident.SquadId != 0 || TryMeetNeeds(game, resident)) return;
-        if (resident.IsWounded)
+        if (!resident.IsFit)
         {
             if (!TryGoTo(game, resident, StructureKind.Campfire, Activity.GoingToRest)) resident.WaitTicks = RestTicks(game);
             return;
         }
-        if (resident.Soldier != SoldierKind.None && resident.Carrying is null)
+        if (Disasters.FireBehavior.TryFight(game, resident)) return;
+        // Children only play.
+        if (!resident.IsChild && resident.Soldier != SoldierKind.None && resident.Carrying is null)
         {
             if (!Barracks.TryTrain(game, resident)) resident.WaitTicks = RestTicks(game);
             return;
@@ -150,7 +152,7 @@ internal static class ResidentBehavior
             if (!CaravanBehavior.TryGather(game, resident)) resident.WaitTicks = RestTicks(game);
             return;
         }
-        if (Work.TryStart(game, resident)) return;
+        if (!resident.IsChild && Work.TryStart(game, resident)) return;
         if (game.Random.Next(2) == 0 || !TryStroll(game, resident)) resident.WaitTicks = RestTicks(game);
     }
 

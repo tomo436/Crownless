@@ -19,7 +19,7 @@ func _initialize() -> void:
 	var is_ready := edit('("Name":"%s".*?"Fealty":)null' % vassal.Name, '${1}{"LordId":%d,"Bond":{"Loyalty":50,"Gold":1,"Goods":0,"Troops":0,"KnownUnrest":0}}' % capital.Id)
 	is_ready = edit('("Name":"%s".*?"HouseCount":)\\d+,"Residents":\\d+' % capital.Name, '${1}10,"Residents":40') and is_ready
 	is_ready = edit('"Kingdoms":\\[\\]', '"Kingdoms":[{"CapitalId":%d,"Color":0,"Tribute":1,"NextConquestTick":0,"PeaceUntilTick":0,"IsAngry":false,"Payments":0,"Delays":0,"March":null,"NextWarTick":0,"Ruler":{"Name":"Uta","IsFemale":true,"BornTick":-360000}}]' % capital.Id) and is_ready
-	var person := RegEx.create_from_string('\\{"Id":2,"Name":.*?"LevyOf":0\\}').search(text).get_string().replace('"Id":2,', '"Id":900,')
+	var person := RegEx.create_from_string('\\{"Id":2,"Name":.*?"LevyOf":0[^{}]*\\}').search(text).get_string().replace('"Id":2,', '"Id":900,')
 	is_ready = edit('"NextResidentId":\\d+', '"NextResidentId":901') and is_ready
 	is_ready = edit('"Envoy":null', '"Envoy":{"Person":%s,"KingdomId":%d,"Demand":[{"Resource":3,"Amount":75}],"Gift":[{"Resource":3,"Amount":24}],"ArmySize":6,"LeavesTick":0,"IsWaiting":false,"IsLeaving":false}' % [person, capital.Id]) and is_ready
 	check("A kingdom and its envoy are prepared", is_ready)

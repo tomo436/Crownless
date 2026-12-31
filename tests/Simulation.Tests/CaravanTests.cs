@@ -430,8 +430,9 @@ public class CaravanTests
     [InlineData(42)]
     public void CarefulPlayerLivesFromTrade(int seed)
     {
-        GameState game = GameState.NewGame(seed);
-        var player = new Player(game, Player.GrowingPlan) { Expands = true, Recruits = true, MinDaysOfFood = 8, Pays = true, Trades = true, SendsCaravans = true };
+        // Only trade counts here, without wells and healers that wait for disasters.
+        GameState game = GameState.NewGame(seed, hasDisasters: false);
+        var player = new Player(game, Player.GrowingPlan) { Expands = true, Recruits = true, MinDaysOfFood = 8, Pays = true, Trades = true, SendsCaravans = true, Prepares = false };
         player.Play(5 * GameDate.TicksPerYear / 2);
         player.News.AddRange(game.TakeNews());
         List<CaravanTraded> trades = player.News.OfType<CaravanTraded>().ToList();

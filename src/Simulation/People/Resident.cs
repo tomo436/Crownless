@@ -80,10 +80,14 @@ public enum TaskKind : byte
     BreakStone,
     MineIron,
     MineGold,
+    /// <summary>Throws water on a burning building.</summary>
+    Extinguish,
+    /// <summary>Cares for someone who is ill or wounded.</summary>
+    Heal,
 }
 
 /// <summary>A single step of work.</summary>
-/// <param name="StructureId">Affected building, otherwise 0.</param>
+/// <param name="StructureId">Affected building, the patient when healing, otherwise 0.</param>
 /// <param name="Target">Affected tile, for example the tree or field.</param>
 public readonly record struct WorkTask(TaskKind Kind, int StructureId = 0, TilePos Target = default);
 
@@ -99,6 +103,9 @@ public sealed class Resident : Creature
     /// <summary>People age two years per game year.</summary>
     public const int LifeYearsPerYear = 2;
 
+    /// <summary>From this age on people work, fight, marry and can lead the village.</summary>
+    public const int AdultAge = 16;
+
     public required string Name { get; init; }
     public bool IsFemale { get; init; }
     public bool IsLeader { get; internal set; }
@@ -109,11 +116,27 @@ public sealed class Resident : Creature
     /// <summary>Tick of birth, negative before the start of the game.</summary>
     public long BornTick { get; init; }
 
+    /// <summary>Too young to work or fight. Children eat half as much and nobody attacks them.</summary>
+    public bool IsChild { get; internal set; }
+
+    /// <summary>Numbers of the parents, 0 if they never lived here.</summary>
+    public int MotherId { get; init; }
+    public int FatherId { get; init; }
+
+    /// <summary>Descends from the leader who founded the ruling family, or is that leader.</summary>
+    public bool IsOfRulingFamily { get; internal set; }
+
+    /// <summary>Number of the wife or husband, or 0.</summary>
+    public int SpouseId { get; internal set; }
+
     /// <summary>Persuasiveness from 1 to 10. Only counts for the leader.</summary>
     public int Charisma { get; init; } = 5;
 
     /// <summary>How well they encourage fighters, from 1 to 10. Only counts for the leader.</summary>
     public int Leadership { get; init; } = 5;
+
+    /// <summary>How well they organise the work of the village, from 1 to 10. Only counts for the leader.</summary>
+    public int Administration { get; init; } = 5;
 
     public IReadOnlyList<Trait> Traits { get; init; } = [];
 
@@ -130,6 +153,21 @@ public sealed class Resident : Creature
 
     /// <summary>Too badly hurt after a fight to work or fight.</summary>
     public bool IsWounded { get; internal set; }
+
+    /// <summary>Ticks until the illness is over, 0 if healthy.</summary>
+    public int SickTicks { get; internal set; }
+
+    /// <summary>Ill people rest by the fire and can infect others.</summary>
+    public bool IsSick => SickTicks > 0;
+
+    /// <summary>Whoever has survived an illness does not catch it again until then.</summary>
+    internal long ImmuneUntilTick { get; set; }
+
+    /// <summary>Neither wounded nor ill.</summary>
+    public bool IsFit => !IsWounded && !IsSick;
+
+    /// <summary>A healthy adult of the village without any other duty, who can work or be called up.</summary>
+    internal bool IsAvailable => this is { IsLeader: false, IsChild: false, IsFit: true, SquadId: 0, CaravanId: 0, CampaignId: 0, Soldier: SoldierKind.None, IsLevy: false };
 
     /// <summary>Who killed them in combat, until they are buried in the next tick.</summary>
     internal DeathCause? KilledBy { get; set; }

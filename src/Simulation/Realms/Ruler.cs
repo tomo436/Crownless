@@ -12,6 +12,9 @@ public sealed class Ruler
     /// <summary>Usually before the start of the game, so negative.</summary>
     internal long BornTick { get; init; }
 
+    /// <summary>Son or daughter who takes over one day, or null.</summary>
+    public Ruler? Heir { get; internal set; }
+
     /// <summary>In years.</summary>
     public int GetAge(GameDate date) => (int)((date.Tick - BornTick) / GameDate.TicksPerYear);
 }

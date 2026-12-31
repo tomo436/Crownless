@@ -200,8 +200,8 @@ internal static class RealmBehavior
     /// <summary>Soldiers count double, of the other healthy people only one in four, as in any village.</summary>
     public static double GetOwnStrength(GameState game)
     {
-        int soldiers = game.Residents.Count(r => r is { IsWounded: false, IsTrainedSoldier: true });
-        int others = game.Residents.Count(r => r is { IsWounded: false, IsTrainedSoldier: false });
+        int soldiers = game.Residents.Count(r => r is { IsFit: true, IsTrainedSoldier: true });
+        int others = game.Residents.Count(r => r is { IsFit: true, IsChild: false, IsTrainedSoldier: false });
         return soldiers * StrengthPerSoldier + others / (double)Neighbor.ResidentsPerFighter;
     }
 

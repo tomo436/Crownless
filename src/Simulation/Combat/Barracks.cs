@@ -90,7 +90,7 @@ internal static class Barracks
     {
         foreach (Resident soldier in game.Residents)
         {
-            if (!soldier.IsTrainedSoldier || soldier.IsWounded || soldier.SquadId != 0 || soldier.CaravanId != 0 || soldier.CampaignId != 0) continue;
+            if (!soldier.IsTrainedSoldier || !soldier.IsFit || soldier.SquadId != 0 || soldier.CaravanId != 0 || soldier.CampaignId != 0) continue;
             if (game.Map.FindStructure(soldier.EmployerId ?? 0) is { } barracks) SquadBehavior.JoinSoldiers(game, soldier, barracks);
         }
     }
@@ -126,13 +126,17 @@ internal static class Barracks
     };
 
     /// <summary>The brave first, the sickly last, and preferably someone without a job. The successor is spared.</summary>
-    private static Resident? FindCandidate(GameState game, Structure barracks) => game.Residents
-        .Where(r => r is { IsLeader: false, IsWounded: false, Soldier: SoldierKind.None, SquadId: 0, CaravanId: 0, CampaignId: 0, IsLevy: false }
-            && r != game.Successor && r.Health >= Fighting.WoundedBelow)
-        .OrderByDescending(r => r.Traits.Contains(Trait.Brave))
-        .ThenBy(r => r.Traits.Contains(Trait.Sickly))
-        .ThenBy(r => r.EmployerId is not null)
-        .ThenBy(r => barracks.DistanceTo(r.Tile))
-        .ThenBy(r => r.Id)
-        .FirstOrDefault();
+    private static Resident? FindCandidate(GameState game, Structure barracks)
+    {
+        Resident? successor = game.Successor;
+        return game.Residents
+            .Where(r => r.IsAvailable
+                && r != successor && r.Health >= Fighting.WoundedBelow)
+            .OrderByDescending(r => r.Traits.Contains(Trait.Brave))
+            .ThenBy(r => r.Traits.Contains(Trait.Sickly))
+            .ThenBy(r => r.EmployerId is not null)
+            .ThenBy(r => barracks.DistanceTo(r.Tile))
+            .ThenBy(r => r.Id)
+            .FirstOrDefault();
+    }
 }

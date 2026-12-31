@@ -62,13 +62,13 @@ public class BiomeTests
     }
 
     [Fact]
-    public void GrainGrowsOnlyInGrassland()
+    public void NoGrainGrowsInTheMountains()
     {
         GameState game = GameState.NewGame(WorldGenerator.Generate(42));
         game.Stock[Resource.Wood] = 100;
         var place = new TilePos(game.Map.Start.X + 3, game.Map.Start.Y + 2);
         Assert.Equal(PlacementResult.Ok, game.CheckPlacement(StructureKind.Farmhouse, place));
-        foreach (TilePos tile in Tiles(game.Map).Where(t => Math.Abs(t.X - place.X) < 9 && Math.Abs(t.Y - place.Y) < 9)) game.Map.SetBiome(tile, Biome.Snow);
+        foreach (TilePos tile in Tiles(game.Map).Where(t => Math.Abs(t.X - place.X) < 9 && Math.Abs(t.Y - place.Y) < 9)) game.Map.SetBiome(tile, Biome.Mountains);
         Assert.Equal(PlacementResult.Infertile, game.CheckPlacement(StructureKind.Farmhouse, place));
         Assert.Equal(PlacementResult.Ok, game.CheckPlacement(StructureKind.Hut, place));
     }

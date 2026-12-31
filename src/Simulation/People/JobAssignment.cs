@@ -24,7 +24,7 @@ internal static class JobAssignment
 
     public static void Update(GameState game)
     {
-        List<Resident> workers = game.Residents.Where(r => r is { IsLeader: false, IsWounded: false, SquadId: 0, CaravanId: 0, CampaignId: 0, Soldier: Combat.SoldierKind.None, IsLevy: false }).ToList();
+        List<Resident> workers = game.Residents.Where(r => r.IsAvailable).ToList();
         List<Structure> posts = game.Map.Structures
             .Where(s => s.IsBuilt && s.Info.WorkSlots > 0 && s.Priority != WorkPriority.Off && Work.HasWork(game, s))
             .SelectMany(s => Enumerable.Range(0, s.Info.WorkSlots).Select(slot => (Structure: s, Slot: slot)))

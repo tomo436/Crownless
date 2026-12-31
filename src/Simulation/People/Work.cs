@@ -23,9 +23,11 @@ public enum SmithyProblem
 internal static class Work
 {
     private const int WoodPerTree = 4;
-    private const int GrainPerField = 10;
+    private const int BestGrainPerField = 10;
     private const int MeatPerHunt = 3;
     private const int MeatPerWinterHunt = 2;
+    private const int FurPercent = 15;
+    private const int SaltPercent = 20;
     private const int MaxGrainCarried = 20;
     private const int StonePerTrip = 3;
     private const int IronPerTrip = 2;
@@ -41,6 +43,10 @@ internal static class Work
     private const float DiligentFactor = 0.8f;
     private const float ToolFactor = 0.75f;
 
+    /// <summary>How much faster everyone works per point of the leader's administration above the average.</summary>
+    private const float AdministrationFactor = 0.02f;
+    private const int AverageAdministration = 5;
+
     /// <summary>Work steps until a tool breaks. With full work it lasts about a year.</summary>
     public const int UsesPerTool = 60;
 
@@ -53,6 +59,9 @@ internal static class Work
     private const int WoodLimit = 150;
     private const int WoodReserve = 10;
     private const float CoalLimitInWinters = 1.5f;
+
+    /// <summary>In the desert only the smithy needs coal.</summary>
+    private const int MinCoalLimit = 30;
     private const int FoodLimitPerPerson = 25;
     private const int StoneLimit = 100;
     private const int IronLimit = 50;
@@ -67,12 +76,13 @@ internal static class Work
         StructureKind.HunterLodge => game.Stock.Food < FoodLimitPerPerson * Provisions.CountPortions(game) && HasGame(game, workplace),
         StructureKind.CharcoalKiln =>
             IsProcessing(game, workplace)
-            || (CanSpareWood(game, workplace) && game.Stock[Resource.Coal] < CoalLimitInWinters * Provisions.CoalForWinter(game.Residents.Count)),
+            || (CanSpareWood(game, workplace) && game.Stock[Resource.Coal] < Math.Max(MinCoalLimit, CoalLimitInWinters * Provisions.CoalForWinter(game))),
         StructureKind.Bakery =>
             IsProcessing(game, workplace) || game.Stock[Resource.Grain] >= Recipe.For(workplace)!.Input.Amount,
         StructureKind.Quarry => game.Stock[Resource.Stone] < StoneLimit,
         StructureKind.Mine => FindMinable(game, workplace).Any(),
         StructureKind.Smithy => GetSmithyProblem(game, workplace) == SmithyProblem.None,
+        StructureKind.Healer => game.Residents.Any(Disasters.DiseaseBehavior.NeedsCare),
         _ => false,
     };
 
@@ -80,7 +90,7 @@ internal static class Work
     {
         Recipe recipe = Recipe.For(smithy)!;
         // Coal for the winter is left untouched.
-        if (recipe.Coal > 0 && game.Stock[Resource.Coal] < recipe.Coal + Provisions.CoalForWinter(game.Residents.Count)) return SmithyProblem.Coal;
+        if (recipe.Coal > 0 && game.Stock[Resource.Coal] < recipe.Coal + Provisions.CoalForWinter(game)) return SmithyProblem.Coal;
         if (IsProcessing(game, smithy)) return SmithyProblem.None;
 
         Resource product = recipe.Output.Resource;
@@ -134,6 +144,7 @@ internal static class Work
             StructureKind.Woodcutter => TryChop(game, resident, employer),
             StructureKind.HunterLodge => TryHunt(game, resident, employer),
             StructureKind.Quarry or StructureKind.Mine => HasWork(game, employer) && TryMine(game, resident, employer),
+            StructureKind.Healer => TryHeal(game, resident),
             _ => recipe is not null && HasWork(game, employer) && TryFetch(game, resident, employer),
         };
         // Anyone with nothing to do helps at the construction site. This includes the leader.
@@ -151,12 +162,19 @@ internal static class Work
             TaskKind.Sow or TaskKind.Harvest => 40,
             TaskKind.Produce => game.Map.FindStructure(resident.Task.StructureId) is { } workplace ? Recipe.For(workplace)?.Ticks ?? 0 : 0,
             TaskKind.Build => BuildStepTicks,
+            TaskKind.Extinguish => 30,
+            TaskKind.Heal => 60,
             _ => 5,
         };
         float factor = resident.Traits.Contains(Trait.Diligent) ? DiligentFactor : 1f;
         if (resident.ToolUses > 0 && IsLabor(resident.Task.Kind)) factor *= ToolFactor;
-        return (int)(ticks * factor);
+        return (int)(ticks * factor * GetAdministrationFactor(game));
     }
+
+    public static int GetGrainPerField(GameState game, Structure farm) => Disasters.WeatherBehavior.GetGrain(game, farm, BestGrainPerField);
+
+    /// <summary>Good administration speeds up all work, bad administration slows it down.</summary>
+    public static float GetAdministrationFactor(GameState game) => 1 - AdministrationFactor * ((game.Leader?.Administration ?? AverageAdministration) - AverageAdministration);
 
     /// <summary>
     /// Applies the result of a work step. If the world has changed in the meantime, simply nothing happens.
@@ -174,9 +192,13 @@ internal static class Work
                 break;
             case TaskKind.Hunt when game.Wildlife.TryTake(target):
                 resident.Carrying = new Goods(Resource.Meat, game.Date.Season == Season.Winter ? MeatPerWinterHunt : MeatPerHunt);
+                // Animals in the cold have thick fur.
+                if (game.Map.GetBiome(target) == Biome.Snow && game.Fate.Next(100) < FurPercent) game.Stock.Add(new Goods(Resource.Clothes, 1));
                 break;
             case TaskKind.BreakStone when game.Map.GetDeposit(target) == Deposit.Stone:
                 resident.Carrying = new Goods(Resource.Stone, StonePerTrip);
+                // Between the rocks of the desert lies salt.
+                if (game.Map.GetBiome(target) == Biome.Desert && game.Fate.Next(100) < SaltPercent) game.Stock.Add(new Goods(Resource.Salt, 1));
                 break;
             case TaskKind.MineIron when game.Map.GetDeposit(target) == Deposit.Iron:
                 resident.Carrying = new Goods(Resource.Iron, IronPerTrip);
@@ -198,6 +220,12 @@ internal static class Work
                 game.Stock.Add(goods);
                 resident.Carrying = null;
                 TryTakeTool(game, resident);
+                break;
+            case TaskKind.Extinguish when structure is not null:
+                Disasters.FireBehavior.Extinguish(game, structure);
+                break;
+            case TaskKind.Heal when game.Residents.FirstOrDefault(r => r.Id == structureId) is { } patient && Disasters.DiseaseBehavior.NeedsCare(patient):
+                Disasters.DiseaseBehavior.Care(patient);
                 break;
             case TaskKind.Build when structure is { IsBuilt: false }:
                 bool isBuilder = resident.EmployerId is { } id && game.Map.FindStructure(id)?.Kind == StructureKind.Workshop;
@@ -227,7 +255,7 @@ internal static class Work
         {
             farm.Fields[index] = FieldState.Fallow;
             int alreadyCarried = resident.Carrying is { Resource: Resource.Grain } grain ? grain.Amount : 0;
-            resident.Carrying = new Goods(Resource.Grain, alreadyCarried + GrainPerField);
+            resident.Carrying = new Goods(Resource.Grain, alreadyCarried + GetGrainPerField(game, farm));
         }
         else if (farm.Fields[index] == FieldState.Fallow && Farming.CanSow(game.Date)) farm.Fields[index] = FieldState.Sown;
     }
@@ -339,6 +367,10 @@ internal static class Work
         Deposit.Gold => TaskKind.MineGold,
         _ => TaskKind.BreakStone,
     };
+
+    /// <summary>Goes to the patient. The task carries the number of the person instead of a building.</summary>
+    private static bool TryHeal(GameState game, Resident healer) => Disasters.DiseaseBehavior.FindPatient(game, healer) is { } patient
+        && Go(game, healer, Around(patient.Destination), new WorkTask(TaskKind.Heal, patient.Id, patient.Destination));
 
     private static bool TryBuild(GameState game, Resident resident)
     {

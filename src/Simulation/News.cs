@@ -18,7 +18,28 @@ public enum DeathCause
     Bandit,
     /// <summary>Fell while attacking a village.</summary>
     Battle,
+    OldAge,
+    Disease,
 }
+
+/// <param name="Name">The first person to fall ill.</param>
+public sealed record EpidemicStarted(string Name) : News;
+
+public sealed record EpidemicOver(int Deaths) : News;
+
+public sealed record FireBrokeOut(int StructureId, World.StructureKind Kind) : News;
+
+public sealed record FireExtinguished(World.StructureKind Kind) : News;
+
+public sealed record BuildingBurnedDown(World.StructureKind Kind) : News;
+
+/// <summary>The harvest will be poor unless the fields are watered.</summary>
+public sealed record DroughtStarted : News;
+
+/// <summary>Comes the next day.</summary>
+public sealed record StormIsNear : News;
+
+public sealed record StormStarted(int Days) : News;
 
 public sealed record ResidentDied(string Name, bool IsFemale, bool WasLeader, DeathCause Cause) : News;
 
@@ -178,7 +199,8 @@ public sealed record KingdomLostVillage(string Kingdom, string Village) : News;
 public sealed record KingdomFell(string Kingdom) : News;
 
 /// <param name="Age">In years.</param>
-public sealed record RulerDied(string Kingdom, string Name, bool IsFemale, int Age, string Heir, bool IsHeirFemale) : News;
+/// <param name="IsChild">Whether the new ruler is the son or daughter of the old one.</param>
+public sealed record RulerDied(string Kingdom, string Name, bool IsFemale, int Age, string Heir, bool IsHeirFemale, bool IsChild = false) : News;
 
 /// <summary>After the death of their ruler these villages no longer belong to the kingdom.</summary>
 public sealed record VassalsLeft(string Kingdom, IReadOnlyList<string> Villages) : News;
@@ -297,7 +319,16 @@ public sealed record CaptiveStayed(string Name, string Village) : News;
 public sealed record PromiseEnded(string Name, Wish Wish, bool WasKept) : News;
 
 /// <summary>The appointed successor now leads the village.</summary>
-public sealed record LeaderSucceeded(string Name) : News;
+/// <param name="IsFamily">Whether the new leader belongs to the family of the old one.</param>
+public sealed record LeaderSucceeded(string Name, bool IsFamily = false) : News;
+
+/// <param name="IsLeaderWedding">Whether the leader is one of the two.</param>
+public sealed record CoupleMarried(string Name, string Partner, bool IsLeaderWedding) : News;
+
+public sealed record ChildBorn(string Name, bool IsFemale, string Mother, string Father) : News;
+
+/// <summary>Is an adult from now on and can work.</summary>
+public sealed record ChildGrewUp(string Name, bool IsFemale) : News;
 
 public sealed record WinterIsNear(int Days, int DaysOfCoal) : News;
 

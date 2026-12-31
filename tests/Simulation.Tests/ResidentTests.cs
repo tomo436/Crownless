@@ -50,6 +50,9 @@ public class ResidentTests
     public void WithEnoughFoodEveryoneSurvivesThreeYears()
     {
         GameState game = NewGame();
+        game.HasDisasters = false;
+        // Without a free bed nobody has children.
+        foreach (Structure hut in game.Map.Structures.Where(s => s.Kind == StructureKind.LeaderHouse).ToList()) game.Map.RemoveStructure(hut);
         game.Stock[Resource.Bread] = 10_000;
         game.Stock[Resource.Coal] = 10_000;
         for (int i = 0; i < GameDate.TicksPerYear * 3; i++)

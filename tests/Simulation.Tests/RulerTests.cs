@@ -45,12 +45,43 @@ public class RulerTests
     public void ContentVassalsOnlyWaver(TributeLevel tribute, float loyalty)
     {
         (GameState game, Kingdom kingdom, _, Neighbor vassal) = KingdomTests.Start();
+        kingdom.Ruler.Heir = null;
         kingdom.Tribute = tribute;
         RulerBehavior.Die(game, kingdom);
         Assert.Same(kingdom, game.KingdomOf(vassal));
         Assert.Equal(loyalty, vassal.Fealty!.Bond.Loyalty);
         // The heir decides what is demanded from now on.
         Assert.Equal(kingdom.Tribute, vassal.Fealty.Bond.Gold);
+    }
+
+    [Theory]
+    [InlineData(20, true, 42)]
+    [InlineData(10, false, 35)]
+    public void AGrownChildInheritsTheThroneAndCalmsTheVassals(int age, bool inherits, float loyalty)
+    {
+        (GameState game, Kingdom kingdom, _, Neighbor vassal) = KingdomTests.Start();
+        kingdom.Tribute = TributeLevel.Low;
+        Ruler child = CreateRuler(game, age);
+        kingdom.Ruler.Heir = child;
+        game.TakeNews();
+        RulerBehavior.Die(game, kingdom);
+        Assert.Equal(inherits, kingdom.Ruler == child);
+        Assert.Equal(loyalty, vassal.Fealty!.Bond.Loyalty);
+        Assert.Equal(inherits, Assert.Single(game.TakeNews().OfType<RulerDied>()).IsChild);
+    }
+
+    [Fact]
+    public void HeirsAreAGenerationYoungerAndSurviveSaving()
+    {
+        (GameState game, Kingdom kingdom, _, _) = KingdomTests.Start();
+        for (int i = 0; i < 50; i++)
+        {
+            Ruler founder = RulerBehavior.CreateFounder(game);
+            if (founder.Heir is { } heir) Assert.InRange(founder.GetAge(game.Date) - heir.GetAge(game.Date), 19, 60);
+        }
+        kingdom.Ruler.Heir = CreateRuler(game, 18);
+        Ruler loaded = SaveSerializer.Deserialize(SaveSerializer.Serialize(game)).Kingdoms[0].Ruler;
+        Assert.Equal(("Odo", 18), (loaded.Heir!.Name, loaded.Heir.GetAge(game.Date)));
     }
 
     [Fact]

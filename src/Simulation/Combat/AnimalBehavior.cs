@@ -119,7 +119,7 @@ internal static class AnimalBehavior
         {
             int distance = Fighting.Distance(resident.Tile, animal.Tile);
             bool isCurrent = resident.Id == animal.TargetId;
-            if (distance > sight + (isCurrent ? LosesSightAfter : 0) || resident.Health <= 0 || resident.IsTravelling) continue;
+            if (distance > sight + (isCurrent ? LosesSightAfter : 0) || resident.Health <= 0 || resident.IsTravelling || resident.IsChild) continue;
             if (animal.Kind == AnimalKind.Bear && Fighting.Distance(resident.Tile, animal.Home) > BearTerritory) continue;
             if (distance >= bestDistance && !isCurrent) continue;
             if (Fighting.IsProtected(game, resident.Tile)) continue;

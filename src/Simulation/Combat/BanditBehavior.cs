@@ -410,7 +410,7 @@ internal static class BanditBehavior
         foreach (Resident resident in game.Residents)
         {
             int distance = Fighting.Distance(resident.Tile, bandit.Tile);
-            if (resident.Health <= 0 || resident.IsTravelling || distance >= bestDistance) continue;
+            if (resident.Health <= 0 || resident.IsTravelling || resident.IsChild || distance >= bestDistance) continue;
             // Anyone lying on the ground is spared. Only a fight already started goes on until the victim escapes.
             bool isBeaten = resident.IsWounded && !(resident.Id == bandit.TargetId && distance <= 1);
             if (isBeaten || !IsProvoked(game, bandit, resident)) continue;

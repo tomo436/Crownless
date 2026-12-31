@@ -20,6 +20,8 @@ public enum StructureKind : byte
     Smithy,
     Barracks,
     TradingPost,
+    Well,
+    Healer,
 }
 
 public enum WorkPriority : byte
@@ -73,6 +75,14 @@ public sealed class Structure
     public int WorkDone { get; internal set; }
     public bool IsBuilt => WorkDone >= Info.BuildWork;
     public float BuildProgress => WorkDone / (float)Info.BuildWork;
+
+    /// <summary>Strength of the fire from 0 (none) to 100.</summary>
+    public float Fire { get; internal set; }
+
+    public bool IsBurning => Fire > 0;
+
+    /// <summary>Share of the building the fire has already eaten, from 0 to 1.</summary>
+    public float Damage { get; internal set; }
 
     /// <summary>Fields to the right of a farm, otherwise empty.</summary>
     public IReadOnlyList<TilePos> FieldTiles { get; }

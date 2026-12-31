@@ -78,6 +78,8 @@ public static class Texts
         StructureKind.Smithy => L.T("Smithy"),
         StructureKind.Barracks => L.T("Barracks"),
         StructureKind.TradingPost => L.T("Trading Post"),
+        StructureKind.Well => L.T("Well"),
+        StructureKind.Healer => L.T("Healer"),
         _ => throw new ArgumentOutOfRangeException(nameof(kind)),
     };
 
@@ -98,6 +100,8 @@ public static class Texts
         StructureKind.Smithy => L.T("Tools make residents work\nfaster. Swords and bows are\nneeded for soldiers."),
         StructureKind.Barracks => L.T("Trains up to 4 soldiers.\nThey always stand ready but do\nnot work, and cost pay or\ntwice the food."),
         StructureKind.TradingPost => L.T("Sends caravans with goods to\nthe neighbouring villages. The\ncarriers are missing at work\nuntil they return."),
+        StructureKind.Well => L.T("Waters fields nearby in a\ndrought and makes it twice\nas easy to put out fires."),
+        StructureKind.Healer => L.T("Cares for the sick and the\nwounded, so that they recover\nfaster and rarely die."),
         _ => throw new ArgumentOutOfRangeException(nameof(kind)),
     };
 
@@ -179,7 +183,8 @@ public static class Texts
 
     /// <summary>Who rules a foreign kingdom, how old and how demanding.</summary>
     public static string Describe(Ruler ruler, GameDate date, bool isGreedy) =>
-        L.F($"Ruled by {Title(ruler)}, aged {ruler.GetAge(date)}") + (isGreedy ? L.T(", greedy") : "");
+        L.F($"Ruled by {Title(ruler)}, aged {ruler.GetAge(date)}") + (isGreedy ? L.T(", greedy") : "")
+        + (ruler.Heir is { } heir ? L.F($"\nHeir: {heir.Name}, aged {heir.GetAge(date)}") : L.T("\nHas no heir"));
 
     public static string InDays(int days) => days == 1 ? L.T("1 day") : L.F($"{days} days", "dative");
 
@@ -212,7 +217,7 @@ public static class Texts
     {
         PlacementResult.Ok => L.T("Click to build, Esc to cancel"),
         PlacementResult.Blocked => L.T("There is no free space here"),
-        PlacementResult.Infertile => L.T("No grain grows here, fields need grassland"),
+        PlacementResult.Infertile => L.T("No grain grows in the mountains"),
         PlacementResult.Unreachable => L.T("That would block a path"),
         PlacementResult.NotEnoughWood => L.T("Not enough wood"),
         PlacementResult.NotEnoughStone => L.T("Not enough stone, you need a quarry for that"),
@@ -261,12 +266,12 @@ public static class Texts
     };
 
     /// <summary>What the village needs for a wish with this many residents.</summary>
-    public static string Requirement(Wish wish, int residents) => wish switch
+    public static string Requirement(GameState game, Wish wish, int residents) => wish switch
     {
         Wish.Home => L.T("housing for everyone"),
         Wish.Work => L.T("a job for everyone"),
         Wish.Food => L.F($"{Wishes.MealsPerPerson} meals per head in storage"),
-        Wish.Warmth => L.F($"{Provisions.CoalForWinter(residents)} coal in storage"),
+        Wish.Warmth => L.F($"{Provisions.CoalForWinter(game, residents)} coal in storage"),
         Wish.Protection => Wishes.SoldiersNeeded(residents) is var count and > 1 ? L.F($"{count} trained soldiers") : L.T("1 trained soldier"),
         Wish.Gold => L.F($"{Wishes.WelcomeGold} gold in storage"),
         _ => throw new ArgumentOutOfRangeException(nameof(wish)),
@@ -317,6 +322,55 @@ public static class Texts
         Biome.Desert => L.T("Desert village"),
         _ => throw new ArgumentOutOfRangeException(nameof(biome)),
     };
+
+    /// <summary>What to expect when founding a village here.</summary>
+    public static string DescribeHome(Biome biome) => biome switch
+    {
+        Biome.Grassland => L.T("The easiest start: fertile fields and much forest. In winter you need coal, and from time to time a summer is too dry."),
+        Biome.Snow => L.T("The hardest start: fields yield little, winters eat much coal, and storms are frequent. In return the animals carry warm fur."),
+        Biome.Desert => L.T("No winter fire is needed, but hardly any tree grows and droughts are frequent. Fields need a well. You find salt when breaking stone."),
+        _ => throw new ArgumentOutOfRangeException(nameof(biome)),
+    };
+
+    /// <summary>Why the leader cannot marry this person right now.</summary>
+    public static string Describe(MarriageProblem problem) => problem switch
+    {
+        MarriageProblem.None => "",
+        MarriageProblem.NoLeader => L.T("You no longer have a leader."),
+        MarriageProblem.TooYoung => L.T("Still a child."),
+        MarriageProblem.Married => L.T("Is already married."),
+        MarriageProblem.Related => L.T("They are close relatives."),
+        MarriageProblem.Unwilling => L.F($"Only marries when content: at least {GameState.WillingContentment:F0} of 100."),
+        MarriageProblem.Away => L.T("Both have to be at home and in no squad."),
+        MarriageProblem.NoFeast => L.F($"The feast needs {GameState.FeastMeals} meals."),
+        _ => throw new ArgumentOutOfRangeException(nameof(problem)),
+    };
+
+    /// <summary>Everyone who has led the village. A new family starts after a line break.</summary>
+    public static string DescribeReigns(GameState game)
+    {
+        var text = new System.Text.StringBuilder(L.T("Leaders: "));
+        for (int i = 0; i < game.Chronicle.Reigns.Count; i++)
+        {
+            Reign reign = game.Chronicle.Reigns[i];
+            if (i > 0) text.Append(reign.IsFamily ? ", " : L.T(",\nthen without kinship "));
+            text.Append(L.F($"{reign.Name} (year {new GameDate(reign.StartTick).Year})"));
+        }
+        return text.ToString();
+    }
+
+    /// <summary>Wife or husband, children and parents as far as they live here.</summary>
+    public static string DescribeFamily(GameState game, Resident person)
+    {
+        var lines = new List<string>();
+        if (person.IsOfRulingFamily && !person.IsLeader) lines.Add(L.T("Belongs to the ruling family"));
+        if (game.FindSpouse(person) is { } spouse) lines.Add(L.F($"Married to {spouse.Name}"));
+        string[] parents = game.Residents.Where(r => r.Id == person.MotherId || r.Id == person.FatherId).Select(r => r.Name).ToArray();
+        if (parents.Length > 0) lines.Add(L.F($"Child of {string.Join(L.T(" and "), parents)}"));
+        List<string> children = game.GetChildren(person).Select(c => L.F($"{c.Name} ({c.AgeAt(game.Date)})")).ToList();
+        if (children.Count > 0) lines.Add(L.T("Children: ") + string.Join(",\n", children.Chunk(3).Select(line => string.Join(", ", line))));
+        return string.Join("\n", lines);
+    }
 
     public static string DescribeMood(float mood) => mood switch
     {
@@ -530,6 +584,8 @@ public static class Texts
                 DeathCause.WildAnimal => L.T(" was killed by an animal."),
                 DeathCause.Bandit => L.T(" was slain by a bandit."),
                 DeathCause.Battle => L.T(" fell in battle."),
+                DeathCause.OldAge => L.T(" died of old age."),
+                DeathCause.Disease => L.T(" died of an illness."),
                 _ => L.T(" starved to death."),
             },
         ResidentWounded wounded => L.F($"{wounded.Name} is wounded and has to recover."),
@@ -603,6 +659,7 @@ public static class Texts
         KingdomCrushedRevolt kingdom => L.F($"{kingdom.Kingdom} put down a revolt in {kingdom.Village}."),
         KingdomLostVillage kingdom => L.F($"{kingdom.Village} has freed itself from {kingdom.Kingdom}."),
         KingdomFell kingdom => L.F($"The kingdom of {kingdom.Kingdom} has fallen apart."),
+        RulerDied { IsChild: true } death => L.F($"{Title(death.Name, death.IsFemale)} of {death.Kingdom} has died at the age of {death.Age}. Their child {death.Heir} inherits the throne."),
         RulerDied death => L.F($"{Title(death.Name, death.IsFemale)} of {death.Kingdom} has died at the age of {death.Age}. {Title(death.Heir, death.IsHeirFemale)} now rules."),
         VassalsLeft { Villages.Count: 1 } left => L.F($"{left.Villages[0]} does not follow the heir and leaves the kingdom of {left.Kingdom}."),
         VassalsLeft left => L.F($"{string.Join(", ", left.Villages)} do not follow the heir and leave the kingdom of {left.Kingdom}."),
@@ -666,7 +723,22 @@ public static class Texts
         CaptiveStayed stayed => L.F($"Nobody paid the ransom for {stayed.Name}. {stayed.Name} stays in {stayed.Village} forever."),
         PromiseEnded { WasKept: true } promise => L.F($"Promise kept: {promise.Name} is grateful to you."),
         PromiseEnded promise => L.F($"Promise broken: {promise.Name} is disappointed."),
+        LeaderSucceeded { IsFamily: true } leader => L.F($"{leader.Name} inherits the leadership of your village."),
+        CoupleMarried { IsLeaderWedding: true } couple => L.F($"{couple.Name} and {couple.Partner} are married! The whole village celebrates."),
+        CoupleMarried couple => L.F($"{couple.Name} and {couple.Partner} are married."),
+        ChildBorn child => child.IsFemale ? L.F($"A daughter is born: {child.Name}, child of {child.Mother} and {child.Father}.") : L.F($"A son is born: {child.Name}, child of {child.Mother} and {child.Father}."),
+        ChildGrewUp child => L.F($"{child.Name} has grown up and can work now."),
+        EpidemicStarted epidemic => L.F($"An illness is spreading! {epidemic.Name} was the first to fall ill. A healer would help."),
+        EpidemicOver { Deaths: 0 } => L.T("The illness is over. Everyone has recovered."),
+        EpidemicOver epidemic => L.F($"The illness is over. It has cost {People(epidemic.Deaths)}."),
+        FireBrokeOut fire => L.F($"Fire! Burning: {Name(fire.Kind)}. Everyone nearby runs to put it out."),
+        FireExtinguished fire => L.F($"The fire is out. Saved: {Name(fire.Kind)}."),
+        BuildingBurnedDown fire => L.F($"Burned down: {Name(fire.Kind)}."),
+        DroughtStarted => L.T("A drought! Fields without a well nearby will yield less this year."),
+        StormIsNear => L.T("A snowstorm is coming tomorrow. Keep everyone close to the fire!"),
+        StormStarted storm => L.F($"Snowstorm! For {Days(storm.Days)} it is twice as cold and the fire burns twice the coal."),
         LeaderSucceeded leader => L.F($"{leader.Name} now leads your village."),
+        WinterIsNear { DaysOfCoal: >= GameDate.DaysPerYear } winter => L.F($"Winter comes in {winter.Days} days. ") + L.T("Is there enough food?"),
         WinterIsNear winter => L.F($"Winter comes in {winter.Days} days. ")
             + (winter.DaysOfCoal < GameDate.DaysPerSeason ? L.F($"The coal only lasts for {winter.DaysOfCoal} of {GameDate.DaysPerSeason} days!") : L.T("Is there enough food?")),
         WinterSurvived winter => L.F($"Your village has survived winter {winter.Year}!"),
@@ -714,6 +786,8 @@ public static class Texts
         TaskKind.BreakStone => L.T("Breaking stone"),
         TaskKind.MineIron => L.T("Mining iron"),
         TaskKind.MineGold => L.T("Mining gold"),
+        TaskKind.Extinguish => L.T("Putting out the fire"),
+        TaskKind.Heal => L.T("Caring for a patient"),
         _ => throw new ArgumentOutOfRangeException(nameof(task)),
     };
 }

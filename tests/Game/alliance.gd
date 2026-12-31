@@ -67,7 +67,7 @@ func _initialize() -> void:
 	var allied := FileAccess.get_file_as_string(save_path())
 
 	# A call for help
-	var person := RegEx.create_from_string('\\{"Id":2,"Name":.*?"LevyOf":0\\}').search(text).get_string().replace('"Id":2,', '"Id":900,')
+	var person := RegEx.create_from_string('\\{"Id":2,"Name":.*?"LevyOf":0[^{}]*\\}').search(text).get_string().replace('"Id":2,', '"Id":900,')
 	var messenger := '"Messenger":{"Person":%s,"VillageId":%d,"IsOffer":%s,"LeavesTick":0,"IsWaiting":false,"IsLeaving":false}'
 	is_ready = edit('"NextResidentId":\\d+', '"NextResidentId":901')
 	is_ready = edit('"Plea":null', '"Plea":{"VillageId":%d,"KingdomId":0,"Strength":7,"StrikesTick":%d,"State":0}' % [friend.Id, saved_tick() + 1500]) and is_ready

@@ -117,7 +117,7 @@ internal static class Defense
     /// <summary>Fighting strength, 0 for everyone who would rather run.</summary>
     private static float GetStrength(GameState game, Resident resident)
     {
-        if (resident.IsWounded || resident.Health < Fighting.WoundedBelow) return 0;
+        if (!resident.IsFit || resident.IsChild || resident.Health < Fighting.WoundedBelow) return 0;
         if (resident.IsTrainedSoldier) return 2.5f;
         if (resident.IsLeader || resident.Weapon == Weapon.Bow || IsHunter(game, resident)) return 1.5f;
         return resident.SquadId != 0 || resident.Traits.Contains(Trait.Brave) ? 1 : 0;

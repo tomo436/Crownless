@@ -485,3 +485,27 @@ All code, tests and documents are now in English. The game speaks English and Ge
 - **Simulation:** 0.1 ms per tick on average, 28 ms in the slowest one. Before the changes it was up to 84 ms. A new performance test keeps an eye on it.
 - **In the game at 5x:** 95% of the frames in less than 9 ms, even at the largest distance and with the overview map open. The slowest single frame took 23 ms.
 - **Not measured:** how your own daughter villages fare in whole games over many years, because the test player founds none.
+
+## Version 0.6: Families and disasters
+
+1. Families: weddings, births, growing up, old age, ruling family, administration, heirs of foreign rulers (done on 2026-12-31)
+2. Disasters: epidemics, healer, fires, wells, droughts, snowstorms (done on 2026-12-31)
+3. Homelands: starting in snow or desert, choice before a new world (done on 2026-12-31)
+4. Fine-tuning in whole games (done on 2026-12-31)
+
+- **Own random numbers:** Families and disasters draw from a separate stream. The world, neighbours and enemies of a seed stay as they were.
+- **Save games** have version 27. Older ones get a founding family and disasters switched on.
+- **First values were far too harsh:** 5 of 14 villages perished, without disasters none of 12. Epidemics and fires are rarer since then.
+- **Droughts were the real killer:** With half the harvest lost, 9 of 14 villages perished, almost all in the first autumn after a dry summer. A drought now takes 30%, and a well costs only wood instead of stone.
+- **Poor soil needs planning:** A test player who builds as few fields in snow and desert as in grassland starves there. Since then it plans by the yield of the soil.
+
+**Measured: homelands** (test player over eight years, disasters on, militia only)
+
+| Homeland | Worlds | Perished | Residents at the end, average of all worlds | Children among them |
+|---|---|---|---|---|
+| Grassland | 8 | 1 | 66 | 24 |
+| Snow | 8 | 3 | 41 | 18 |
+| Desert | 16 | 5 | 61 | 22 |
+
+- **A healer pays off:** In 8 worlds each nobody died of an illness with a healer, without one 17 people did.
+- **Small samples:** The numbers show the order of difficulty, not exact shares. Whether a village perishes often depends on a single bad autumn.

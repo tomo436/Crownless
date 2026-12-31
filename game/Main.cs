@@ -16,7 +16,7 @@ namespace Crownless;
 
 /// <summary>
 /// Entry point of the game: connects game state, time, map, camera and display.
-/// Options after "--" for testing: --seed=123, --tick=9000 to simulate ahead, --zoom=0 to 7, --map=1 for the overview map,
+/// Options after "--" for testing: --seed=123, --home=snow or desert, --tick=9000 to simulate ahead, --zoom=0 to 7, --map=1 for the overview map,
 /// --save=path.json for another save game, --screenshot=path.png to take a picture and quit, --language=de for another language.
 /// </summary>
 public partial class Main : Node2D
@@ -44,6 +44,7 @@ public partial class Main : Node2D
     private Vector2 _rightPressPosition;
     private bool _isTalkOpen;
     private bool _isPausedForTalk;
+    private bool _isPausedForChoice;
     private int? _personId;
     private int? _structureId;
     private int? _enemyId;
@@ -80,7 +81,8 @@ public partial class Main : Node2D
         AddChild(_sitePreview);
         _hud = CreateHud();
 
-        GameState game = GameState.NewGame(int.TryParse(GetOption("seed"), out int seed) ? seed : RandomSeed());
+        Biome home = Enum.TryParse(GetOption("home"), ignoreCase: true, out Biome chosen) ? chosen : Biome.Grassland;
+        GameState game = GameState.NewGame(int.TryParse(GetOption("seed"), out int seed) ? seed : RandomSeed(), home);
         if (int.TryParse(GetOption("tick"), out int ticks))
         {
             for (int i = 0; i < ticks; i++) game.Advance();
@@ -108,7 +110,17 @@ public partial class Main : Node2D
         hud.StructurePanel.PayToggled += TogglePay;
         hud.ResidentPanel.SuccessorChosen += NameSuccessor;
         hud.EndPanel.LoadChosen += Load;
-        hud.EndPanel.NewGameChosen += StartNewWorld;
+        hud.ResidentPanel.MarriageChosen += Marry;
+        hud.EndPanel.NewGameChosen += ChooseNewWorld;
+        hud.NewGamePanel.CloseChosen += ChooseNewWorld;
+        hud.NewGamePanel.StartChosen += StartNewWorld;
+        hud.NoticePanel.FireChosen += ShowStructure;
+        hud.NoticePanel.SickChosen += () =>
+        {
+            // Every click shows the next patient.
+            List<Resident> sick = _game.Residents.Where(r => r.IsSick).ToList();
+            if (sick.Count > 0) ShowPerson(sick[(sick.FindIndex(r => r.Id == _personId) + 1) % sick.Count].Id);
+        };
         hud.StrangerPanel.TalkChosen += () => TalkTo(_personId);
         hud.NoticePanel.StrangerChosen += ShowPerson;
         hud.NoticePanel.AnimalChosen += kind => ShowEnemy(_game.Animals.FirstOrDefault(a => a.Kind == kind));
@@ -287,22 +299,39 @@ public partial class Main : Node2D
             case Key.M: ToggleAlarm(); break;
             case Key.K: ToggleMap(); break;
             case Key.H: CenterOnVillage(); break;
+            case Key.Escape when _hud.NewGamePanel.Visible: ChooseNewWorld(); break;
             case Key.Escape when _hud.MapPanel.Visible: ToggleMap(); break;
             case Key.Escape: Cancel(); break;
             case Key.F5: Save(); break;
             case Key.F9: Load(); break;
-            case Key.N: StartNewWorld(); break;
+            case Key.N: ChooseNewWorld(); break;
         }
     }
 
     private static int RandomSeed() => Random.Shared.Next(MaxRandomSeed);
 
-    private void StartNewWorld()
+    /// <summary>Opens or closes the choice of a homeland. Time stands still meanwhile.</summary>
+    private void ChooseNewWorld()
     {
-        bool wasLost = _game.IsLost;
-        StartGame(GameState.NewGame(RandomSeed()));
-        // Time stands still after a defeat.
-        if (wasLost) SetSpeed(GameSpeed.Normal);
+        NewGamePanel panel = _hud.NewGamePanel;
+        if (panel.Visible)
+        {
+            panel.Visible = false;
+            if (_isPausedForChoice && _clock.Speed == GameSpeed.Paused) SetSpeed(_speedBeforePause);
+            _isPausedForChoice = false;
+            return;
+        }
+        _isPausedForChoice = _clock.Speed != GameSpeed.Paused;
+        SetSpeed(GameSpeed.Paused);
+        panel.Open();
+    }
+
+    private void StartNewWorld(Biome home, bool hasDisasters, int? seed)
+    {
+        _hud.NewGamePanel.Visible = false;
+        _isPausedForChoice = false;
+        StartGame(GameState.NewGame(seed ?? RandomSeed(), home, hasDisasters));
+        SetSpeed(GameSpeed.Normal);
     }
 
     private void StartGame(GameState game)
@@ -681,6 +710,21 @@ public partial class Main : Node2D
     private void NameSuccessor()
     {
         if (_game.Residents.FirstOrDefault(r => r.Id == _personId) is { IsLeader: false } resident) _game.NameSuccessor(resident);
+        ShowState();
+    }
+
+    private void Marry()
+    {
+        if (_game.Residents.FirstOrDefault(r => r.Id == _personId) is { } resident) _game.TryMarry(resident);
+        ShowState();
+    }
+
+    private void ShowStructure(int id)
+    {
+        if (_game.Map.FindStructure(id) is not { } structure) return;
+        Cancel();
+        _structureId = id;
+        _camera.JumpTo(WorldView.ToPixel(structure.Position));
         ShowState();
     }
 

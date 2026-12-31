@@ -80,7 +80,7 @@ internal static class LevyBehavior
             else if (!LordBehavior.IsGuarding(game, village.Id) && !AllianceBehavior.IsHelping(game, village) && (village.Vassalage is null || game.Date.Season == Season.Winter)) SendHome(game, village, group.ToList());
             else
             {
-                foreach (Resident levy in group.Where(l => l is { SquadId: 0, IsWounded: false })) SquadBehavior.JoinLevy(game, levy);
+                foreach (Resident levy in group.Where(l => l is { SquadId: 0, IsFit: true })) SquadBehavior.JoinLevy(game, levy);
             }
         }
     }

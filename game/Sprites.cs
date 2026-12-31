@@ -111,6 +111,11 @@ public static class Sprites
     /// <param name="visiblePart">Visible share from the bottom, for construction sites.</param>
     public static void Show(Sprite2D sprite, StructureKind kind, bool isActive = true, float visiblePart = 1f)
     {
+        if (DrawnBuildings.Find(kind) is { } picture)
+        {
+            Show(sprite, picture, StructureSize, row: 1, column: 1, visiblePart);
+            return;
+        }
         (string sheet, int row, int column) = Find(kind, isActive);
         Show(sprite, sheet, StructureSize, row, column, visiblePart);
     }
@@ -147,6 +152,7 @@ public static class Sprites
 
     public static Texture2D CreateIcon(StructureKind kind)
     {
+        if (DrawnBuildings.Find(kind) is { } picture) return picture;
         (string sheet, int row, int column) = Find(kind, isActive: true);
         return new AtlasTexture { Atlas = Load(sheet), Region = Region(StructureSize, row, column) };
     }
@@ -245,6 +251,21 @@ public static class Sprites
         ZIndex = 1,
     };
 
+    /// <summary>Drop above the head of someone who is ill.</summary>
+    public static Sprite2D CreateIllness() => new()
+    {
+        Texture = Draw(
+            "...O...",
+            "..OGO..",
+            "..OGO..",
+            ".OGGGO.",
+            ".OGWGO.",
+            ".OGGGO.",
+            "..OOO.."),
+        Position = new Vector2(0.5f, -CharacterSize - 4.5f),
+        ZIndex = 1,
+    };
+
     /// <summary>Banner of a realm. The reference point is at the bottom centre.</summary>
     public static Sprite2D CreateBanner() => new() { Offset = new Vector2(0, -CharacterSize / 2f), Visible = false };
 
@@ -297,7 +318,7 @@ public static class Sprites
         {
             for (int x = 0; x < rows[y].Length; x++)
             {
-                Color? color = rows[y][x] switch { 'O' => Color.FromHtml("33222a"), 'W' => Colors.White, 'Y' => Colors.Gold, _ => null };
+                Color? color = rows[y][x] switch { 'O' => Color.FromHtml("33222a"), 'W' => Colors.White, 'Y' => Colors.Gold, 'G' => Color.FromHtml("8fc24a"), _ => null };
                 if (color is { } c) image.SetPixel(x, y, c);
             }
         }
@@ -324,11 +345,13 @@ public static class Sprites
         _ => throw new ArgumentOutOfRangeException(nameof(kind)),
     };
 
-    private static void Show(Sprite2D sprite, string sheet, int size, int row, int column, float visiblePart = 1f)
+    private static void Show(Sprite2D sprite, string sheet, int size, int row, int column, float visiblePart = 1f) => Show(sprite, Load(sheet), size, row, column, visiblePart);
+
+    private static void Show(Sprite2D sprite, Texture2D texture, int size, int row, int column, float visiblePart)
     {
         int height = Math.Clamp((int)(size * visiblePart), 1, size);
         Rect2 region = Region(size, row, column);
-        sprite.Texture = Load(sheet);
+        sprite.Texture = texture;
         sprite.RegionEnabled = true;
         sprite.RegionRect = new Rect2(region.Position.X, region.End.Y - height, size, height);
         sprite.Centered = false;

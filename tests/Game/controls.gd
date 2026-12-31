@@ -133,6 +133,7 @@ func _initialize() -> void:
 	var saved_value := season.value
 	var saved_text := date.text
 	await tap(KEY_N)
+	await click(main, "Set out")
 	check("N creates a new world from day 1", date.text != saved_text and season.value < saved_value, date.text)
 	await click(main, "Load")
 	check("Loading restores world and time", date.text == saved_text and season.value == saved_value, date.text)

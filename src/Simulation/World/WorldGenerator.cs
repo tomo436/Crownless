@@ -29,7 +29,8 @@ public static class WorldGenerator
     /// <summary>On smaller maps there is no room for other biomes around the village.</summary>
     private const int MinSizeForBiomes = 256;
 
-    public static WorldMap Generate(int seed, int width = DefaultSize, int height = DefaultSize)
+    /// <param name="home">Biome the village starts in.</param>
+    public static WorldMap Generate(int seed, int width = DefaultSize, int height = DefaultSize, Biome home = Biome.Grassland)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(width, MinSize);
         ArgumentOutOfRangeException.ThrowIfLessThan(height, MinSize);
@@ -47,8 +48,8 @@ public static class WorldGenerator
             }
         }
 
-        map.Start = FindStart(map);
-        ClearStart(map);
+        map.Start = FindStart(map, home);
+        ClearStart(map, home);
         DepositPlacer.Place(map);
         return map;
     }
@@ -115,7 +116,7 @@ public static class WorldGenerator
     };
 
     /// <summary>Finds the place on solid ground closest to the centre of the map.</summary>
-    private static TilePos FindStart(WorldMap map)
+    private static TilePos FindStart(WorldMap map, Biome home)
     {
         int centerX = map.Width / 2, centerY = map.Height / 2;
         var best = new TilePos(centerX, centerY);
@@ -126,7 +127,7 @@ public static class WorldGenerator
             for (int x = StartHalfWidth; x < map.Width - StartHalfWidth; x++)
             {
                 int distance = (x - centerX) * (x - centerX) + (y - centerY) * (y - centerY);
-                if (distance < bestDistance && IsFertileArea(map, x, y))
+                if (distance < bestDistance && IsFertileArea(map, x, y, home))
                 {
                     best = new TilePos(x, y);
                     bestDistance = distance;
@@ -136,23 +137,23 @@ public static class WorldGenerator
         return best;
     }
 
-    private static bool IsFertileArea(WorldMap map, int centerX, int centerY)
+    private static bool IsFertileArea(WorldMap map, int centerX, int centerY, Biome home)
     {
         for (int y = centerY - StartHalfHeight; y <= centerY + StartHalfHeight; y++)
         {
             for (int x = centerX - StartHalfWidth; x <= centerX + StartHalfWidth; x++)
             {
-                if (!map.GetTerrain(x, y).IsFertile() || map.GetBiome(new TilePos(x, y)) != Biome.Grassland) return false;
+                if (!map.GetTerrain(x, y).IsFertile() || map.GetBiome(new TilePos(x, y)) != home) return false;
             }
         }
         return true;
     }
 
     /// <summary>
-    /// Turns the starting area into free grass, even if the world had no suitable place.
+    /// Turns the starting area into free land, even if the world had no suitable place.
     /// The forest around it is thinned irregularly so that no rectangle is visible.
     /// </summary>
-    private static void ClearStart(WorldMap map)
+    private static void ClearStart(WorldMap map, Biome home)
     {
         int reachX = StartHalfWidth + ClearingFringe, reachY = StartHalfHeight + ClearingFringe;
         for (int y = map.Start.Y - reachY; y <= map.Start.Y + reachY; y++)
@@ -171,7 +172,7 @@ public static class WorldGenerator
                     if (distance > reach || !map.GetTerrain(x, y).IsFertile()) continue;
                 }
 
-                if (isCore) map.SetBiome(new TilePos(x, y), Biome.Grassland);
+                if (isCore) map.SetBiome(new TilePos(x, y), home);
                 map.SetTerrain(x, y, Terrain.Grass);
                 map.SetTree(x, y, false);
             }

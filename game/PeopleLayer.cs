@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Crownless.Simulation;
@@ -15,6 +16,8 @@ public partial class PeopleLayer : Node2D
     private const int TileSize = WorldView.TileSize;
     private const float BubbleHeight = 7f;
     private const float DonkeyGap = 12f;
+    private const float SmallestChild = 0.5f;
+    private const float LargestChild = 0.85f;
 
     private readonly Dictionary<int, CreatureSprite> _sprites = [];
     private readonly Dictionary<int, Sprite2D> _bubbles = [];
@@ -25,6 +28,7 @@ public partial class PeopleLayer : Node2D
     private readonly Dictionary<int, Polygon2D> _squadMarkers = [];
     private readonly Dictionary<int, Sprite2D> _donkeys = [];
     private readonly Dictionary<int, Sprite2D> _locks = [];
+    private readonly Dictionary<int, Sprite2D> _illnesses = [];
 
     public override void _Ready()
     {
@@ -48,6 +52,7 @@ public partial class PeopleLayer : Node2D
             _squadMarkers.Remove(id);
             _donkeys.Remove(id);
             _locks.Remove(id);
+            _illnesses.Remove(id);
         }
 
         _marker.Visible = false;
@@ -68,9 +73,11 @@ public partial class PeopleLayer : Node2D
                 if (resident.Id == game.Envoy?.Id || resident.Id == game.Messenger?.Id) sprite.AddChild(Sprites.CreateScroll());
                 _roles[resident.Id] = role;
             }
-            bool isInDanger = resident.IsWounded || resident.Health < resident.MaxHealth && resident.SquadId != 0 || resident.Activity is Activity.Fleeing or Activity.Fighting or Activity.FollowingAttackOrder;
+            bool isInDanger = !resident.IsFit || resident.Health < resident.MaxHealth && resident.SquadId != 0 || resident.Activity is Activity.Fleeing or Activity.Fighting or Activity.FollowingAttackOrder;
             sprite.ShowCreature(resident, tickFraction, showsHealth: isInDanger && !captives.Contains(resident.Id), isLying: resident.Activity == Activity.Down);
-            ShowLock(sprite, resident.Id, captives.Contains(resident.Id));
+            sprite.Scale = resident.IsChild ? GetSize(game, resident) : Vector2.One;
+            ShowSign(_locks, sprite, resident.Id, captives.Contains(resident.Id), Sprites.CreateLock);
+            ShowSign(_illnesses, sprite, resident.Id, resident.IsSick, Sprites.CreateIllness);
             ShowSquadMarker(sprite, resident, squadId);
             ShowDonkey(sprite, resident);
 
@@ -123,17 +130,20 @@ public partial class PeopleLayer : Node2D
         marker.Visible = isSelected;
     }
 
-    /// <summary>A lock above the head shows who is a captive.</summary>
-    private void ShowLock(CreatureSprite sprite, int id, bool isCaptive)
+    /// <summary>Children start at half the height of an adult and grow with the years.</summary>
+    private static Vector2 GetSize(GameState game, Resident child) => Vector2.One * Mathf.Lerp(SmallestChild, LargestChild, Mathf.Clamp(child.AgeAt(game.Date) / (float)Resident.AdultAge, 0, 1));
+
+    /// <summary>Signs above the head: a lock for captives, a drop for the ill.</summary>
+    private static void ShowSign(Dictionary<int, Sprite2D> signs, CreatureSprite sprite, int id, bool isVisible, Func<Sprite2D> create)
     {
-        if (!_locks.TryGetValue(id, out Sprite2D? padlock))
+        if (!signs.TryGetValue(id, out Sprite2D? sign))
         {
-            if (!isCaptive) return;
-            padlock = Sprites.CreateLock();
-            sprite.AddChild(padlock);
-            _locks[id] = padlock;
+            if (!isVisible) return;
+            sign = create();
+            sprite.AddChild(sign);
+            signs[id] = sign;
         }
-        padlock.Visible = isCaptive;
+        sign.Visible = isVisible;
     }
 
     /// <summary>Every carrier leads a donkey walking behind them.</summary>

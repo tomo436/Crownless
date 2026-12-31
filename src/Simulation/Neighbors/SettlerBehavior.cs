@@ -144,11 +144,15 @@ internal static class SettlerBehavior
     private static int CountVillages(GameState game) => game.Neighbors.Count + game.Settlers.Count(s => s.RuinId == 0);
 
     /// <summary>Preferably people without a job. Leader, successor, soldiers and squads stay.</summary>
-    private static IEnumerable<Resident> GetVolunteers(GameState game) => game.Residents
-        .Where(r => r is { IsLeader: false, IsWounded: false, Soldier: SoldierKind.None, SquadId: 0, CaravanId: 0, CampaignId: 0, IsLevy: false }
-            && r != game.Successor && r.Health >= Fighting.WoundedBelow)
-        .OrderBy(r => r.EmployerId is not null)
-        .ThenByDescending(r => r.Id);
+    private static IEnumerable<Resident> GetVolunteers(GameState game)
+    {
+        Resident? successor = game.Successor;
+        return game.Residents
+            .Where(r => r.IsAvailable
+                && r != successor && r.Health >= Fighting.WoundedBelow)
+            .OrderBy(r => r.EmployerId is not null)
+            .ThenByDescending(r => r.Id);
+    }
 
     private static int CountMeals(int days, int people) => (int)Math.Ceiling(days * Needs.MealsPerDay * people);
 
