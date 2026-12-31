@@ -68,7 +68,7 @@ public class LordTests
         (GameState game, Kingdom kingdom, _, _) = Start();
         Neighbor mine = game.Neighbors.First(n => game.KingdomOf(n) is null);
         RealmBehavior.Subjugate(game, mine);
-        kingdom.March = new March(mine.Id, 1000);
+        Assert.True(MarchBehavior.TryStart(game, kingdom, mine, isWar: false));
         float loyalty = mine.Vassalage!.Loyalty;
         LordBehavior.Bind(game, kingdom, TributeLevel.Medium);
         Assert.Equal(loyalty - 10, mine.Vassalage!.Loyalty);
@@ -133,7 +133,7 @@ public class LordTests
         for (int i = 0; i < 500; i++)
         {
             KingdomBehavior.StartDay(game);
-            foreach (Kingdom kingdom in game.Kingdoms) Assert.Null(kingdom.March);
+            foreach (Kingdom kingdom in game.Kingdoms) Assert.True(kingdom.March is null or { IsWar: true });
         }
         Assert.Null(game.Envoy);
         Assert.Null(game.Invasion);
@@ -154,7 +154,7 @@ public class LordTests
         Assert.Equal(villagers, game.Villagers);
         Assert.Equal(theirs - arrived.Count, capital.Residents);
         Squad squad = game.Squads.First(s => s.IsLevy);
-        Assert.True(game.IsLordGuard(squad));
+        Assert.True(game.IsGuest(squad));
         // They are only here for protection and do not march to foreign villages.
         Assert.Equal(CampaignProblem.SquadBusy, CampaignBehavior.Check(game, capital, [squad.Id]));
 

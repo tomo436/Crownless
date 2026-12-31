@@ -23,6 +23,7 @@ public partial class WorldView : Node2D
     private readonly CampLayer _camp = new();
     private readonly CampaignLayer _campaigns = new();
     private readonly NeighborLayer _neighbors = new();
+    private readonly ColumnLayer _columns = new();
 
     public WorldView(WorldMap map)
     {
@@ -70,6 +71,7 @@ public partial class WorldView : Node2D
         objects.AddChild(_camp);
         objects.AddChild(_campaigns);
         objects.AddChild(_neighbors);
+        objects.AddChild(_columns);
     }
 
     /// <summary>Shows everything that changes at most once per tick.</summary>
@@ -90,15 +92,19 @@ public partial class WorldView : Node2D
     }
 
     /// <param name="tickFraction">Elapsed share of the next tick, for smooth movement.</param>
-    public void ShowCreatures(GameState game, float tickFraction, int? personId, int? enemyId, int? squadId)
+    public void ShowCreatures(GameState game, float tickFraction, int? personId, int? enemyId, int? squadId, Column? column)
     {
         _people.ShowPeople(game, tickFraction, personId, squadId);
         _enemies.ShowEnemies(game, tickFraction, enemyId);
         _neighbors.ShowFigures(game, tickFraction);
+        _columns.ShowColumns(game, tickFraction, column);
     }
 
     /// <returns>The number of the animal or bandit at this place in the world, or null.</returns>
     public int? FindEnemyAt(Vector2 worldPosition) => _enemies.FindAt(worldPosition);
+
+    /// <returns>The army or group of settlers at this place in the world, or null.</returns>
+    public Column? FindColumnAt(Vector2 worldPosition) => _columns.FindAt(worldPosition);
 
     /// <returns>The number of the person at this place in the world, or null.</returns>
     public int? FindPersonAt(Vector2 worldPosition) => _people.FindAt(worldPosition);

@@ -54,7 +54,8 @@ public partial class LordPanel : PanelContainer
         _name.Text = L.F($"Your lord: {name}");
         var tribute = game.GetOwnTribute();
         int army = game.GetPunishmentSize();
-        _details.Text = L.F($"Your village is a vassal but still leads itself.\nTribute: {Texts.Name(lord.Tribute)}, paid at the start of\nspring, summer and autumn\n\n")
+        Kingdom kingdom = game.FindKingdom(lord.KingdomId)!;
+        _details.Text = Texts.Describe(kingdom.Ruler, game.Date, kingdom.IsGreedy) + "\n" + L.F($"Your village is a vassal but still leads itself.\nTribute: {Texts.Name(lord.Tribute)}, paid at the start of\nspring, summer and autumn\n\n")
             + L.F($"Next payment in {Texts.InDays(game.DaysUntilTribute)}, as of today:\n{(tribute.Count == 0 ? L.T("nothing") : Texts.List(tribute))}\n\n")
             + L.T("In return fewer bandits come, and before a raid\nyour lord sends helpers. No kingdom threatens you.\n\n")
             + (army == 0 ? L.T("Your lord has no fighters for an army right now.") : L.F($"A revolt would bring {Texts.People(army)} against you."));

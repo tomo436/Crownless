@@ -20,13 +20,24 @@ public partial class NeighborPanel : PanelContainer
     private readonly Dictionary<Resource, (Label Name, Label Stock, Label Buy, Label Sell)> _wares = [];
     private Label _name = null!, _details = null!, _warning = null!, _prices = null!;
     private GridContainer _table = null!;
-    private Button _visit = null!, _negotiate = null!, _caravan = null!, _campaign = null!, _tribute = null!;
+    private Button _ally = null!, _break = null!;
+    private int _id;
+
+    /// <summary>The ally whose alliance you are about to break.</summary>
+    private int? _askedId;
+    private Button _visit = null!, _negotiate = null!, _caravan = null!, _campaign = null!, _tribute = null!, _resettle = null!;
 
     public event Action? VisitChosen;
     public event Action? CaravanChosen;
     public event Action? CampaignChosen;
     public event Action? NegotiationChosen;
+    public event Action? AllianceChosen;
+
+    /// <summary>Confirmed: you go back on your word.</summary>
+    public event Action? BreakChosen;
+    public event Action? QuestionAsked;
     public event Action? TributeChosen;
+    public event Action? ResettlingChosen;
 
     /// <summary>With the price list the panel reaches almost to the bottom.</summary>
     public bool HasPrices => Visible && _table.Visible;
@@ -59,6 +70,11 @@ public partial class NeighborPanel : PanelContainer
         _visit.Pressed += () => VisitChosen?.Invoke();
         _negotiate = Ui.AddButton(orders, "");
         _negotiate.Pressed += () => NegotiationChosen?.Invoke();
+        _ally = Ui.AddButton(orders, "");
+        _ally.Pressed += () => AllianceChosen?.Invoke();
+        _break = Ui.AddButton(orders, "");
+        _break.AddThemeColorOverride("font_color", Ui.DangerColor);
+        _break.Pressed += AskOrBreak;
         _caravan = Ui.AddButton(orders, L.T("Caravan"));
         _caravan.Pressed += () => CaravanChosen?.Invoke();
         _campaign = Ui.AddButton(orders, L.T("Campaign"));
@@ -67,24 +83,34 @@ public partial class NeighborPanel : PanelContainer
         _tribute = Ui.AddButton(orders, L.T("Tribute"));
         _tribute.TooltipText = L.T("Opens your realm. There you set what this vassal pays.");
         _tribute.Pressed += () => TributeChosen?.Invoke();
-        foreach (Button button in new[] { _visit, _negotiate, _caravan, _campaign, _tribute }) button.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        _resettle = Ui.AddButton(orders, L.T("Resettle"));
+        _resettle.TooltipText = L.T("Sends people from your village to live here again. The village becomes your vassal.");
+        _resettle.Pressed += () => ResettlingChosen?.Invoke();
+        foreach (Button button in new[] { _visit, _negotiate, _ally, _break, _caravan, _campaign, _tribute, _resettle }) button.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         Visible = false;
     }
 
     public void ShowNeighbor(GameState game, Neighbor? neighbor)
     {
         Visible = neighbor is not null;
+        if (_askedId != neighbor?.Id || neighbor?.Alliance is null) _askedId = null;
         if (neighbor is null) return;
 
+        _id = neighbor.Id;
         _name.Text = neighbor.Name;
         _details.Text = L.F($"{Texts.Describe(neighbor.Biome)}, about {Texts.Days(game.GetTravelDays(neighbor))} away\n");
         _visit.Visible = !neighbor.IsAbandoned;
+        bool isTaken = game.Settlers.Any(s => s.RuinId == neighbor.Id);
+        _resettle.Visible = neighbor.IsAbandoned && !isTaken;
         _caravan.Visible = !neighbor.IsAbandoned;
         bool isVassal = neighbor.Vassalage is not null;
         _campaign.Visible = !neighbor.IsAbandoned && !isVassal;
         _tribute.Visible = !neighbor.IsAbandoned && isVassal;
-        _campaign.TooltipText = L.T("Leads squads with provisions to this village.") + (game.KingdomOf(neighbor) is { } lord ? $"\n{(game.Lord?.KingdomId == lord.CapitalId ? L.T("It belongs to your lord. Attacking it is a revolt.") : L.F($"An attack turns the kingdom of {game.FindNeighbor(lord.CapitalId)!.Name} against you."))}" : "");
+        bool isNeeded = neighbor.Alliance is not null && game.Plea?.VillageId == neighbor.Id;
+        _campaign.Text = isNeeded ? L.T("Send help") : L.T("Campaign");
+        _campaign.TooltipText = isNeeded ? L.T("Leads squads with provisions to your ally. They are fed there and come home when the danger is over.") : L.T("Leads squads with provisions to this village.") + (game.KingdomOf(neighbor) is { } lord ? $"\n{(game.Lord?.KingdomId == lord.CapitalId ? L.T("It belongs to your lord. Attacking it is a revolt.") : L.F($"An attack turns the kingdom of {game.FindNeighbor(lord.CapitalId)!.Name} against you."))}" : "");
         ShowNegotiation(game, neighbor);
+        ShowAlliance(game, neighbor);
         _caravan.Disabled = FindFreePost(game) is null;
         _caravan.TooltipText = _caravan.Disabled ? L.T("This requires a finished trading post without a caravan on the road.") : L.T("Sends goods to trade or give away.");
         bool isRestless = neighbor.Vassalage is { Unrest: Unrest.Rebellious };
@@ -96,7 +122,7 @@ public partial class NeighborPanel : PanelContainer
             : neighbor.IsHungry ? L.T("There is famine here. People are leaving.") : L.T("Only accepts gifts from you now.");
         if (neighbor.IsAbandoned)
         {
-            _details.Text += L.T("The village is abandoned.");
+            _details.Text += L.T("The village is abandoned.") + (isTaken ? L.T("\nSettlers are on their way here.") : "");
             _prices.Visible = _table.Visible = false;
             ResetSize();
             return;
@@ -129,16 +155,52 @@ public partial class NeighborPanel : PanelContainer
         _details.MouseFilter = MouseFilterEnum.Stop;
     }
 
+    /// <summary>An alliance is negotiated at the village fire too, but it can be broken from anywhere.</summary>
+    private void ShowAlliance(GameState game, Neighbor neighbor)
+    {
+        _break.Visible = neighbor.Alliance is not null;
+        _break.Text = _askedId is null ? L.T("Break alliance") : L.T("Yes, break it!");
+        _break.TooltipText = L.F($"Reputation: {Simulation.GameState.BrokenAllianceReputation:F0}. Your ally resents it,\nand the others trust you less.");
+        AllianceProblem problem = game.CheckAlliance(neighbor);
+        _ally.Visible = !neighbor.IsAbandoned && neighbor is { Vassalage: null, Fealty: null, Alliance: null } && game.Leader is { } leader && neighbor.Contains(leader.Tile);
+        _ally.Disabled = problem != AllianceProblem.None;
+        AllianceInterest interest = game.GetInterest(neighbor);
+        _ally.Text = L.F($"Alliance ({interest.Chance}%)");
+        _ally.TooltipText = (problem == AllianceProblem.None ? L.T("Allies help each other in danger. Nobody pays tribute.") : Texts.Describe(problem, game.Date.DaysUntil(neighbor.NextTalkTick)))
+            + "\n" + Texts.Describe(interest);
+        if (neighbor is { Vassalage: null, Fealty: null, Alliance: null, IsAbandoned: false }) _details.TooltipText += "\n" + Texts.Describe(interest);
+    }
+
+    private void AskOrBreak()
+    {
+        bool isSure = _askedId is not null;
+        _askedId = isSure ? null : _id;
+        if (isSure) BreakChosen?.Invoke();
+        else QuestionAsked?.Invoke();
+    }
+
+    /// <summary>To be placed at the end of a line.</summary>
+    private static string DescribeAlliance(GameState game, Neighbor neighbor) =>
+        game.GetInterest(neighbor).Chance is > 0 and var chance && game.Date.Tick >= neighbor.NextTalkTick ? L.F($", alliance: {chance}%") : "";
+
     private static string DescribeBond(GameState game, Neighbor neighbor)
     {
+        if (neighbor.Alliance is { } alliance && game.FindKingdom(neighbor.Id) is null) return L.F($"Your ally, trust {alliance.Trust:F0} of 100{(alliance.Trust < Alliance.HelpsFrom ? L.T(", sends no help") : "")}");
         if (neighbor.Vassalage is { } bond) return L.F($"Your vassal, loyalty {bond.Loyalty:F0} of 100{(bond.Unrest == Unrest.None ? "" : L.T(", pays nothing"))}");
         int days = game.Date.DaysUntil(neighbor.NextTalkTick), chance = game.GetConsent(neighbor).Chance;
         if (game.KingdomOf(neighbor) is { } kingdom)
         {
-            if (kingdom.CapitalId == neighbor.Id) return L.F($"{(game.Lord?.KingdomId == neighbor.Id ? L.T("Capital of your lord") : L.T("Capital of a kingdom"))}, fighters: {game.CountFighters(kingdom)}\nRules over: {string.Join(", ", game.VassalsOf(kingdom).Select(v => v.Name))}");
+            if (kingdom.CapitalId == neighbor.Id) return L.F($"{(game.Lord?.KingdomId == neighbor.Id ? L.T("Capital of your lord") : neighbor.Alliance is { } pact ? L.F($"Capital of your ally, trust {pact.Trust:F0}") : L.T("Capital of a kingdom"))}, fighters: {game.CountFighters(kingdom)}{DescribeAlliance(game, neighbor)}\nRules over: {string.Join(", ", game.VassalsOf(kingdom).Select(v => v.Name))}")
+                + "\n" + Texts.Describe(kingdom.Ruler, game.Date, kingdom.IsGreedy)
+                + (game.EnemyOf(kingdom) is { } enemy ? L.F($"\nAt war with {game.FindNeighbor(enemy.CapitalId)!.Name}") : "");
             string lord = L.F($"Vassal of {game.FindNeighbor(kingdom.CapitalId)!.Name}");
             return chance == 0 || days > 0 ? lord : L.F($"{lord}, unhappy\n{chance}% chance to switch to you");
         }
+        return DescribeSubmission(days, chance) + DescribeAlliance(game, neighbor);
+    }
+
+    private static string DescribeSubmission(int days, int chance)
+    {
         return days > 0 ? L.F($"Refuses to talk about submission for {Texts.Days(days)}") : chance == 0 ? L.T("Consent to becoming a vassal: no prospect") : L.F($"Consent to becoming a vassal: {chance}% chance");
     }
 

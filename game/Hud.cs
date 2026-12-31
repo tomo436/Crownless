@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Crownless.Simulation;
 using Crownless.Simulation.Economy;
+using Crownless.Simulation.Neighbors;
 using Crownless.Simulation.Time;
 using Crownless.Simulation.World;
 using Godot;
@@ -62,7 +63,10 @@ public partial class Hud : CanvasLayer
     public CaptivePanel CaptivePanel { get; } = new();
     public RealmPanel RealmPanel { get; } = new();
     public EnvoyPanel EnvoyPanel { get; } = new();
+    public MessengerPanel MessengerPanel { get; } = new();
     public LordPanel LordPanel { get; } = new();
+    public ColumnPanel ColumnPanel { get; } = new();
+    public SettlerPanel SettlerPanel { get; } = new();
 
     public event Action<GameSpeed>? SpeedChosen;
     public event Action? AlarmChosen;
@@ -82,7 +86,7 @@ public partial class Hud : CanvasLayer
         left.AddChild(BuildPanel);
         AddChild(left);
 
-        foreach (Control panel in new Control[] { ResidentPanel, StrangerPanel, StructurePanel, EnemyPanel, CampPanel, SquadPanel, TradePanel, NeighborPanel, CampaignPanel, BattlePanel, CaptivePanel, RealmPanel, EnvoyPanel, LordPanel })
+        foreach (Control panel in new Control[] { ResidentPanel, StrangerPanel, StructurePanel, EnemyPanel, CampPanel, SquadPanel, TradePanel, NeighborPanel, CampaignPanel, BattlePanel, CaptivePanel, RealmPanel, EnvoyPanel, MessengerPanel, LordPanel, ColumnPanel, SettlerPanel })
         {
             AddChild(panel);
             Ui.PlaceTopRight(panel);
@@ -129,7 +133,7 @@ public partial class Hud : CanvasLayer
         _hint.Visible = text.Length > 0;
     }
 
-    public void ShowState(GameState game, GameSpeed speed, StructureKind? placing, int? personId, int? structureId, int? enemyId, int? squadId, bool isCampSelected, int? neighborId, int? caravanPostId, int? campaignTargetId, int? settledCampaignId, int? vassalId, bool isLordSelected)
+    public void ShowState(GameState game, GameSpeed speed, StructureKind? placing, int? personId, int? structureId, int? enemyId, int? squadId, bool isCampSelected, int? neighborId, int? caravanPostId, int? campaignTargetId, int? settledCampaignId, int? vassalId, bool isLordSelected, Column? column, SettlementPlan? settlement)
     {
         GameDate date = game.Date;
         _date.Text = L.F($"Year {date.Year}, {Texts.Name(date.Season)}, day {date.DayOfSeason} of {GameDate.DaysPerSeason}   (world {game.Map.Seed})");
@@ -159,11 +163,14 @@ public partial class Hud : CanvasLayer
         CaptivePanel.ShowCaptive(game, game.Captives.FirstOrDefault(c => c.Id == personId));
         RealmPanel.ShowState(game, vassalId);
         LordPanel.ShowLord(game, isLordSelected);
+        ColumnPanel.ShowColumn(game, column);
+        SettlerPanel.ShowPlan(game, settlement);
         EnvoyPanel.ShowEnvoy(game, game.Envoy is { } envoy && envoy.Id == personId ? envoy : null);
+        MessengerPanel.ShowMessenger(game, game.Messenger is { } messenger && messenger.Id == personId ? messenger : null);
         // A long list of goods needs the entire right edge.
         bool hasLongPanel = TradePanel.Visible || NeighborPanel.HasPrices || BattlePanel.Visible || RealmPanel.Visible;
         if (hasLongPanel) NoticePanel.Visible = false;
-        _messageArea.OffsetRight = MessageCenter + MessageWidth / 2 - (hasLongPanel || NeighborPanel.Visible || EnvoyPanel.Visible || LordPanel.Visible ? TradePanelSpace : 0);
+        _messageArea.OffsetRight = MessageCenter + MessageWidth / 2 - (hasLongPanel || NeighborPanel.Visible || EnvoyPanel.Visible || MessengerPanel.Visible || LordPanel.Visible || SettlerPanel.Visible ? TradePanelSpace : 0);
         _alarm.Text = game.Squads.Any(s => s is { IsStanding: false, IsAway: false }) ? L.T("All-clear") : L.T("Alarm");
     }
 

@@ -1,6 +1,7 @@
 using Crownless.Simulation.Economy;
 using Crownless.Simulation.Neighbors;
 using Crownless.Simulation.People;
+using Crownless.Simulation.Realms;
 using Crownless.Simulation.Time;
 using Crownless.Simulation.Trade;
 using Crownless.Simulation.World;
@@ -35,11 +36,11 @@ internal static class CampaignBehavior
     public static CampaignProblem Check(GameState game, Neighbor neighbor, IReadOnlyCollection<int> squadIds)
     {
         if (squadIds.Count == 0) return CampaignProblem.NoSquad;
-        if (squadIds.Any(id => game.FindSquad(id) is not { IsRouted: false, IsAway: false } squad || game.IsLordGuard(squad) || !SquadBehavior.MembersOf(game, squad).Any())) return CampaignProblem.SquadBusy;
+        if (squadIds.Any(id => game.FindSquad(id) is not { IsRouted: false, IsAway: false } squad || game.IsGuest(squad) || !SquadBehavior.MembersOf(game, squad).Any())) return CampaignProblem.SquadBusy;
         if (neighbor.IsAbandoned) return CampaignProblem.Abandoned;
         if (game.Date.Season == Season.Winter) return CampaignProblem.Winter;
-        // With a vassal the squad can also spend the winter.
-        int days = neighbor.Vassalage is null ? CountDays(game, neighbor) : NeighborBehavior.GetTravelDays(game, neighbor);
+        // With a vassal the squad can also spend the winter, and nobody leaves an ally in the lurch.
+        int days = !IsHost(game, neighbor) ? CountDays(game, neighbor) : NeighborBehavior.GetTravelDays(game, neighbor);
         if (days > CaravanBehavior.DaysUntilWinter(game.Date)) return CampaignProblem.TooLate;
         return game.Stock.Food < CountProvisions(game, neighbor, CountPeople(game, squadIds)) ? CampaignProblem.NotEnoughFood : CampaignProblem.None;
     }
@@ -166,9 +167,12 @@ internal static class CampaignBehavior
         return true;
     }
 
-    /// <summary>Whether it is stationed with a vassal. The village then feeds it, and it stays until you call it home.</summary>
+    /// <summary>Whether this village feeds your squads: vassals always do, allies while they need help.</summary>
+    private static bool IsHost(GameState game, Neighbor village) => village.Vassalage is not null || PleaBehavior.IsNeeded(game, village);
+
+    /// <summary>Whether it is stationed with a vassal or an ally in need. The village then feeds it, and it stays until you call it home or the danger is over.</summary>
     public static bool IsGarrison(GameState game, Campaign campaign) =>
-        campaign.State == CampaignState.Camping && game.FindNeighbor(campaign.NeighborId) is { Vassalage: not null, Battle: null };
+        campaign.State == CampaignState.Camping && game.FindNeighbor(campaign.NeighborId) is { Battle: null } village && IsHost(game, village);
 
     public static IEnumerable<Resident> MembersOf(GameState game, Campaign campaign) => game.Residents.Where(r => r.CampaignId == campaign.Id);
 

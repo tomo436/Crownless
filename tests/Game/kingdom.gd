@@ -34,7 +34,7 @@ func _initialize() -> void:
 	var other: Dictionary = villages[2]
 	var other_vassal: Dictionary = villages[3]
 	var bond := '{"LordId":%d,"Bond":{"Loyalty":50,"Gold":1,"Goods":0,"Troops":0,"KnownUnrest":0}}'
-	var kingdom := '{"CapitalId":%d,"Color":%d,"Tribute":1,"NextConquestTick":0,"PeaceUntilTick":0,"IsAngry":false,"Payments":0,"Delays":0,"March":null}'
+	var kingdom := '{"CapitalId":%d,"Color":%d,"Tribute":1,"NextConquestTick":0,"PeaceUntilTick":0,"IsAngry":false,"Payments":0,"Delays":0,"March":null,"NextWarTick":0,"Ruler":{"Name":"Uta","IsFemale":true,"BornTick":-360000}}'
 	var is_ready := edit('("Name":"%s".*?"Fealty":)null' % vassal.Name, "${1}" + bond % capital.Id)
 	is_ready = edit('("Name":"%s".*?"Fealty":)null' % other_vassal.Name, "${1}" + bond % other.Id) and is_ready
 	is_ready = edit('("Name":"%s".*?"HouseCount":)\\d+,"Residents":\\d+' % capital.Name, '${1}10,"Residents":40') and is_ready
@@ -52,7 +52,7 @@ func _initialize() -> void:
 	if not time_stands(main): await tap(KEY_SPACE)
 	var panel := panel_of(button_with(main, "Meet the demand"))
 	check("The envoy's panel opens", shown(main, "Meet the demand") and visible_label(panel, "Envoy from " + capital.Name) and fits(panel))
-	check("It names demand, gift and army", visible_label(panel, "75 Bread") and visible_label(panel, "24 Bread") and visible_label(panel, "they send 6 people"))
+	check("It names demand, gift and army", visible_label(panel, "Queen Uta of %s demands:" % capital.Name) and visible_label(panel, "75 Bread") and visible_label(panel, "24 Bread") and visible_label(panel, "they send 6 people"))
 	check("The list names the envoy", shown(main, "Envoy from %s waiting, 2 days left" % capital.Name))
 	await shot("kingdom_envoy")
 	await tap(KEY_F5)

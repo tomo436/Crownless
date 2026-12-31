@@ -48,7 +48,7 @@ internal static class RevoltBehavior
 
     /// <summary>Healthy people you have stationed in this village.</summary>
     public static IEnumerable<Resident> GuardsOf(GameState game, Neighbor village) =>
-        village.Vassalage is null ? [] : game.Residents.Where(r => r.SquadId != 0 && game.FindCampaign(r.CampaignId) is { State: CampaignState.Camping } campaign && campaign.NeighborId == village.Id);
+        village is { Vassalage: null, Alliance: null } ? [] : game.Residents.Where(r => r.SquadId != 0 && game.FindCampaign(r.CampaignId) is { State: CampaignState.Camping } campaign && campaign.NeighborId == village.Id);
 
     public static double GetGuardStrength(GameState game, Neighbor village) => GuardsOf(game, village).Sum(g => g.IsTrainedSoldier ? GuardPerSoldier : GuardPerOther);
 
@@ -64,6 +64,12 @@ internal static class RevoltBehavior
         }
         // Even those who lose have stood by the village.
         if (isRepelled) bond.ChangeLoyalty(ProtectedLoyalty);
+        Hurt(game, guards);
+    }
+
+    /// <summary>Some of the guards are hit in the fight.</summary>
+    public static void Hurt(GameState game, List<Resident> guards)
+    {
         foreach (Resident guard in guards)
         {
             if (game.Random.Next(100) >= GuardHitPercent) continue;

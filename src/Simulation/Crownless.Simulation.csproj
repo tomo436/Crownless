@@ -5,6 +5,8 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- The editor always runs the debug build. Without this, searching for long routes takes four times as long there. -->
+    <Optimize>true</Optimize>
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Crownless.Simulation.Tests" />

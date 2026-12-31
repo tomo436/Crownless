@@ -239,7 +239,7 @@ public partial class CaravanPanel : PanelContainer
     }
 
     /// <summary>Squads that can come along right now.</summary>
-    private List<Squad> GetEscorts() => _game!.Squads.Where(s => s is { IsRouted: false, IsAway: false } && !_game.IsLordGuard(s)).OrderBy(s => s.Id).ToList();
+    private List<Squad> GetEscorts() => _game!.Squads.Where(s => s is { IsRouted: false, IsAway: false } && !_game.IsGuest(s)).OrderBy(s => s.Id).ToList();
 
     /// <summary>Inhabited villages, the nearest first.</summary>
     private List<Neighbor> GetTargets() =>

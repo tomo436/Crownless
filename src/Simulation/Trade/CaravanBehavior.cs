@@ -40,7 +40,7 @@ internal static class CaravanBehavior
         int days = 2 * NeighborBehavior.GetTravelDays(game, neighbor) + 1;
         if (days > DaysUntilWinter(game.Date)) return CaravanProblem.TooLate;
         if (FindCandidates(game, post).Take(plan.Carriers).Count() < plan.Carriers) return CaravanProblem.NoOne;
-        if (plan.EscortId != 0 && (game.FindSquad(plan.EscortId) is not { IsRouted: false, IsAway: false } squad || game.IsLordGuard(squad) || !SquadBehavior.MembersOf(game, squad).Any())) return CaravanProblem.NoEscort;
+        if (plan.EscortId != 0 && (game.FindSquad(plan.EscortId) is not { IsRouted: false, IsAway: false } squad || game.IsGuest(squad) || !SquadBehavior.MembersOf(game, squad).Any())) return CaravanProblem.NoEscort;
 
         int capacity = plan.Carriers * Caravan.LoadPerCarrier;
         if (plan.Load.Sum(g => g.Amount) > capacity || plan.Purchases.Sum(g => g.Amount) > capacity) return CaravanProblem.TooHeavy;

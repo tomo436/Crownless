@@ -20,6 +20,7 @@ public static class Sprites
     /// <summary>Banners already coloured, so that not every village needs its own copy.</summary>
     private static readonly Dictionary<Color, Texture2D> Banners = [];
 
+    private const float MarcherTint = 0.45f;
     private static readonly Color DefenderColor = new(1f, 0.66f, 0.6f);
 
     private static readonly int[] BanditColumns = [1, 6, 7];
@@ -94,6 +95,15 @@ public static class Sprites
         else if (defender.Weapon == Weapon.Bow) Show(sprite, "characters/archers_green", CharacterSize, row, column);
         else ShowVillager(sprite, defender.Look, defender.IsFemale);
         sprite.Modulate = DefenderColor;
+    }
+
+    /// <summary>Member of an army of a foreign kingdom, tinted in its colour.</summary>
+    public static void ShowMarcher(Sprite2D sprite, Weapon weapon, int look, Color kingdom)
+    {
+        int row = look / SheetColumns % SheetColumns + 1, column = look % SheetColumns + 1;
+        if (weapon == Weapon.None) ShowVillager(sprite, look, isFemale: look % 2 == 0);
+        else Show(sprite, weapon == Weapon.Sword ? "characters/swordsmen" : "characters/archers_green", CharacterSize, row, column);
+        sprite.Modulate = Colors.White.Lerp(kingdom, MarcherTint);
     }
 
     /// <summary>The reference point is at the bottom centre.</summary>

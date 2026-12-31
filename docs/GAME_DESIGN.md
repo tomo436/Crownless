@@ -237,7 +237,7 @@ You may continue playing after every victory.
 | 0.2 | Combat and dangers | done on 2026-12-30 |
 | 0.3 | Neighbours and trade | done on 2026-12-30 |
 | 0.4 | Lords and vassals | done on 2026-12-31 |
-| 0.5 | Alliances, wars between AI kingdoms, kingdoms falling apart, newly founded villages | open |
+| 0.5 | Alliances, wars between AI kingdoms, kingdoms falling apart, newly founded villages | done on 2026-12-31 |
 | 0.6 | Births, families, dynasty, diseases and disasters, starting in snow or desert | open |
 | 1.0 | Victory goals, large towns, balancing, sound, menus | open |
 | Later | Hand-made maps, more types of troops, possibly multiplayer | open |
@@ -390,6 +390,53 @@ Not included: alliances, wars between AI kingdoms, kingdoms falling apart and ne
 - **Save games from 0.1 on** can still be loaded. All villages are free there at first, and the grace period lasts at least one year after loading.
 
 **Greatest risk:** An AI kingdom that overruns you early spoils the fun, and one that never comes makes 0.4 pointless. That is why step 5 already measured how often the test player is attacked and whether it can hold out with sensible preparation.
+
+### Version 0.5: Wars and alliances
+
+**Goal:** The world keeps moving. Kingdoms fight each other, fall apart and make room for new villages, and you no longer stand alone.
+
+Included:
+
+- Wars between AI kingdoms, with armies that march visibly across the map
+- Rulers who age and die, and kingdoms that break apart afterwards
+- New villages founded by emigrants, and daughter villages of your own
+- Alliances with a duty to help on both sides
+
+Not included: families and heirs of the rulers (0.6), more types of troops, walls and siege engines, victory goals (1.0).
+
+**Done when:** Two AI kingdoms fight a war without your involvement and villages change hands, a kingdom falls apart after the death of its ruler, a new village appears, you found a village yourself, and an ally helps you in a battle and calls for your help in return.
+
+**Decided** (2026-12-31)
+
+- **Wars:** Armies of the AI kingdoms march visibly on the map and the overview map. The battles between them are still only calculated.
+- **Alliances:** The duty to help applies to both sides. Allies help you against attacks and call for your help too. If you let them down, reputation and alliance suffer.
+- **New villages:** You can found villages too. A daughter village leads itself and starts as a loyal vassal.
+- **Collapse:** Rulers age and die. Afterwards the vassals waver, and a weak kingdom can break apart.
+
+**Rules (all proposals)**
+
+- **Declaring war:** Only a kingdom that is about as strong as its opponent starts a war, never in the first two years. Afterwards there is a truce of at least a year.
+- **Course of a war:** Both sides send armies against the villages of the other. A defeated village changes its lord, or becomes free if the victor already has three vassals. If the capital falls, so does the kingdom. A kingdom without any vassals left keeps fighting until there is peace.
+- **Weariness:** Time and defeats wear both sides down, and the vassals become unhappy. When one side has had enough, there is peace. The loser pays gold.
+- **An opportunity for you:** A kingdom at war leaves you alone, and its fighters are missing at home while an army is on the road.
+- **Rulers:** Every kingdom has a ruler with name and age. After a death loyalty drops, more so under a greedy ruler. Vassals who are already unhappy leave at once, and so do wavering ones who are as strong as the capital. The heir bears you no grudge.
+- **New villages:** When a village is full and doing well, a group sets out and founds a new one or settles an abandoned ruin. There are at most ten villages. Emigrants stop at eight, so there is room for your own.
+- **Your daughter village:** You send settlers with supplies to a place you choose. They are missing at home, and the new village needs protection at first.
+- **Offering an alliance:** The leader negotiates at the village fire, as for a submission. Good relations, a common enemy and trade help. An alliance lasts until one side breaks it.
+- **Duty to help:** When an army or bandits threaten you, allies send fighters who follow your orders. When an ally is attacked, a messenger asks you for help, and you have a few days to send a squad or refuse.
+- **Save games from 0.1 on** can still be loaded.
+
+**Build steps**
+
+1. Wars between AI kingdoms: declaration, visible armies, villages changing hands, weariness and peace (done on 2026-12-31)
+2. Rulers and collapse: name, age and death, wavering vassals, kingdoms breaking apart (done on 2026-12-31)
+3. New villages: emigrants and resettled ruins, daughter villages of your own (done on 2026-12-31)
+4. Alliances: negotiating, help in both directions, breaking an alliance, kingdoms allying against a stronger one (done on 2026-12-31)
+5. Fine-tuning: measuring how the world develops over twelve years, checking performance with ten villages (done on 2026-12-31)
+
+**Greatest risk:** Too many wars bleed the villages dry, too few leave the world as rigid as before. That is why step 1 already measures how often villages change hands and how many people live in the world after twelve years.
+
+**New graphics:** None are strictly needed. Portraits of king and queen from the list for 0.4 would fit step 2.
 
 ## 13. Greatest risks
 

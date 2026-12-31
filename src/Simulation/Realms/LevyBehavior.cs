@@ -8,7 +8,7 @@ using Crownless.Simulation.World;
 
 namespace Crownless.Simulation.Realms;
 
-/// <summary>People from other villages who eat with you and follow your orders: troops as tribute from spring to autumn, or help from your lord against bandits.</summary>
+/// <summary>People from other villages who eat with you and follow your orders: troops as tribute from spring to autumn, help from your lord against bandits, or help from allies.</summary>
 internal static class LevyBehavior
 {
     /// <summary>At least this many stay at home.</summary>
@@ -21,6 +21,7 @@ internal static class LevyBehavior
     // The village resents losses.
     private const float FallenLoyalty = -4f;
     private const float FallenRelation = -2f;
+    private const float FallenTrust = -3f;
 
     public static IEnumerable<Resident> LeviesOf(GameState game, Neighbor village) => game.Residents.Where(r => r.LevyOf == village.Id);
 
@@ -76,7 +77,7 @@ internal static class LevyBehavior
         {
             Neighbor village = game.FindNeighbor(group.Key)!;
             if (village.IsAbandoned) Settle(game, village, group.ToList());
-            else if (!LordBehavior.IsGuarding(game, village.Id) && (village.Vassalage is null || game.Date.Season == Season.Winter)) SendHome(game, village, group.ToList());
+            else if (!LordBehavior.IsGuarding(game, village.Id) && !AllianceBehavior.IsHelping(game, village) && (village.Vassalage is null || game.Date.Season == Season.Winter)) SendHome(game, village, group.ToList());
             else
             {
                 foreach (Resident levy in group.Where(l => l is { SquadId: 0, IsWounded: false })) SquadBehavior.JoinLevy(game, levy);
@@ -102,6 +103,7 @@ internal static class LevyBehavior
     {
         if (game.FindNeighbor(levy.LevyOf) is not { } village) return;
         village.Vassalage?.ChangeLoyalty(FallenLoyalty);
+        village.Alliance?.ChangeTrust(FallenTrust);
         village.ChangeRelation(FallenRelation);
         game.AddNews(new LevyFallen(levy.Name, village.Name));
     }

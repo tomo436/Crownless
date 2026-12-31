@@ -68,7 +68,7 @@ internal static class StartingVillage
         return new Resident
         {
             Id = game.NextResidentId++,
-            Name = ResidentNames.Pick(random, isFemale, game.People),
+            Name = ResidentNames.Pick(random, isFemale, game.People.Select(p => p.Name)),
             IsFemale = isFemale,
             IsLeader = isLeader,
             Look = random.Next(VillagerLooks),

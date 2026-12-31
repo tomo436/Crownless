@@ -1,23 +1,14 @@
 using Crownless.Simulation.Combat;
 using Crownless.Simulation.Economy;
 using Crownless.Simulation.Neighbors;
-using Crownless.Simulation.People;
-using Crownless.Simulation.Recruiting;
 using Crownless.Simulation.Time;
 using Crownless.Simulation.Trade;
-using Crownless.Simulation.World;
 
 namespace Crownless.Simulation.Realms;
 
 /// <summary>Envoys of foreign kingdoms: they come to the fire, state their demand and wait for an answer.</summary>
 internal static class EnvoyBehavior
 {
-    private const int StayDays = 2;
-
-    // Distances from the village square in tiles
-    private const int MinArrival = 24;
-    private const int MaxArrival = 34;
-
     // Demand, as a share of your supplies
     private const float BaseShare = 0.25f;
     private const float ShareGrowth = 0.1f;
@@ -48,36 +39,23 @@ internal static class EnvoyBehavior
         if (size < InvasionBehavior.MinSize) return false;
         if (!kingdom.IsAngry && RealmBehavior.GetOwnStrength(game) > InvasionBehavior.GetStrength(game, kingdom, size) * Deterrence) return false;
         // The army has to arrive before winter.
-        if (StayDays + InvasionBehavior.DaysUntilArrival(game, kingdom) + StayDays >= CaravanBehavior.DaysUntilWinter(game.Date)) return false;
+        if (2 * HeraldWalk.StayDays + InvasionBehavior.DaysUntilArrival(game, kingdom) >= CaravanBehavior.DaysUntilWinter(game.Date)) return false;
 
         IReadOnlyList<Goods> demand = GetGoods(game, Math.Min(MaxShare, BaseShare + ShareGrowth * kingdom.Payments));
         IReadOnlyList<Goods> gift = GetGoods(game, BaseGift + GiftGrowth * kingdom.Delays);
-        if (demand.Count == 0 || gift.Count == 0 || StrangerBehavior.FindPlace(game, MinArrival, MaxArrival) is not { } entry) return false;
-        var envoy = new Envoy { Person = StartingVillage.CreatePerson(game, entry), KingdomId = kingdom.CapitalId, Demand = demand, Gift = gift, ArmySize = size };
-        if (!TryWalkToFire(game, envoy.Person)) return false;
-        game.Envoy = envoy;
+        if (demand.Count == 0 || gift.Count == 0 || HeraldWalk.TryCreate(game) is not { } person) return false;
+        game.Envoy = new Envoy { Person = person, KingdomId = kingdom.CapitalId, Demand = demand, Gift = gift, ArmySize = size };
         return true;
     }
 
     public static void Advance(GameState game)
     {
         if (game.Envoy is not { } envoy) return;
-        Resident person = envoy.Person;
         if (!envoy.IsLeaving && game.FindKingdom(envoy.KingdomId) is null) Leave(game, envoy);
-        else if (person.NextTile is not null)
-        {
-            if (!Movement.Advance(person)) return;
-            if (person.NextTile is not null) Movement.BeginStep(game.Map, person);
-            else if (envoy.IsLeaving) game.Envoy = null;
-            else Arrive(game, envoy);
-        }
-        else if (envoy.IsLeaving) Leave(game, envoy);
-        else if (envoy.IsWaiting)
-        {
-            if (game.Date.Tick >= envoy.LeavesTick) TryAnswer(game, EnvoyAnswer.Refuse);
-        }
-        // If the envoy stands still on the way, the path was built over. Without a path to the fire the demand is called out from there.
-        else if (!TryWalkToFire(game, person) || person.NextTile is null) Arrive(game, envoy);
+        HeraldWalk.Result result = HeraldWalk.Advance(game, envoy);
+        if (result == HeraldWalk.Result.Arrived) game.AddNews(new EnvoyArrived(game.FindNeighbor(envoy.KingdomId)!.Name));
+        else if (result == HeraldWalk.Result.OutOfPatience) TryAnswer(game, EnvoyAnswer.Refuse);
+        else if (result == HeraldWalk.Result.Gone) game.Envoy = null;
     }
 
     public static bool CanGive(GameState game, IReadOnlyList<Goods> goods) => goods.All(g => game.Stock[g.Resource] >= g.Amount);
@@ -110,26 +88,11 @@ internal static class EnvoyBehavior
         return true;
     }
 
-    private static void Arrive(GameState game, Envoy envoy)
-    {
-        ResidentBehavior.Stop(envoy.Person);
-        envoy.IsWaiting = true;
-        envoy.LeavesTick = game.Date.Tick + StayDays * GameDate.TicksPerDay;
-        game.AddNews(new EnvoyArrived(game.FindNeighbor(envoy.KingdomId)!.Name));
-    }
-
     private static void Leave(GameState game, Envoy envoy)
     {
-        envoy.IsWaiting = false;
-        envoy.IsLeaving = true;
-        if (envoy.Person.NextTile is not null) Movement.KeepOnlyCurrentStep(envoy.Person);
-        // Without a way out the envoy simply disappears.
-        if (StrangerBehavior.FindPlace(game, MinArrival, MaxArrival) is not { } exit || !Movement.TryRedirect(game, envoy.Person, [exit]) || envoy.Person.NextTile is null) game.Envoy = null;
+        if (HeraldWalk.Leave(game, envoy) == HeraldWalk.Result.Gone) game.Envoy = null;
     }
 
     private static List<Goods> GetGoods(GameState game, float share) =>
         Demanded.Select(r => new Goods(r, (int)(game.Stock[r] * share))).Where(g => g.Amount > 0).ToList();
-
-    private static bool TryWalkToFire(GameState game, Resident person) => Movement.TryStart(game, person,
-        game.Map.Structures.Where(s => s.Kind == StructureKind.Campfire).SelectMany(s => s.AccessTiles).ToList());
 }

@@ -74,6 +74,16 @@ public class KingdomTests
         return game.Envoy!;
     }
 
+    /// <summary>The army sets out without having to gather first.</summary>
+    internal static March SetOff(GameState game, Kingdom kingdom, Neighbor target, bool isWar)
+    {
+        Assert.True(MarchBehavior.TryStart(game, kingdom, target, isWar));
+        kingdom.March = new March { VillageId = target.Id, IsWar = isWar, StartsTick = 0, Route = kingdom.March!.Route };
+        MarchBehavior.Update(game);
+        Assert.True(kingdom.March!.HasStarted);
+        return kingdom.March;
+    }
+
     /// <summary>Lets days pass for the kingdoms only.</summary>
     private static void Rule(GameState game, int days, Action? check = null)
     {
@@ -171,7 +181,7 @@ public class KingdomTests
     public void AnArmyGrowsWithYourVillage()
     {
         (GameState small, Kingdom first, _, _) = Start(12);
-        Assert.Equal(6, InvasionBehavior.GetArmySize(small, first));
+        Assert.Equal(7, InvasionBehavior.GetArmySize(small, first));
         // More of them come against rebels.
         Assert.Equal(8, InvasionBehavior.GetArmySize(small, first, isPunishment: true));
 
@@ -435,15 +445,13 @@ public class KingdomTests
         (GameState game, Kingdom kingdom, Neighbor capital, _) = Start();
         Neighbor mine = game.Neighbors.First(n => game.KingdomOf(n) is null);
         RealmBehavior.Subjugate(game, mine);
-        kingdom.March = new March(mine.Id, game.Date.Tick);
-        (isStrong ? capital : mine).WoundedFighters = 0;
-        (isStrong ? mine : capital).WoundedFighters = 100;
-        if (!isStrong) game.VassalsOf(kingdom).Single().WoundedFighters = 100;
+        SetOff(game, kingdom, mine, isWar: false);
+        if (isStrong) mine.WoundedFighters = 100;
+        else mine.Residents = 200;
         float loyalty = mine.Vassalage!.Loyalty;
         game.TakeNews();
-        Rule(game, 1);
+        while (!kingdom.March!.IsReturning) MarchBehavior.Update(game);
 
-        Assert.Null(kingdom.March);
         if (isStrong)
         {
             Assert.Null(mine.Vassalage);

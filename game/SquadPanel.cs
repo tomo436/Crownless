@@ -86,9 +86,9 @@ public partial class SquadPanel : PanelContainer
         _dismiss.Disabled = squad.IsAway;
         _dismiss.Text = squad.IsLevy ? L.T("Send home") : L.T("Disband");
         _dismiss.TooltipText = squad.IsLevy ? L.T("They return to their village immediately. With the next payment new ones arrive as long as you demand troops.") : "";
-        bool isLordGuard = game.IsLordGuard(squad);
-        if (isLordGuard) _dismiss.TooltipText = L.T("They go home immediately, even if the bandits are still coming.");
-        if (game.FindNeighbor(squad.VassalId) is { } home) _state.Text = L.F($"People from {home.Name}\n{(isLordGuard ? L.T("Your lord sends them against the bandits.\n") : "")}{_state.Text}");
+        bool isGuest = game.IsGuest(squad);
+        if (isGuest) _dismiss.TooltipText = L.T("They go home immediately, even if the danger is not over yet.");
+        if (game.FindNeighbor(squad.VassalId) is { } home) _state.Text = L.F($"People from {home.Name}\n{(!isGuest ? "" : home.Alliance is null ? L.T("Your lord sends them against the bandits.\n") : L.T("Your ally sends them to help you.\n"))}{_state.Text}");
         ShowCampaign(game, game.FindCampaign(squad.CampaignId));
         _hint.Text = squad.IsEscorting ? L.T("The squad takes no orders\nuntil it returns.")
             : isOutOfReach ? L.T("The squad takes no orders\non the road.") : L.T("Right click: send\nor attack");
@@ -106,8 +106,8 @@ public partial class SquadPanel : PanelContainer
         _isWon = target.Battle is { IsWon: true };
         bool isFighting = target.Battle is { IsWon: false };
         bool isGarrison = game.IsGarrison(campaign);
-        if (isGarrison) _attack.Visible = false;
-        string trip = target.Vassalage is null ? L.T("Campaign to") : campaign.State == CampaignState.Returning ? L.T("Way home from") : L.T("Protecting");
+        if (isGarrison || target.Alliance is not null) _attack.Visible = false;
+        string trip = target is { Vassalage: null, Alliance: null } ? L.T("Campaign to") : campaign.State == CampaignState.Returning ? L.T("Way home from") : L.T("Protecting");
         _campaign.Text = L.F($"{trip} {target.Name}\nProvisions for {Texts.Days((int)game.GetDaysOfFood(campaign))}, way home {Texts.Days(game.GetTravelDays(target))}");
         _endCampaign.Text = campaign.State == CampaignState.Gathering ? L.T("Cancel campaign") : L.T("Everyone go home");
         if (isGarrison) _campaign.Text = L.F($"Stationed in {target.Name}, way home {Texts.Days(game.GetTravelDays(target))}\nThe village feeds them.");

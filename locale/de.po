@@ -446,18 +446,18 @@ msgid "The envoy is on the way to your campfire."
 msgstr "Er ist auf dem Weg zu deinem Lagerfeuer."
 
 msgid ""
-"The kingdom of {0} demands:\n"
-"{1}\n"
-"\n"
-"As a gift it would accept:\n"
+"{0} of {1} demands:\n"
 "{2}\n"
+"\n"
+"A gift would also do for now:\n"
+"{3}\n"
 "\n"
 msgstr ""
-"Das Reich {0} verlangt:\n"
-"{1}\n"
-"\n"
-"Als Geschenk nähme er:\n"
+"{0} von {1} verlangt:\n"
 "{2}\n"
+"\n"
+"Als Geschenk würde angenommen:\n"
+"{3}\n"
 "\n"
 
 msgid ""
@@ -832,11 +832,11 @@ msgid ", pays nothing"
 msgstr ", zahlt nichts"
 
 msgid ""
-"{0}, fighters: {1}\n"
-"Rules over: {2}"
+"{0}, fighters: {1}{2}\n"
+"Rules over: {3}"
 msgstr ""
-"{0}, Kämpfer: {1}\n"
-"Herrscht über: {2}"
+"{0}, Kämpfer: {1}{2}\n"
+"Herrscht über: {3}"
 
 msgid "Capital of your lord"
 msgstr "Hauptstadt deines Herrn"
@@ -1195,9 +1195,6 @@ msgstr "Heimschicken"
 
 msgid "They return to their village immediately. With the next payment new ones arrive as long as you demand troops."
 msgstr "Sie gehen sofort in ihr Dorf zurück. Bei der nächsten Zahlung kommen wieder welche, solange du Truppen verlangst."
-
-msgid "They go home immediately, even if the bandits are still coming."
-msgstr "Sie gehen sofort heim, auch wenn die Banditen noch kommen."
 
 msgid ""
 "People from {0}\n"
@@ -3007,3 +3004,470 @@ msgstr "Wolf"
 
 msgid "“{0}”"
 msgstr "„{0}“"
+
+msgid "Show destination"
+msgstr "Ziel zeigen"
+
+msgid "Size: {0}\n"
+msgstr "Stärke: {0}\n"
+
+msgid ""
+"On the way home from {0},\n"
+"arrival in about {1}"
+msgstr ""
+"Auf dem Heimweg von {0},\n"
+"Ankunft in etwa {1}"
+
+msgid ""
+"Marching against {0},\n"
+"arrival in about {1}"
+msgstr ""
+"Zieht gegen {0},\n"
+"Ankunft in etwa {1}"
+
+msgid "It leaves you alone."
+msgstr "Es lässt dich in Ruhe."
+
+msgid "The village is your vassal."
+msgstr "Das Dorf ist dein Vasall."
+
+msgid "War: {0} against {1}"
+msgstr "Krieg: {0} gegen {1}"
+
+msgid "Kingdom of {0}, at war"
+msgstr "Reich {0}, im Krieg"
+
+msgid ""
+"\n"
+"At war with {0}"
+msgstr ""
+"\n"
+"Im Krieg mit {0}"
+
+msgid "War! {0} is marching against {1}."
+msgstr "Krieg! {0} zieht gegen {1}."
+
+msgid "{0} has taken {1} from {2}."
+msgstr "{0} hat {2} das Dorf {1} abgenommen."
+
+msgid "{0} has defeated {1}. The village no longer belongs to {2} and is free."
+msgstr "{0} hat {1} besiegt. Das Dorf gehört nicht mehr zu {2} und ist frei."
+
+msgid "{0} has conquered the capital {1} and now rules over it."
+msgstr "{0} hat die Hauptstadt {1} erobert und herrscht nun über sie."
+
+msgid "{0} has conquered the capital {1}."
+msgstr "{0} hat die Hauptstadt {1} erobert."
+
+msgid "{0} repelled the army from {1}."
+msgstr "{0} hat das Heer aus {1} abgewehrt."
+
+msgid "Peace: {0} pays gold to {1} and gives up."
+msgstr "Frieden: {0} zahlt Gold an {1} und gibt auf."
+
+msgid "{0} and {1} are tired of war and make peace."
+msgstr "{0} und {1} sind kriegsmüde und schließen Frieden."
+
+msgid "Army from {0}"
+msgstr "Heer aus {0}"
+
+msgid "An army of a foreign kingdom in the save game is invalid."
+msgstr "Ein Heer eines fremden Reichs im Spielstand ist ungültig."
+
+msgid "The wars are missing from the save game."
+msgstr "Im Spielstand fehlen die Kriege."
+
+msgid "A war in the save game is invalid."
+msgstr "Ein Krieg im Spielstand ist ungültig."
+
+msgid "Queen {0}"
+msgstr "Königin {0}"
+
+msgid "King {0}"
+msgstr "König {0}"
+
+msgid "Ruled by {0}, aged {1}"
+msgstr "Es herrscht {0}, {1} Jahre alt"
+
+msgid ", greedy"
+msgstr ", gierig"
+
+msgid "{0} of {1} has died at the age of {2}. {3} now rules."
+msgstr "{0} von {1} ist mit {2} Jahren gestorben. Nun herrscht {3}."
+
+msgid "{0} does not follow the heir and leaves the kingdom of {1}."
+msgstr "{0} erkennt die neue Herrschaft nicht an und verlässt das Reich {1}."
+
+msgid "{0} do not follow the heir and leave the kingdom of {1}."
+msgstr "{0} erkennen die neue Herrschaft nicht an und verlassen das Reich {1}."
+
+msgid "Your settlers"
+msgstr "Deine Siedler"
+
+msgid "Settlers from {0}"
+msgstr "Siedler aus {0}"
+
+msgid "They are going to settle in {0},\narrival in about {1}"
+msgstr "Sie wollen {0} neu besiedeln,\nAnkunft in etwa {1}"
+
+msgid "They are going to found a new village,\narrival in about {0}"
+msgstr "Sie wollen ein neues Dorf gründen,\nAnkunft in etwa {0}"
+
+msgid "Click to found the village here, Esc to cancel"
+msgstr "Klicke, um das Dorf hier zu gründen, Esc bricht ab"
+
+msgid "Look for a place far from other villages. The overview map (K) takes you there quickly."
+msgstr "Such einen Platz weit weg von anderen Dörfern. Mit der Übersichtskarte (K) kommst du schnell hin."
+
+msgid "{0} set out to found a new home."
+msgstr "{0} brechen in eine neue Heimat auf."
+
+msgid "Found a village"
+msgstr "Dorf gründen"
+
+msgid "Sends people from your village to a place of your choice.\nThe new village becomes your vassal."
+msgstr "Schickt Leute aus deinem Dorf an einen Ort deiner Wahl.\nDas neue Dorf wird dein Vasall."
+
+msgid "Resettle"
+msgstr "Besiedeln"
+
+msgid "Sends people from your village to live here again. The village becomes your vassal."
+msgstr "Schickt Leute aus deinem Dorf, die hier wieder leben. Das Dorf wird dein Vasall."
+
+msgid "\nSettlers are on their way here."
+msgstr "\nSiedler sind auf dem Weg hierher."
+
+msgid "Your settlers, arrival in about {0}"
+msgstr "Deine Siedler, Ankunft in etwa {0}"
+
+msgid "Send settlers"
+msgstr "Siedler losschicken"
+
+msgid "They leave your village for good.\nPeople without a job go first, soldiers stay."
+msgstr "Sie verlassen dein Dorf für immer.\nWer keine Arbeit hat, geht zuerst, Soldaten bleiben."
+
+msgid "Resettle {0}"
+msgstr "{0} besiedeln"
+
+msgid "{0}, {1} of travel\nRoom for {2} houses\n\nThe new village leads itself and is your vassal.\nAt first it is weak and needs protection.\n"
+msgstr "{0}, {1} Weg\nPlatz für {2} Häuser\n\nDas neue Dorf führt sich selbst und ist dein Vasall.\nAnfangs ist es schwach und braucht Schutz.\n"
+
+msgid "{0} of {1} people are going"
+msgstr "{0} von {1} Leuten gehen"
+
+msgid "They take with them:\n{0}"
+msgstr "Sie nehmen mit:\n{0}"
+
+msgid "There is no room for a village here."
+msgstr "Hier ist kein Platz für ein Dorf."
+
+msgid "Too close to your village"
+msgstr "Zu nah an deinem Dorf"
+
+msgid "Too close to another village"
+msgstr "Zu nah an einem anderen Dorf"
+
+msgid "There is no room for another village in the world."
+msgstr "In der Welt ist kein Platz für ein weiteres Dorf."
+
+msgid "Others were faster."
+msgstr "Andere waren schneller."
+
+msgid "Your last settlers are still on the road."
+msgstr "Deine letzten Siedler sind noch unterwegs."
+
+msgid "No settlers set out in winter."
+msgstr "Im Winter brechen keine Siedler auf."
+
+msgid "Too late in the year: they could not\nprepare for winter any more."
+msgstr "Zu spät im Jahr: Sie könnten sich nicht\nmehr auf den Winter vorbereiten."
+
+msgid "Too few healthy people can leave."
+msgstr "Zu wenige gesunde Leute können gehen."
+
+msgid "There is not enough food in storage."
+msgstr "Im Lager ist nicht genug Essen."
+
+msgid "There is not enough wood in storage."
+msgstr "Im Lager ist nicht genug Holz."
+
+msgid "There is not enough coal in storage."
+msgstr "Im Lager ist nicht genug Kohle."
+
+msgid " It belongs to the realm of {0}."
+msgstr " Es gehört zum Reich {0}."
+
+msgid "{0} from {1} set out to settle in the abandoned village of {2}."
+msgstr "{0} aus {1} brechen auf, um das verlassene Dorf {2} zu besiedeln."
+
+msgid "{0} has become too small: {1} set out to found a new village."
+msgstr "{0} ist zu klein geworden: {1} brechen auf, um ein neues Dorf zu gründen."
+
+msgid "Settlers from {0} live in {1} again."
+msgstr "Siedler aus {0} haben {1} neu besiedelt."
+
+msgid "Settlers from {0} have founded the village of {1}."
+msgstr "Siedler aus {0} haben das Dorf {1} gegründet."
+
+msgid "Your settlers live in {0} again. The village is your vassal."
+msgstr "Deine Siedler haben {0} neu besiedelt. Das Dorf ist dein Vasall."
+
+msgid "Your settlers have founded the village of {0}. It is your vassal."
+msgstr "Deine Siedler haben das Dorf {0} gegründet. Es ist dein Vasall."
+
+msgid "The settlers are missing from the save game."
+msgstr "Im Spielstand fehlen die Siedler."
+
+msgid "The settlers in the save game are invalid."
+msgstr "Die Siedler im Spielstand sind ungültig."
+
+msgid ""
+"{0} of travel, attack in about {1}.\n"
+"The village feeds them until the danger is over."
+msgstr ""
+"{0} Weg, Angriff in etwa {1}.\n"
+"Das Dorf versorgt sie, bis die Gefahr vorbei ist."
+
+msgid "The village is your ally."
+msgstr "Das Dorf ist mit dir verbündet."
+
+msgid "{0} does not want an alliance."
+msgstr "{0} will kein Bündnis."
+
+msgid "Allies"
+msgstr "Verbündete"
+
+msgid "Kingdom of {0}, in a pact against you"
+msgstr "Königreich {0}, im Pakt gegen dich"
+
+msgid "Show village"
+msgstr "Dorf zeigen"
+
+msgid "Messenger from {0}"
+msgstr "Bote aus {0}"
+
+msgid "The messenger is heading home."
+msgstr "Der Bote ist auf dem Heimweg."
+
+msgid "The messenger is on the way to your campfire."
+msgstr "Der Bote ist auf dem Weg zu deinem Lagerfeuer."
+
+msgid ""
+"\n"
+"\n"
+"The messenger waits another {0}.\n"
+"No answer counts as a refusal."
+msgstr ""
+"\n"
+"\n"
+"Der Bote wartet noch {0}.\n"
+"Keine Antwort gilt als Ablehnung."
+
+msgid "Accept the alliance"
+msgstr "Bündnis annehmen"
+
+msgid "Promise help"
+msgstr "Hilfe zusagen"
+
+msgid "From now on you help each other in danger."
+msgstr "Ab jetzt helft ihr euch gegenseitig bei Gefahr."
+
+msgid ""
+"You then have to send a squad there in time.\n"
+"Whoever breaks a promise loses their good name."
+msgstr ""
+"Du musst dann rechtzeitig einen Trupp hinschicken.\n"
+"Wer sein Wort bricht, verliert seinen guten Ruf."
+
+msgctxt "alliance"
+msgid "Decline"
+msgstr "Ablehnen"
+
+msgid "Refuse help"
+msgstr "Hilfe verweigern"
+
+msgid "The relationship suffers a little."
+msgstr "Die Beziehung leidet ein wenig."
+
+msgid ""
+"The alliance and your reputation suffer,\n"
+"but less than from a broken promise."
+msgstr ""
+"Bündnis und Ruf leiden, aber weniger\n"
+"als durch ein gebrochenes Versprechen."
+
+msgid "{0} of {1}"
+msgstr "{0} von {1}"
+
+msgid ""
+"{0} offers you an alliance.\n"
+"\n"
+"Allies send you fighters when bandits\n"
+"or an army threaten your village.\n"
+"They expect the same from you.\n"
+"Fighters there: about {1}."
+msgstr ""
+"{0} bietet dir ein Bündnis an.\n"
+"\n"
+"Verbündete schicken dir Kämpfer, wenn\n"
+"Banditen oder ein Heer dein Dorf bedrohen.\n"
+"Sie erwarten dasselbe von dir.\n"
+"Kämpfer dort: etwa {1}."
+
+msgid "Bandits want to raid {0}."
+msgstr "Banditen wollen {0} überfallen."
+
+msgid "An army from {0} is marching against {1}."
+msgstr "Ein Heer aus {0} zieht gegen {1}."
+
+msgid ""
+"{0}\n"
+"Your ally asks you for help.\n"
+"\n"
+"Attack in about: {1}\n"
+"Enemies: about {2}\n"
+"Defenders there: about {3}\n"
+"Way there: {4}\n"
+"Healthy in your village: {5}"
+msgstr ""
+"{0}\n"
+"Dein Verbündeter bittet dich um Hilfe.\n"
+"\n"
+"Angriff in etwa: {1}\n"
+"Feinde: etwa {2}\n"
+"Verteidiger dort: etwa {3}\n"
+"Weg dorthin: {4}\n"
+"Gesunde in deinem Dorf: {5}"
+
+msgid "Send help"
+msgstr "Hilfe schicken"
+
+msgid "Leads squads with provisions to your ally. They are fed there and come home when the danger is over."
+msgstr "Führt Trupps mit Proviant zu deinem Verbündeten. Sie werden dort versorgt und kommen heim, wenn die Gefahr vorbei ist."
+
+msgid "Break alliance"
+msgstr "Bündnis brechen"
+
+msgid "Yes, break it!"
+msgstr "Ja, brechen!"
+
+msgid ""
+"Reputation: {0:F0}. Your ally resents it,\n"
+"and the others trust you less."
+msgstr ""
+"Ruf: {0:F0}. Dein Verbündeter nimmt es dir übel,\n"
+"und die anderen vertrauen dir weniger."
+
+msgid "Alliance ({0}%)"
+msgstr "Bündnis ({0} %)"
+
+msgid "Allies help each other in danger. Nobody pays tribute."
+msgstr "Verbündete helfen sich bei Gefahr. Niemand zahlt Tribut."
+
+msgid "Capital of your ally, trust {0:F0}"
+msgstr "Hauptstadt deines Verbündeten, Vertrauen {0:F0}"
+
+msgid ", alliance: {0}%"
+msgstr ", Bündnis: {0} %"
+
+msgid "Your ally, trust {0:F0} of 100{1}"
+msgstr "Dein Verbündeter, Vertrauen {0:F0} von 100{1}"
+
+msgid ", sends no help"
+msgstr ", schickt keine Hilfe"
+
+msgid "Messenger from {0} waiting, {1} left"
+msgstr "Bote aus {0} wartet, noch {1}"
+
+msgid "Help promised: {0}, attack in {1}"
+msgstr "Hilfe zugesagt: {0}, Angriff in {1}"
+
+msgid "Your ally {0}: attack in {1}"
+msgstr "Dein Verbündeter {0}: Angriff in {1}"
+
+msgid "They go home immediately, even if the danger is not over yet."
+msgstr "Sie gehen sofort heim, auch wenn die Gefahr noch nicht vorbei ist."
+
+msgid "Your ally sends them to help you.\n"
+msgstr "Dein Verbündeter schickt sie dir zu Hilfe.\n"
+
+msgid "For an alliance: relationship {0:+0;-0;0}, reputation {1:+0;-0;0}, charisma {2:+0;-0;0}, common enemy {3:+0;-0;0}, trade within a year {4:+0;-0;0}"
+msgstr "Für ein Bündnis: Beziehung {0:+0;-0;0}, Ruf {1:+0;-0;0}, Charisma {2:+0;-0;0}, gemeinsamer Feind {3:+0;-0;0}, Handel im letzten Jahr {4:+0;-0;0}"
+
+msgid "The village has a lord and cannot decide for itself."
+msgstr "Das Dorf hat einen Lehnsherrn und kann nicht selbst entscheiden."
+
+msgid "As long as you have a lord, you cannot enter into alliances."
+msgstr "Solange du einen Lehnsherrn hast, kannst du keine Bündnisse schließen."
+
+msgid "This kingdom is hostile to you right now."
+msgstr "Dieses Königreich ist dir gerade feindlich gesinnt."
+
+msgid "You are already allied with the other kingdom."
+msgstr "Du bist schon mit dem anderen Königreich verbündet."
+
+msgid "More than {0} alliances at a time are not possible."
+msgstr "Mehr als {0} Bündnisse gleichzeitig sind nicht möglich."
+
+msgid "That is your ally. First you would have to break the alliance."
+msgstr "Das ist dein Verbündeter. Erst müsstest du das Bündnis brechen."
+
+msgid "{0} is now your ally. You help each other in danger."
+msgstr "{0} ist jetzt mit dir verbündet. Ihr helft euch bei Gefahr."
+
+msgid "You have broken the alliance with {0}. Word gets around."
+msgstr "Du hast das Bündnis mit {0} gebrochen. Das spricht sich herum."
+
+msgid "{0} no longer relies on you and ends the alliance."
+msgstr "{0} verlässt sich nicht mehr auf dich und beendet das Bündnis."
+
+msgid "{0} belongs to a kingdom now. Your alliance is over."
+msgstr "{0} gehört jetzt zu einem Königreich. Euer Bündnis ist vorbei."
+
+msgid "You have a lord now. Your alliance with {0} is over."
+msgstr "Du hast jetzt einen Lehnsherrn. Dein Bündnis mit {0} ist vorbei."
+
+msgid "{0} is abandoned. You have lost an ally."
+msgstr "{0} ist verlassen. Du hast einen Verbündeten verloren."
+
+msgid "A messenger from {0} offers you an alliance by the campfire."
+msgstr "Ein Bote aus {0} bietet dir am Lagerfeuer ein Bündnis an."
+
+msgid "A messenger from {0} asks for help by the campfire. Attack in about {1}."
+msgstr "Ein Bote aus {0} bittet am Lagerfeuer um Hilfe. Angriff in etwa {1}."
+
+msgid "You refuse to help {0}. They will remember that."
+msgstr "Du verweigerst {0} die Hilfe. Das merken sie sich."
+
+msgid "{0} is no longer in danger. They thank you for your promise."
+msgstr "{0} ist nicht mehr in Gefahr. Sie danken dir für deine Zusage."
+
+msgid "You kept your word: {0} thanks your squads, and people speak well of you."
+msgstr "Du hast Wort gehalten: {0} dankt deinen Trupps, und man spricht gut über dich."
+
+msgid "Your squads came too late for {0}."
+msgstr "Deine Trupps kamen zu spät für {0}."
+
+msgid "You promised help, but {0} stood alone. Word gets around."
+msgstr "Du hast Hilfe zugesagt, aber {0} stand allein da. Das spricht sich herum."
+
+msgid "Your ally {0} sends you {1}. They follow your orders until the danger is over."
+msgstr "Dein Verbündeter {0} schickt dir {1}. Sie folgen deinen Befehlen, bis die Gefahr vorbei ist."
+
+msgid "An army from {0} is gathering against your ally {1}. Attack in about {2}."
+msgstr "Ein Heer aus {0} sammelt sich gegen deinen Verbündeten {1}. Angriff in etwa {2}."
+
+msgid "Your realm is too strong for them: {0} and {1} stand together against you."
+msgstr "Dein Reich ist ihnen zu stark: {0} und {1} halten gegen dich zusammen."
+
+msgid "The pact between {0} and {1} is over."
+msgstr "Der Pakt zwischen {0} und {1} ist vorbei."
+
+msgid "The pact of the kingdoms in the save game is invalid."
+msgstr "Der Pakt der Königreiche im Spielstand ist ungültig."
+
+msgid "The ally asking for help in the save game is invalid."
+msgstr "Der Verbündete, der im Spielstand um Hilfe bittet, ist ungültig."
+
+msgid "The messenger in the save game is invalid."
+msgstr "Der Bote im Spielstand ist ungültig."

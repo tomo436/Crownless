@@ -42,8 +42,12 @@ internal static class LordBehavior
         kingdom.IsAngry = false;
         kingdom.Payments = 0;
         kingdom.Delays = 0;
-        foreach (Kingdom other in game.Kingdoms) other.March = null;
+        foreach (Kingdom other in game.Kingdoms)
+        {
+            if (other.March is { IsWar: false }) MarchBehavior.End(game, other);
+        }
         foreach (Neighbor vassal in game.Vassals) vassal.Vassalage!.ChangeLoyalty(VassalLoyalty);
+        foreach (Neighbor ally in game.Allies.ToList()) AllianceBehavior.End(game, ally, AllianceEnd.YouHaveLord);
         game.AddNews(new BecameVassal(NameOf(game, kingdom.CapitalId), tribute));
     }
 
@@ -58,8 +62,8 @@ internal static class LordBehavior
     {
         if (game.Lord is not { } lord || game.Date.Tick % GameDate.TicksPerSeason != 0 || game.Date.Season == Season.Winter) return;
         Kingdom kingdom = game.FindKingdom(lord.KingdomId)!;
-        // A lord who can no longer raise an army is no longer paid by anyone.
-        if (InvasionBehavior.IsTooWeak(game, kingdom) && !LevyBehavior.LeviesOf(game, game.FindNeighbor(lord.KingdomId)!).Any())
+        // A lord who can no longer raise an army is no longer paid by anyone. One whose army is just away will return.
+        if (kingdom.March is null && InvasionBehavior.IsTooWeak(game, kingdom) && !LevyBehavior.LeviesOf(game, game.FindNeighbor(lord.KingdomId)!).Any())
         {
             Free(game, FreedomReason.LordTooWeak);
             return;
@@ -123,6 +127,7 @@ internal static class LordBehavior
         if (game.Lord?.KingdomId != kingdom.CapitalId) return;
         // First the helpers go home, because they count towards the lord's army.
         Release(game);
+        MarchBehavior.End(game, kingdom);
         if (InvasionBehavior.IsTooWeak(game, kingdom))
         {
             Celebrate(game, kingdom.CapitalId, FreedomReason.LordTooWeak);

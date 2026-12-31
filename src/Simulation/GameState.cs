@@ -45,6 +45,8 @@ public sealed class GameState
     private readonly List<Caravan> _caravans = [];
     private readonly List<Campaign> _campaigns = [];
     private readonly List<Kingdom> _kingdoms = [];
+    private readonly List<War> _wars = [];
+    private readonly List<Settlers> _settlers = [];
     private List<News> _news = [];
 
     internal GameState(WorldMap map, GameDate date, GameRandom random)
@@ -79,7 +81,7 @@ public sealed class GameState
     public IReadOnlyList<Stranger> Strangers => _strangers;
 
     /// <summary>All people on the map.</summary>
-    public IEnumerable<Resident> People => _residents.Concat(_strangers.Select(s => s.Person)).Concat(Merchant is { } merchant ? [merchant.Person] : []).Concat(Envoy is { } envoy ? [envoy.Person] : []).Concat(_captives.Select(c => c.Person));
+    public IEnumerable<Resident> People => _residents.Concat(_strangers.Select(s => s.Person)).Concat(Merchant is { } merchant ? [merchant.Person] : []).Concat(Envoy is { } envoy ? [envoy.Person] : []).Concat(Messenger is { } messenger ? [messenger.Person] : []).Concat(_captives.Select(c => c.Person));
 
     /// <summary>Wolves and bears on the map.</summary>
     public IReadOnlyList<Animal> Animals => _animals;
@@ -104,14 +106,35 @@ public sealed class GameState
     /// <summary>Foreign villages, including the abandoned ones.</summary>
     public IReadOnlyList<Neighbor> Neighbors => _neighbors;
 
+    /// <summary>Groups on the way to found or resettle a village.</summary>
+    public IReadOnlyList<Settlers> Settlers => _settlers;
+
+    /// <summary>Everyone walking across the map in a column: armies of foreign kingdoms and settlers.</summary>
+    public IEnumerable<Column> Columns => _kingdoms.Select(k => k.March).Where(m => m is { HasStarted: true }).Concat<Column?>(_settlers)!;
+
     /// <summary>Your realm, or null as long as you have never had a vassal.</summary>
     public Realm? Realm { get; internal set; }
 
     /// <summary>Villages that pay you tribute.</summary>
     public IEnumerable<Neighbor> Vassals => _neighbors.Where(n => n.Vassalage is not null);
 
+    /// <summary>Villages and capitals of kingdoms that are allied with you.</summary>
+    public IEnumerable<Neighbor> Allies => _neighbors.Where(n => n.Alliance is not null);
+
+    /// <summary>An ally asking for your help, or null.</summary>
+    public Plea? Plea { get; internal set; }
+
+    /// <summary>Messenger of an ally or of a village that wants to be one, or null.</summary>
+    public Messenger? Messenger { get; internal set; }
+
+    /// <summary>Whether the two foreign kingdoms stand together against you.</summary>
+    public bool HasPact { get; internal set; }
+
     /// <summary>Kingdoms founded by neighbouring villages.</summary>
     public IReadOnlyList<Kingdom> Kingdoms => _kingdoms;
+
+    /// <summary>Wars the foreign kingdoms wage against each other.</summary>
+    public IReadOnlyList<War> Wars => _wars;
 
     /// <summary>Envoy of a foreign kingdom who is on the way or waiting for your answer, or null.</summary>
     public Envoy? Envoy { get; internal set; }
@@ -297,6 +320,27 @@ public sealed class GameState
     /// <returns>True if it is now your vassal.</returns>
     public bool TryNegotiate(Neighbor neighbor) => RealmBehavior.TryNegotiate(this, neighbor);
 
+    /// <summary>How likely a village is to enter into an alliance with you, and why.</summary>
+    public AllianceInterest GetInterest(Neighbor neighbor) => AllianceBehavior.GetInterest(this, neighbor);
+
+    /// <summary>Whether the leader can negotiate an alliance in this village right now.</summary>
+    public AllianceProblem CheckAlliance(Neighbor neighbor) => AllianceBehavior.Check(this, neighbor);
+
+    /// <summary>Offers an alliance to the village the leader is standing in.</summary>
+    /// <returns>True if it is now your ally.</returns>
+    public bool TryAlly(Neighbor neighbor) => AllianceBehavior.TryNegotiate(this, neighbor);
+
+    /// <summary>How much reputation drops when you break an alliance.</summary>
+    public const float BrokenAllianceReputation = AllianceBehavior.BrokenReputation;
+
+    public bool TryBreakAlliance(Neighbor ally) => AllianceBehavior.TryBreak(this, ally);
+
+    /// <summary>Accepts or refuses what the messenger by the fire asks for.</summary>
+    public bool TryAnswerMessenger(bool isYes) => PleaBehavior.TryAnswer(this, isYes);
+
+    /// <summary>Estimated days until the ally is attacked.</summary>
+    public int GetDaysLeft(Plea plea) => PleaBehavior.GetDaysLeft(this, plea);
+
     /// <summary>How much a vassal pays from the next time on.</summary>
     public void SetTribute(Neighbor vassal, TributeLevel gold, TributeLevel goods, TributeLevel troops = TributeLevel.None)
     {
@@ -316,10 +360,10 @@ public sealed class GameState
     /// <summary>How likely a vassal is to rise up on any one day, in percent.</summary>
     public int GetRevoltChance(Neighbor vassal) => RevoltBehavior.GetChance(this, vassal);
 
-    /// <summary>Healthy people you have stationed with this vassal.</summary>
-    public IEnumerable<Resident> GetGuards(Neighbor vassal) => RevoltBehavior.GuardsOf(this, vassal);
+    /// <summary>Healthy people you have stationed with this vassal or ally.</summary>
+    public IEnumerable<Resident> GetGuards(Neighbor village) => RevoltBehavior.GuardsOf(this, village);
 
-    /// <summary>Whether this campaign is stationed with a vassal.</summary>
+    /// <summary>Whether this campaign is stationed with a vassal, or with an ally who needs help.</summary>
     public bool IsGarrison(Campaign campaign) => CampaignBehavior.IsGarrison(this, campaign);
 
     /// <summary>What a vassal would pay with today's supplies.</summary>
@@ -337,6 +381,44 @@ public sealed class GameState
     public Kingdom? KingdomOf(Neighbor neighbor) => FindKingdom(neighbor.Fealty?.LordId ?? neighbor.Id);
 
     public IEnumerable<Neighbor> VassalsOf(Kingdom kingdom) => _neighbors.Where(n => n.Fealty?.LordId == kingdom.CapitalId);
+
+    /// <summary>The war this kingdom is waging, or null.</summary>
+    public War? WarOf(Kingdom kingdom) => _wars.Find(w => w.SideOf(kingdom) is not null);
+
+    /// <summary>The kingdom it is at war with, or null.</summary>
+    public Kingdom? EnemyOf(Kingdom kingdom) => WarOf(kingdom) is { } war ? FindKingdom(war.OpponentOf(kingdom)) : null;
+
+    /// <summary>Estimated days until an army reaches its destination, or its home on the way back.</summary>
+    public int GetDaysLeft(March march) => MarchBehavior.GetDaysLeft(this, march);
+
+    /// <summary>How long the front of an army takes for its current step, in ticks.</summary>
+    public int GetStepDuration(Column column) => ColumnWalk.GetStepDuration(this, column);
+
+    /// <summary>Estimated days until the settlers arrive.</summary>
+    public int GetDaysLeft(Settlers settlers) => Math.Max(1, (ColumnWalk.GetTicksLeft(this, settlers) + GameDate.TicksPerDay - 1) / GameDate.TicksPerDay);
+
+    /// <summary>Whether it makes sense to look for a place for a daughter village at all.</summary>
+    public SettleProblem CheckNewVillage() => SettlerBehavior.CheckNew(this);
+
+    /// <summary>Whether your settlers could found a village here. <paramref name="center"/> is the top left tile of its fire.</summary>
+    public SettleProblem CheckSite(TilePos center) => SettlerBehavior.CheckSite(this, center);
+
+    /// <summary>The plots on which a village at this place would build its houses.</summary>
+    public IReadOnlyList<TilePos> FindPlots(TilePos center) => NeighborPlacer.FindPlots(this, center);
+
+    /// <returns>Null if the place is unsuitable or there is no route.</returns>
+    public SettlementPlan? PlanSettlement(TilePos center) => SettlerBehavior.PlanOwn(this, center);
+
+    /// <returns>Null if someone lives there or there is no route.</returns>
+    public SettlementPlan? PlanSettlement(Neighbor ruin) => SettlerBehavior.PlanOwn(this, ruin);
+
+    /// <param name="count">From <see cref="Neighbors.Settlers.MinCount"/> to <see cref="Neighbors.Settlers.MaxCount"/>.</param>
+    public SettleProblem CheckSettlers(SettlementPlan plan, int count) => SettlerBehavior.Check(this, plan, count);
+
+    /// <summary>What the settlers would take with them.</summary>
+    public IReadOnlyList<Goods> GetSettlerSupplies(SettlementPlan plan, int count) => SettlerBehavior.GetSupplies(this, plan, count);
+
+    public SettleProblem SendSettlers(SettlementPlan plan, int count) => SettlerBehavior.Send(this, plan, count);
 
     /// <summary>All fighters a foreign kingdom currently has at home.</summary>
     public int CountFighters(Kingdom kingdom) => FindNeighbor(kingdom.CapitalId)!.Fighters + VassalsOf(kingdom).Sum(v => v.Fighters);
@@ -374,8 +456,8 @@ public sealed class GameState
     /// <summary>Number of fighters your lord sends in case of a revolt, or 0 if no army can be raised.</summary>
     public int GetPunishmentSize() => Lord is { } lord && FindKingdom(lord.KingdomId) is { } kingdom && !InvasionBehavior.IsTooWeak(this, kingdom) ? InvasionBehavior.GetArmySize(this, kingdom, isPunishment: true) : 0;
 
-    /// <summary>Whether this squad is only here for protection against bandits. It does not leave your village.</summary>
-    public bool IsLordGuard(Squad squad) => squad.IsLevy && squad.VassalId == Lord?.KingdomId;
+    /// <summary>Whether this squad was sent by your lord or an ally and is only here for as long as danger threatens. It does not leave your village.</summary>
+    public bool IsGuest(Squad squad) => squad.IsLevy && FindNeighbor(squad.VassalId) is { Vassalage: null };
 
     /// <summary>Releases a vassal into freedom. Not possible during a revolt.</summary>
     public bool TryReleaseVassal(Neighbor vassal) => RealmBehavior.TryRelease(this, vassal);
@@ -541,12 +623,15 @@ public sealed class GameState
         BattleBehavior.Update(this);
         CampaignBehavior.Update(this);
         InvasionBehavior.Update(this);
+        MarchBehavior.Update(this);
+        SettlerBehavior.Update(this);
         CaptiveBehavior.Update(this);
         AdvanceResidents();
         // Backwards, because someone may leave the map in the process.
         for (int i = _strangers.Count - 1; i >= 0; i--) StrangerBehavior.Advance(this, _strangers[i]);
         MerchantBehavior.Advance(this);
         EnvoyBehavior.Advance(this);
+        PleaBehavior.Advance(this);
         // Over a copy, because a whole pack may disappear in the process.
         foreach (Animal animal in _animals.ToArray())
         {
@@ -606,9 +691,22 @@ public sealed class GameState
         if (_defenders.Remove(defender) && defender.IsInvader) FindNeighbor(defender.NeighborId)!.AwayFighters--;
     }
 
-    internal void AddKingdom(Kingdom kingdom) => _kingdoms.Add(kingdom);
+    /// <summary>A kingdom without a ruler crowns one.</summary>
+    internal void AddKingdom(Kingdom kingdom)
+    {
+        kingdom.Ruler ??= RulerBehavior.CreateFounder(this);
+        _kingdoms.Add(kingdom);
+    }
 
     internal void RemoveKingdom(Kingdom kingdom) => _kingdoms.Remove(kingdom);
+
+    internal void AddSettlers(Settlers settlers) => _settlers.Add(settlers);
+
+    internal void RemoveSettlers(Settlers settlers) => _settlers.Remove(settlers);
+
+    internal void AddWar(War war) => _wars.Add(war);
+
+    internal void RemoveWar(War war) => _wars.Remove(war);
 
     internal void AddCaptive(Captive captive) => _captives.Add(captive);
 
@@ -664,9 +762,12 @@ public sealed class GameState
         StrangerBehavior.StartDay(this);
         MerchantBehavior.StartDay(this);
         NeighborBehavior.StartDay(this);
+        SettlerBehavior.StartDay(this);
         RealmBehavior.StartDay(this);
         LordBehavior.StartDay(this);
         KingdomBehavior.StartDay(this);
+        AllianceBehavior.StartDay(this);
+        PleaBehavior.StartDay(this);
         if (IsLost) return;
         AnimalBehavior.StartDay(this);
         BanditBehavior.StartDay(this);

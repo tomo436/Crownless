@@ -19,6 +19,9 @@ internal static class NeighborRaids
     private const double StrengthPerHead = 0.05;
     private const int GoldPerWeight = 10;
 
+    /// <summary>Whoever is known to be your friend is worth the journey more than others.</summary>
+    private const int AllyWeight = 3;
+
     // Losses
     private const double LostGold = 0.4;
     private const double LostFood = 0.25;
@@ -31,7 +34,9 @@ internal static class NeighborRaids
     {
         if (game.Date.Year < BanditBehavior.FirstYear || game.Date.Season == Season.Winter) return;
         if (game.Random.Next(100) >= RaidPercentPerDay + (game.Camp is null ? 0 : CampPercentPerDay)) return;
-        if (PickVictim(game) is { } victim) Raid(game, victim, MinStrength + (int)(game.Date.Year - BanditBehavior.FirstYear) + game.Random.Next(StrengthRange));
+        if (PickVictim(game) is not { } victim) return;
+        int strength = MinStrength + (int)(game.Date.Year - BanditBehavior.FirstYear) + game.Random.Next(StrengthRange);
+        if (!PleaBehavior.TryAnnounceRaid(game, victim, strength)) Raid(game, victim, strength);
     }
 
     /// <summary>How strongly a village defends itself. More weapons than fighters are of no use.</summary>
@@ -66,6 +71,7 @@ internal static class NeighborRaids
         game.AddNews(new NeighborRaided(village.Name, isRepelled, dead, HadHelp: guard > 0));
         RevoltBehavior.AfterRaid(game, village, isRepelled);
         KingdomBehavior.AfterRaid(village, isRepelled);
+        PleaBehavior.AfterBattle(game, village, attacker: null);
     }
 
     /// <summary>Preferably large and rich villages.</summary>
@@ -77,5 +83,5 @@ internal static class NeighborRaids
         return villages.First(v => (left -= GetWeight(v)) < 0);
     }
 
-    private static int GetWeight(Neighbor village) => village.Residents + village.Stock[Resource.Gold] / GoldPerWeight;
+    private static int GetWeight(Neighbor village) => (village.Residents + village.Stock[Resource.Gold] / GoldPerWeight) * (village.Alliance is null ? 1 : AllyWeight);
 }

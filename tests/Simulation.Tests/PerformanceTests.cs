@@ -187,6 +187,67 @@ public class PerformanceTests(ITestOutputHelper output)
         Report("Raid on 200 residents", times);
     }
 
+    /// <summary>The fullest world there can be: ten villages, two kingdoms at war, an ally, caravans on the road and a large village of your own.</summary>
+    [Fact]
+    public void TenVillagesLiveSmoothly()
+    {
+        GameState game = LargeVillage();
+        FillWithVillages(game);
+        FormKingdoms(game);
+        Structure[] posts = Enumerable.Range(0, 4).Select(_ => Player.BuildFinished(game, StructureKind.TradingPost)).ToArray();
+        game.Stock[Resource.Wood] = 1_000_000;
+
+        var times = new List<double>();
+        int marching = 0, trips = 0;
+        for (int i = 0; i < 30 * Time.GameDate.TicksPerDay; i++)
+        {
+            foreach (Structure post in posts.Where(p => game.FindCaravan(p.Id) is null))
+            {
+                Neighbors.Neighbor target = game.Neighbors[trips % game.Neighbors.Count];
+                if (game.SendCaravan(post, new Trade.CaravanPlan(target.Id, 3, [new Goods(Resource.Wood, 90)], [])) == Trade.CaravanProblem.None) trips++;
+            }
+            long start = Stopwatch.GetTimestamp();
+            game.Advance();
+            times.Add(Stopwatch.GetElapsedTime(start).TotalMilliseconds);
+            if (game.Kingdoms.Any(k => k.March is { HasStarted: true })) marching++;
+        }
+        times.Sort();
+        output.WriteLine($"Ten villages, {trips} caravans, armies on the road for {marching} ticks: {times.Average():F2} ms per tick, 99 % below {times[times.Count * 99 / 100]:F1} ms, slowest {times[^1]:F1} ms");
+        Assert.True(trips > 0 && marching > 0, $"{trips} caravans, armies on the road for {marching} ticks");
+        Assert.True(times.Average() < 5, $"{times.Average():F2} ms per tick");
+        Assert.True(times[^1] < 100, $"{times[^1]:F0} ms in the slowest tick");
+    }
+
+    private static void FillWithVillages(GameState game)
+    {
+        const int Houses = Neighbors.Neighbor.MaxResidents / Neighbors.Neighbor.ResidentsPerHouse, Anywhere = 400;
+        while (game.Neighbors.Count < Neighbors.SettlerBehavior.MaxVillages)
+        {
+            TilePos site = game.Neighbors.Select(n => Neighbors.NeighborPlacer.FindSiteNear(game, n, Anywhere)).First(s => s is not null)!.Value;
+            Neighbors.NeighborPlacer.Found(game, site, Neighbors.NeighborPlacer.FindPlots(game, site), Houses);
+        }
+        foreach (Neighbors.Neighbor village in game.Neighbors)
+        {
+            village.Residents = village.HouseCount * Neighbors.Neighbor.ResidentsPerHouse;
+            village.Mood = 70;
+            village.Stock[Resource.Grain] = village.Stock[Resource.Bread] = village.Stock[Resource.Coal] = 2000;
+        }
+    }
+
+    /// <summary>Two kingdoms with three vassals each at war, and an ally among the two villages that remain.</summary>
+    private static void FormKingdoms(GameState game)
+    {
+        foreach (int color in new[] { 0, 1 })
+        {
+            // The new villages are the largest ones.
+            var kingdom = new Realms.Kingdom { CapitalId = game.Neighbors[^(color + 1)].Id, Color = color };
+            game.AddKingdom(kingdom);
+            foreach (Neighbors.Neighbor vassal in game.Neighbors.Skip(color * Realms.Kingdom.MaxVassals).Take(Realms.Kingdom.MaxVassals)) Realms.KingdomBehavior.Bind(kingdom, vassal);
+        }
+        Realms.WarBehavior.Declare(game, game.Kingdoms[0], game.Kingdoms[1]);
+        Realms.AllianceBehavior.Make(game, game.Neighbors[2 * Realms.Kingdom.MaxVassals]);
+    }
+
     private static GameState LargeVillage()
     {
         GameState game = GameState.NewGame(42);

@@ -15,14 +15,17 @@ internal static class InvasionBehavior
     public const int MinSize = 4;
     private const int MaxSize = 28;
     /// <summary>Against you a kingdom calls more people to arms than usually fight in its villages.</summary>
-    private const double CapitalShare = 1.4;
-    private const double VassalShare = 0.8;
+    private const double CapitalShare = 1.5;
+    private const double VassalShare = 0.9;
+
+    /// <summary>What the partner in a pact against you contributes.</summary>
+    private const double PartnerShare = 0.6;
 
     /// <summary>They do not consider more fighters necessary against your village.</summary>
-    private const double PerVillager = 0.5;
+    private const double PerVillager = 0.55;
 
     /// <summary>The lord gathers more people against rebels.</summary>
-    private const double PerRebel = 0.6;
+    private const double PerRebel = 0.65;
 
     private const int PreparationDays = 3;
 
@@ -207,6 +210,7 @@ internal static class InvasionBehavior
         }
         invasion.Size = slot;
         game.AddNews(new InvasionStarted(capital.Name, slot, NeighborBehavior.GetTravelDays(game, capital)));
+        AllianceBehavior.SendHelp(game, slot);
     }
 
     /// <summary>The first ones walk all the way, the others stay a few tiles behind.</summary>
@@ -312,6 +316,7 @@ internal static class InvasionBehavior
         Neighbor capital = game.FindNeighbor(kingdom.CapitalId)!;
         yield return (capital, (int)(capital.Fighters * CapitalShare));
         foreach (Neighbor vassal in game.VassalsOf(kingdom).Where(v => v.Fealty!.Bond.Unrest == Unrest.None && v.Battle is null)) yield return (vassal, (int)(vassal.Fighters * VassalShare));
+        if (AllianceBehavior.PartnerOf(game, kingdom) is { } partner && game.FindNeighbor(partner.CapitalId)! is var other) yield return (other, (int)(other.Fighters * PartnerShare));
     }
 
     private static List<TilePos>? FindRoute(GameState game, Neighbor capital)

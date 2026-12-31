@@ -89,7 +89,10 @@ public sealed class Neighbor
     /// <summary>Exists only while the village is the vassal of another neighbouring village.</summary>
     public Fealty? Fealty { get; internal set; }
 
-    /// <summary>Before this they do not talk about submission again.</summary>
+    /// <summary>Exists only while the village or the kingdom it rules is allied with you.</summary>
+    public Alliance? Alliance { get; internal set; }
+
+    /// <summary>Before this they do not talk about submission or an alliance again.</summary>
     public long NextTalkTick { get; internal set; }
 
     /// <summary>The battle going on here or waiting for your decision, or null.</summary>

@@ -41,8 +41,12 @@ public static class SaveSerializer
     /// Version 20 also troops as tribute and revolts. Older save games lack their fields, so neither exists.
     /// Version 21 also foreign kingdoms, their envoys and armies. In older save games all villages are free, and none attacks for at least another year.
     /// Version 22 also your lord if your village is a vassal. Older save games lack the lord, so the village is free.
+    /// Version 23 also wars between kingdoms and armies marching along a route. Armies from older save games go home.
+    /// Version 24 also the rulers of the kingdoms. A kingdom without one crowns a new ruler.
+    /// Version 25 also settlers on the road.
+    /// Version 26 also alliances, allies asking for help and the pact of the kingdoms. Older save games have none of them.
     /// </summary>
-    public const int CurrentVersion = 22;
+    public const int CurrentVersion = 26;
 
     private const int MaxTiles = 4096 * 4096;
     private const byte TreeFlag = 0x80;
@@ -91,12 +95,17 @@ public static class SaveSerializer
             state.Defenders.Select(PackDefender).ToArray(),
             state.Captives.Select(c => new CaptiveData(PackResident(c.Person), c.IsOurs, c.NeighborId, c.CampaignId, c.EndTick, c.Refusals)).ToArray(),
             state.Realm is { } realm ? new RealmData(realm.Name, realm.Color) : null,
-            state.Kingdoms.Select(k => new KingdomData(k.CapitalId, k.Color, k.Tribute, k.NextConquestTick, k.PeaceUntilTick, k.IsAngry, k.Payments, k.Delays, k.March)).ToArray(),
+            state.Kingdoms.Select(k => new KingdomData(k.CapitalId, k.Color, k.Tribute, k.NextConquestTick, k.PeaceUntilTick, k.IsAngry, k.Payments, k.Delays, PackMarch(k.March), k.NextWarTick, new RulerData(k.Ruler.Name, k.Ruler.IsFemale, k.Ruler.BornTick))).ToArray(),
             state.Envoy is { } envoy ? new EnvoyData(PackResident(envoy.Person), envoy.KingdomId, PackGoods(envoy.Demand), PackGoods(envoy.Gift), envoy.ArmySize, envoy.LeavesTick, envoy.IsWaiting, envoy.IsLeaving) : null,
             state.Invasion is { } invasion ? new InvasionData(invasion.KingdomId, invasion.Size, invasion.State, invasion.StartsTick, invasion.Route.SelectMany(t => new[] { t.X, t.Y }).ToArray(), invasion.AttackTicks, invasion.SiegeTicks, invasion.IsPunishment) : null,
             state.TruceTick,
             state.NextFoundingTick,
-            state.Lord is { } lord ? new LordData(lord.KingdomId, lord.Tribute, lord.NextEasingTick) : null);
+            state.Lord is { } lord ? new LordData(lord.KingdomId, lord.Tribute, lord.NextEasingTick) : null,
+            state.Wars.Select(w => new WarData(PackSide(w.Attacker), PackSide(w.Defender), w.StartTick)).ToArray(),
+            state.Settlers.Select(s => new SettlersData(s.HomeId, s.Count, s.Center.X, s.Center.Y, PackTiles(s.Plots), s.RuinId, PackTiles(s.Route), s.Step, s.StepElapsed, PackStock(s.Supplies))).ToArray(),
+            state.Plea is { } plea ? new PleaData(plea.VillageId, plea.KingdomId, plea.Strength, plea.StrikesTick, plea.State) : null,
+            state.Messenger is { } messenger ? new MessengerData(PackResident(messenger.Person), messenger.VillageId, messenger.IsOffer, messenger.LeavesTick, messenger.IsWaiting, messenger.IsLeaving) : null,
+            state.HasPact);
         return JsonSerializer.Serialize(new SaveData(CurrentVersion, state.Date.Tick, mapData, village));
     }
 
@@ -128,6 +137,8 @@ public static class SaveSerializer
             if (data.Version <= 16) village = village with { Wildlife = new Wildlife(map).Shares, Campaigns = [] };
             if (data.Version <= 17) village = AddBattles(village);
             if (data.Version <= 20) village = village with { Kingdoms = [], TruceTick = GetTruce(date) };
+            if (data.Version <= 22) village = village with { Kingdoms = village.Kingdoms?.Select(k => k with { March = null }).ToArray(), Wars = [] };
+            if (data.Version <= 24) village = village with { Settlers = [] };
             GameState game = UnpackVillage(map, date, village);
             if (data.Version <= 6) AddDeposits(game);
             return data.Version <= 13 ? AddNeighbors(game) : game;
@@ -276,6 +287,8 @@ public static class SaveSerializer
         }
         Require(game.Realm is not null || !game.Vassals.Any(), "Your realm is missing from the save game.");
         UnpackKingdoms(game, data.Kingdoms);
+        UnpackWars(game, data.Wars);
+        UnpackSettlers(game, data.Settlers);
         if (data.Lord is { } lord)
         {
             Require(game.FindKingdom(lord.KingdomId) is not null && Enum.IsDefined(lord.Tribute), "Your lord in the save game is invalid.");
@@ -283,6 +296,10 @@ public static class SaveSerializer
         }
         game.Envoy = UnpackEnvoy(game, data.Envoy);
         game.Invasion = UnpackInvasion(game, data.Invasion);
+        game.Plea = UnpackPlea(game, data.Plea);
+        game.Messenger = UnpackMessenger(game, data.Messenger);
+        Require(!data.HasPact || game.Kingdoms.Count == Kingdom.MaxCount, "The pact of the kingdoms in the save game is invalid.");
+        game.HasPact = data.HasPact;
         UnpackStock(game.Stock, data.Stock);
         foreach (ResidentData resident in data.Residents!) game.AddResident(UnpackResident(map, date, resident));
         Require(data.Strangers is not null && data.Promises is not null && data.Reputation is >= 0 and <= 100, "The strangers in the save game are invalid.");
@@ -602,7 +619,8 @@ public static class SaveSerializer
         PackStock(n.Stock), n.Mood, n.Harvest, n.HungryDays, n.LastVisit is { } visit ? new VisitData(visit.Tick, visit.Residents, PackStock(visit.Stock)) : null, n.Relation, n.LastRaidTick,
         n.Battle is { } b ? new BattleData(b.CampaignId, b.Defenders, b.IsWon, b.QuietTicks, b.IsRevolt) : null, n.WoundedFighters,
         n.Vassalage is { } v ? PackBond(v) : null, n.NextTalkTick,
-        n.Fealty is { } f ? new FealtyData(f.LordId, PackBond(f.Bond)) : null);
+        n.Fealty is { } f ? new FealtyData(f.LordId, PackBond(f.Bond)) : null,
+        n.Alliance?.Trust);
 
     private static VassalageData PackBond(Vassalage v) => new(v.Loyalty, v.Gold, v.Goods, v.Troops, v.KnownUnrest);
 
@@ -619,7 +637,7 @@ public static class SaveSerializer
             && data.Residents >= 0 && data.Residents <= data.HouseCount * Neighbor.ResidentsPerHouse && data.ResidentsAtNewYear >= 0
             && data.Mood is >= 0 and <= 100 && data.Relation is >= 0 and <= 100 && data.Harvest is > 0 and < 10 && data.HungryDays >= 0 && (data.LastRaidTick is not { } raid || (raid >= 0 && raid <= date.Tick))
             && data.WoundedFighters >= 0 && data.Battle is null or { CampaignId: > 0, Defenders: >= 0, QuietTicks: >= 0 }
-            && data.NextTalkTick >= 0 && (data.Vassalage is null || IsValid(data.Vassalage))
+            && data.AllianceTrust is null or (>= 0 and <= Alliance.MaxTrust) && data.NextTalkTick >= 0 && (data.Vassalage is null || IsValid(data.Vassalage))
             && (data.Fealty is null || (data.Fealty.Bond is not null && IsValid(data.Fealty.Bond) && data.Vassalage is null && data.Fealty.LordId != data.Id))
             && (data.Battle is not { IsRevolt: true } revolt || (data.Vassalage is not null && !revolt.IsWon))
             && (data.LastVisit is null || (data.LastVisit.Residents > 0 && data.LastVisit.Tick >= 0 && data.LastVisit.Tick <= date.Tick));
@@ -655,6 +673,7 @@ public static class SaveSerializer
             Vassalage = data.Vassalage is { } bound ? UnpackBond(bound) : null,
             Fealty = data.Fealty is { } fealty ? new Fealty { LordId = fealty.LordId, Bond = UnpackBond(fealty.Bond!) } : null,
             NextTalkTick = data.NextTalkTick,
+            Alliance = data.AllianceTrust is { } trust ? new Alliance { Trust = trust } : null,
         };
         UnpackStock(neighbor.Stock, data.Stock);
         return neighbor;
@@ -667,7 +686,8 @@ public static class SaveSerializer
         {
             bool isValid = game.FindNeighbor(data.CapitalId) is { Vassalage: null, Fealty: null } && game.FindKingdom(data.CapitalId) is null
                 && data.Color is >= 0 and < Kingdom.MaxCount && game.Kingdoms.All(k => k.Color != data.Color) && Enum.IsDefined(data.Tribute)
-                && data.Payments >= 0 && data.Delays >= 0 && (data.March is null || game.FindNeighbor(data.March.VillageId) is not null);
+                && data.Payments >= 0 && data.Delays >= 0
+                && (data.Ruler is null || (!string.IsNullOrWhiteSpace(data.Ruler.Name) && data.Ruler.BornTick <= game.Date.Tick));
             Require(isValid, "A foreign kingdom in the save game is invalid.");
             game.AddKingdom(new Kingdom
             {
@@ -679,11 +699,88 @@ public static class SaveSerializer
                 IsAngry = data.IsAngry,
                 Payments = data.Payments,
                 Delays = data.Delays,
-                March = data.March,
+                March = UnpackMarch(game, data.March),
+                NextWarTick = data.NextWarTick,
+                Ruler = data.Ruler is { } ruler ? new Ruler { Name = ruler.Name!, IsFemale = ruler.IsFemale, BornTick = ruler.BornTick } : null!,
             });
         }
         Require(game.Neighbors.All(n => n.Fealty is null || game.FindKingdom(n.Fealty.LordId) is not null), "A vassal in the save game has no lord.");
     }
+
+    private static MarchData? PackMarch(March? march) => march is null ? null : new MarchData(
+        march.VillageId, march.IsWar, march.StartsTick, march.Route.SelectMany(t => new[] { t.X, t.Y }).ToArray(),
+        march.Contingents.SelectMany(c => new[] { c.VillageId, c.Count }).ToArray(), march.Step, march.StepElapsed, march.IsReturning);
+
+    private static March? UnpackMarch(GameState game, MarchData? data)
+    {
+        if (data is null) return null;
+        bool isValid = game.FindNeighbor(data.VillageId) is not null && data.Route is { Length: >= 4 } && data.Route.Length % 2 == 0
+            && data.Contingents is not null && data.Contingents.Length % 2 == 0 && data.Step >= 0 && data.Step < data.Route.Length / 2 && data.StepElapsed >= 0;
+        Require(isValid, "An army of a foreign kingdom in the save game is invalid.");
+        List<TilePos> route = data.Route!.Chunk(2).Select(p => new TilePos(p[0], p[1])).ToList();
+        List<Contingent> contingents = data.Contingents!.Chunk(2).Select(p => new Contingent(p[0], p[1])).ToList();
+        isValid = route.All(game.Map.Contains) && contingents.All(c => c.Count > 0 && game.FindNeighbor(c.VillageId) is not null)
+            && contingents.DistinctBy(c => c.VillageId).Count() == contingents.Count;
+        Require(isValid, "An army of a foreign kingdom in the save game is invalid.");
+        foreach (Contingent contingent in contingents) game.FindNeighbor(contingent.VillageId)!.AwayFighters += contingent.Count;
+        return new March
+        {
+            VillageId = data.VillageId,
+            IsWar = data.IsWar,
+            StartsTick = data.StartsTick,
+            Route = route,
+            Contingents = contingents,
+            Step = data.Step,
+            StepElapsed = data.StepElapsed,
+            IsReturning = data.IsReturning,
+        };
+    }
+
+    private static int[] PackTiles(IEnumerable<TilePos> tiles) => tiles.SelectMany(t => new[] { t.X, t.Y }).ToArray();
+
+    private static void UnpackSettlers(GameState game, SettlersData[]? groups)
+    {
+        Require(groups is not null, "The settlers are missing from the save game.");
+        foreach (SettlersData data in groups!)
+        {
+            bool isValid = (data.HomeId == 0 || game.FindNeighbor(data.HomeId) is not null) && data.Count is >= Settlers.MinCount and <= Settlers.MaxCount
+                && (data.RuinId == 0 || (game.FindNeighbor(data.RuinId) is { IsAbandoned: true } && game.Settlers.All(s => s.RuinId != data.RuinId)))
+                && data.Plots is { Length: >= 2 } && data.Plots.Length % 2 == 0 && data.Route is { Length: >= 2 } && data.Route.Length % 2 == 0
+                && data.Step >= 0 && data.Step < data.Route.Length / 2 && data.StepElapsed >= 0;
+            Require(isValid, "The settlers in the save game are invalid.");
+            var settlers = new Settlers
+            {
+                HomeId = data.HomeId,
+                Count = data.Count,
+                Center = new TilePos(data.X, data.Y),
+                Plots = data.Plots!.Chunk(2).Select(p => new TilePos(p[0], p[1])).ToList(),
+                RuinId = data.RuinId,
+                Route = data.Route!.Chunk(2).Select(p => new TilePos(p[0], p[1])).ToList(),
+                Step = data.Step,
+                StepElapsed = data.StepElapsed,
+            };
+            isValid = settlers.Route.All(game.Map.Contains) && settlers.Plots.Append(settlers.Center).All(p => WorldMap.GetArea(p).All(game.Map.Contains));
+            Require(isValid, "The settlers in the save game are invalid.");
+            UnpackStock(settlers.Supplies, data.Supplies);
+            game.AddSettlers(settlers);
+        }
+    }
+
+    private static WarSideData PackSide(WarSide side) => new(side.KingdomId, side.Weariness, side.NextMarchTick);
+
+    private static void UnpackWars(GameState game, WarData[]? wars)
+    {
+        Require(wars is not null, "The wars are missing from the save game.");
+        foreach (WarData data in wars!)
+        {
+            bool isValid = data is { Attacker: { } a, Defender: { } d } && a.KingdomId != d.KingdomId
+                && new[] { a, d }.All(s => game.FindKingdom(s.KingdomId) is { } kingdom && game.WarOf(kingdom) is null && s.Weariness is >= 0 and <= WarSide.MaxWeariness);
+            Require(isValid, "A war in the save game is invalid.");
+            game.AddWar(new War { Attacker = UnpackSide(data.Attacker!), Defender = UnpackSide(data.Defender!), StartTick = data.StartTick });
+        }
+    }
+
+    private static WarSide UnpackSide(WarSideData data) => new() { KingdomId = data.KingdomId, Weariness = data.Weariness, NextMarchTick = data.NextMarchTick };
 
     private static Envoy? UnpackEnvoy(GameState game, EnvoyData? data)
     {
@@ -698,6 +795,30 @@ public static class SaveSerializer
             Demand = UnpackGoods(data.Demand!),
             Gift = UnpackGoods(data.Gift!),
             ArmySize = data.ArmySize,
+            LeavesTick = data.LeavesTick,
+            IsWaiting = data.IsWaiting,
+            IsLeaving = data.IsLeaving,
+        };
+    }
+
+    private static Plea? UnpackPlea(GameState game, PleaData? data)
+    {
+        if (data is null) return null;
+        bool isValid = game.FindNeighbor(data.VillageId) is { Alliance: not null } && (data.KingdomId == 0 || game.FindNeighbor(data.KingdomId) is not null)
+            && data.Strength >= 0 && data.StrikesTick >= 0 && Enum.IsDefined(data.State);
+        Require(isValid, "The ally asking for help in the save game is invalid.");
+        return new Plea { VillageId = data.VillageId, KingdomId = data.KingdomId, Strength = data.Strength, StrikesTick = data.StrikesTick, State = data.State };
+    }
+
+    private static Messenger? UnpackMessenger(GameState game, MessengerData? data)
+    {
+        if (data is null) return null;
+        Require(data.Person is { IsLeader: false, SquadId: 0 } && !(data.IsWaiting && data.IsLeaving) && game.FindNeighbor(data.VillageId) is not null, "The messenger in the save game is invalid.");
+        return new Messenger
+        {
+            Person = UnpackResident(game.Map, game.Date, data.Person!),
+            VillageId = data.VillageId,
+            IsOffer = data.IsOffer,
             LeavesTick = data.LeavesTick,
             IsWaiting = data.IsWaiting,
             IsLeaving = data.IsLeaving,

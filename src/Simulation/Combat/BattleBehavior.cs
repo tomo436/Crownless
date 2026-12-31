@@ -62,6 +62,7 @@ internal static class BattleBehavior
         if (squads.Count == 0) return OrderResult.Routed;
         Neighbor village = game.FindNeighbor(campaign.NeighborId)!;
         if (village.Vassalage is not null && village.Battle is not { IsRevolt: true }) return OrderResult.OwnVassal;
+        if (village.Alliance is not null) return OrderResult.Ally;
         if (village.IsAbandoned || village.Battle is { IsWon: true }) return OrderResult.Unreachable;
 
         if (village.Battle is null) Begin(game, campaign, village);

@@ -100,6 +100,13 @@ internal static class RealmBehavior
         return true;
     }
 
+    /// <summary>A new village that belongs to you from the start. It pays nothing until you decide otherwise.</summary>
+    public static void Adopt(GameState game, Neighbor village, float loyalty)
+    {
+        Bind(game, village, loyalty);
+        village.Vassalage!.Gold = village.Vassalage.Goods = TributeLevel.None;
+    }
+
     public static bool TryRename(GameState game, string name, int color)
     {
         name = name.Trim();
@@ -158,6 +165,7 @@ internal static class RealmBehavior
     private static void Bind(GameState game, Neighbor village, float loyalty)
     {
         KingdomBehavior.Lose(game, village);
+        AllianceBehavior.Dissolve(game, village);
         village.Vassalage = new Vassalage { Loyalty = loyalty };
         CaptiveBehavior.MakePeace(game, village);
         NeighborBehavior.Remember(game, village);
@@ -197,8 +205,9 @@ internal static class RealmBehavior
         return soldiers * StrengthPerSoldier + others / (double)Neighbor.ResidentsPerFighter;
     }
 
-    public static double GetStrength(Neighbor village) =>
-        village.Fighters + Math.Min(village.Fighters, village.Stock[Resource.Swords] + village.Stock[Resource.Bows]) * StrengthPerArmed;
+    public static double GetStrength(Neighbor village) => GetStrength(village.Fighters, village.Stock[Resource.Swords] + village.Stock[Resource.Bows]);
+
+    public static double GetStrength(int fighters, int weapons) => fighters + Math.Min(fighters, weapons) * StrengthPerArmed;
 
     public static double GetGoldShare(TributeLevel level) => level switch
     {

@@ -62,6 +62,16 @@ public sealed record NeighborStarves(string Village) : News;
 
 public sealed record NeighborAbandoned(string Village) : News;
 
+/// <param name="Ruin">The abandoned village they are going to, or null if they found a new one.</param>
+public sealed record SettlersLeft(string Home, int Count, string? Ruin) : News;
+
+/// <param name="IsRuin">An abandoned village is inhabited again.</param>
+/// <param name="Lord">The realm it belongs to from the start, or null.</param>
+public sealed record VillageFounded(string Village, string Home, bool IsRuin, string? Lord) : News;
+
+/// <summary>Your own settlers have arrived. The village is your vassal.</summary>
+public sealed record DaughterFounded(string Village, bool IsRuin) : News;
+
 /// <summary>Bandits have raided a neighbouring village.</summary>
 /// <param name="HadHelp">Your squads stationed there joined the fight.</param>
 public sealed record NeighborRaided(string Village, bool WasRepelled, int Dead, bool HadHelp) : News;
@@ -167,6 +177,26 @@ public sealed record KingdomLostVillage(string Kingdom, string Village) : News;
 
 public sealed record KingdomFell(string Kingdom) : News;
 
+/// <param name="Age">In years.</param>
+public sealed record RulerDied(string Kingdom, string Name, bool IsFemale, int Age, string Heir, bool IsHeirFemale) : News;
+
+/// <summary>After the death of their ruler these villages no longer belong to the kingdom.</summary>
+public sealed record VassalsLeft(string Kingdom, IReadOnlyList<string> Villages) : News;
+
+/// <summary>Two foreign kingdoms are at war from now on.</summary>
+public sealed record WarDeclared(string Kingdom, string Enemy) : News;
+
+/// <param name="IsBound">The village now belongs to the victor. Otherwise the victor has enough vassals, and it is free.</param>
+public sealed record WarVillageTaken(string Kingdom, string Village, string Enemy, bool IsBound) : News;
+
+/// <summary>The capital has fallen, which is the end of its kingdom.</summary>
+public sealed record WarCapitalTaken(string Kingdom, string Capital, bool IsBound) : News;
+
+public sealed record WarAttackRepelled(string Kingdom, string Village) : News;
+
+/// <param name="IsClear">The loser has to pay gold.</param>
+public sealed record WarEnded(string Winner, string Loser, bool IsClear) : News;
+
 /// <summary>An envoy of a foreign kingdom stands by the fire and states a demand.</summary>
 public sealed record EnvoyArrived(string Kingdom) : News;
 
@@ -210,6 +240,44 @@ public sealed record VassalThreatened(string Kingdom, string Village, int Days) 
 public sealed record VassalDefended(string Kingdom, string Village, bool HadHelp) : News;
 
 public sealed record VassalTaken(string Kingdom, string Village) : News;
+
+/// <summary>The village or kingdom is your ally now.</summary>
+public sealed record AllianceMade(string Village) : News;
+
+public sealed record AllianceEnded(string Village, AllianceEnd Reason) : News;
+
+/// <summary>A messenger stands by the fire and offers an alliance.</summary>
+public sealed record AllianceOffered(string Village) : News;
+
+/// <summary>A messenger from an ally stands by the fire and asks for help.</summary>
+/// <param name="Days">Days until the attack.</param>
+public sealed record HelpRequested(string Village, int Days) : News;
+
+public sealed record HelpRefused(string Village) : News;
+
+/// <summary>An ally you promised to help is no longer under threat.</summary>
+public sealed record DangerPassed(string Village) : News;
+
+/// <summary>Your squads stood by an ally.</summary>
+public sealed record AllyHelped(string Village) : News;
+
+/// <summary>You promised help and nobody was there.</summary>
+/// <param name="WasLate">Your squads were still on the way.</param>
+public sealed record AllyLetDown(string Village, bool WasLate) : News;
+
+/// <summary>Allies send fighters because your village is threatened.</summary>
+public sealed record AlliesArrived(string Village, int Count) : News;
+
+/// <summary>An army marches against one of your allies.</summary>
+public sealed record AllyThreatened(string Kingdom, string Village, int Days) : News;
+
+/// <param name="HadHelp">Your squads joined the fight.</param>
+public sealed record AllyDefended(string Kingdom, string Village, bool HadHelp) : News;
+
+/// <summary>Two foreign kingdoms stand together against you.</summary>
+public sealed record KingdomsAllied(string First, string Second) : News;
+
+public sealed record KingdomsParted(string First, string Second) : News;
 
 public sealed record LootBrought(string Village, IReadOnlyList<Goods> Loot) : News;
 

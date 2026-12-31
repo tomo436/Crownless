@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Crownless.Simulation;
 using Crownless.Simulation.Combat;
+using Crownless.Simulation.Neighbors;
 using Crownless.Simulation.Realms;
 using Crownless.Simulation.Recruiting;
 using Crownless.Simulation.Trade;
@@ -27,7 +28,9 @@ public partial class NoticePanel : PanelContainer
     private readonly Dictionary<AnimalKind, Button> _animals = [];
     private readonly VBoxContainer _squadButtons = new();
     private readonly Dictionary<int, Button> _squads = [];
-    private Button _envoy = null!, _army = null!, _march = null!;
+    private Button _messenger = null!, _plea = null!;
+    private int _pleaId;
+    private Button _envoy = null!, _army = null!, _march = null!, _war = null!, _settlers = null!;
     private Button _raiders = null!, _camp = null!, _merchant = null!, _ours = null!, _captives = null!, _realm = null!, _lord = null!;
     private int _merchantId;
     private readonly VBoxContainer _caravanButtons = new();
@@ -45,10 +48,20 @@ public partial class NoticePanel : PanelContainer
     public event Action? RealmChosen;
     public event Action? LordChosen;
     public event Action? EnvoyChosen;
+    public event Action? MessengerChosen;
+
+    /// <summary>The ally who needs help.</summary>
+    public event Action<int>? PleaChosen;
     public event Action? ArmyChosen;
 
     /// <summary>The vassal an army is marching against.</summary>
     public event Action? MarchChosen;
+
+    /// <summary>A war between two foreign kingdoms.</summary>
+    public event Action? WarChosen;
+
+    /// <summary>Your settlers on the road.</summary>
+    public event Action? SettlersChosen;
 
     /// <summary>True for our people in foreign villages, otherwise captives held by us.</summary>
     public event Action<bool>? CaptivesChosen;
@@ -67,10 +80,19 @@ public partial class NoticePanel : PanelContainer
         _lord.Pressed += () => LordChosen?.Invoke();
         _envoy = AddDanger(rows);
         _envoy.Pressed += () => EnvoyChosen?.Invoke();
+        _messenger = Ui.AddButton(rows, "");
+        _messenger.AddThemeColorOverride("font_color", Colors.Gold);
+        _messenger.Pressed += () => MessengerChosen?.Invoke();
+        _plea = AddDanger(rows);
+        _plea.Pressed += () => PleaChosen?.Invoke(_pleaId);
         _army = AddDanger(rows);
         _army.Pressed += () => ArmyChosen?.Invoke();
         _march = AddDanger(rows);
         _march.Pressed += () => MarchChosen?.Invoke();
+        _war = Ui.AddButton(rows, "");
+        _war.Pressed += () => WarChosen?.Invoke();
+        _settlers = Ui.AddButton(rows, "");
+        _settlers.Pressed += () => SettlersChosen?.Invoke();
         rows.AddChild(_squadButtons);
         foreach (AnimalKind kind in Enum.GetValues<AnimalKind>())
         {
@@ -158,7 +180,7 @@ public partial class NoticePanel : PanelContainer
         _strangerTitle.Visible = strangers.Count > 0;
         _promises.Visible = game.Promises.Count > 0;
         _promises.Text = DescribePromises(game);
-        Visible = goals.Count > 0 || strangers.Count > 0 || game.Promises.Count > 0 || game.Enemies.Any() || game.Camp is not null || game.Squads.Count > 0 || game.Caravans.Count > 0 || game.Captives.Count > 0 || _merchant.Visible || _realm.Visible || _lord.Visible || _envoy.Visible || _army.Visible || _march.Visible;
+        Visible = goals.Count > 0 || strangers.Count > 0 || game.Promises.Count > 0 || game.Enemies.Any() || game.Camp is not null || game.Squads.Count > 0 || game.Caravans.Count > 0 || game.Captives.Count > 0 || _merchant.Visible || _realm.Visible || _lord.Visible || _envoy.Visible || _messenger.Visible || _plea.Visible || _army.Visible || _march.Visible || _war.Visible || _settlers.Visible;
         FitHeight();
     }
 
@@ -180,6 +202,15 @@ public partial class NoticePanel : PanelContainer
         }
         _envoy.Visible = game.Envoy is { IsWaiting: true };
         if (game.Envoy is { IsWaiting: true } envoy) _envoy.Text = L.F($"Envoy from {game.FindNeighbor(envoy.KingdomId)!.Name} waiting, {Texts.Days(game.Date.DaysUntil(envoy.LeavesTick))} left");
+        _messenger.Visible = game.Messenger is { IsWaiting: true };
+        if (game.Messenger is { IsWaiting: true } messenger) _messenger.Text = L.F($"Messenger from {game.FindNeighbor(messenger.VillageId)!.Name} waiting, {Texts.Days(game.Date.DaysUntil(messenger.LeavesTick))} left");
+        _plea.Visible = game.Plea is { State: not PleaState.Asked };
+        if (game.Plea is { } plea)
+        {
+            _pleaId = plea.VillageId;
+            string ally = game.FindNeighbor(plea.VillageId)!.Name;
+            _plea.Text = plea.State == PleaState.Promised ? L.F($"Help promised: {ally}, attack in {Texts.InDays(game.GetDaysLeft(plea))}") : L.F($"Your ally {ally}: attack in {Texts.InDays(game.GetDaysLeft(plea))}");
+        }
         _army.Visible = game.Invasion is { State: not InvasionState.Returning };
         if (game.Invasion is { } army)
         {
@@ -187,9 +218,14 @@ public partial class NoticePanel : PanelContainer
             int count = army.State == InvasionState.Preparing ? army.Size : game.Invaders.Count(i => i.State == DefenderState.Standing);
             _army.Text = army.State == InvasionState.Attacking ? L.F($"Army from {from} attacking: {count}") : L.F($"Army from {from}: {count}, about {Texts.Days(game.DaysUntilInvasion)} away");
         }
-        Kingdom? marching = game.Kingdoms.FirstOrDefault(k => k.March is not null);
+        Kingdom? marching = game.Kingdoms.FirstOrDefault(k => k.March is { IsWar: false, IsReturning: false });
         _march.Visible = marching is not null;
-        if (marching is { March: { } march }) _march.Text = L.F($"Army against {game.FindNeighbor(march.VillageId)!.Name}, {Texts.Days(game.Date.DaysUntil(march.ArrivesTick))} left");
+        if (marching is { March: { } march }) _march.Text = L.F($"Army against {game.FindNeighbor(march.VillageId)!.Name}, {Texts.Days(game.GetDaysLeft(march))} left");
+        Settlers? settlers = game.Settlers.FirstOrDefault(s => s.AreYours);
+        _settlers.Visible = settlers is not null;
+        if (settlers is not null) _settlers.Text = L.F($"Your settlers, arrival in about {Texts.InDays(game.GetDaysLeft(settlers))}");
+        _war.Visible = game.Wars.Count > 0;
+        if (game.Wars.FirstOrDefault() is { } war) _war.Text = L.F($"War: {game.FindNeighbor(war.Attacker.KingdomId)!.Name} against {game.FindNeighbor(war.Defender.KingdomId)!.Name}");
     }
 
     private static Button AddDanger(Container parent)

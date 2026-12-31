@@ -39,6 +39,7 @@ public partial class Main : Node2D
     private WorldView? _world;
     private GameSpeed _speedBeforePause = GameSpeed.Normal;
     private readonly BuildPreview _preview = new();
+    private readonly SettlementPreview _sitePreview = new();
     private Vector2 _mousePosition;
     private Vector2 _rightPressPosition;
     private bool _isTalkOpen;
@@ -63,6 +64,12 @@ public partial class Main : Node2D
     private int? _vassalId;
     private bool _isLordSelected;
 
+    /// <summary>The selected army or group of settlers on the road.</summary>
+    private Column? _column;
+
+    /// <summary>Where a daughter village is about to be founded.</summary>
+    private SettlementPlan? _settlement;
+
     public override void _Ready()
     {
         _saveFile = new SaveFile(GetOption("save") ?? SaveFile.DefaultPath);
@@ -70,6 +77,7 @@ public partial class Main : Node2D
         L.Use(Language.Length > 0 ? Language : Settings.LoadLanguage());
         AddChild(_camera);
         AddChild(_preview);
+        AddChild(_sitePreview);
         _hud = CreateHud();
 
         GameState game = GameState.NewGame(int.TryParse(GetOption("seed"), out int seed) ? seed : RandomSeed());
@@ -112,9 +120,18 @@ public partial class Main : Node2D
         hud.NoticePanel.ArmyChosen += ShowArmy;
         hud.NoticePanel.MarchChosen += () =>
         {
-            if (_game.Kingdoms.FirstOrDefault(k => k.March is not null) is { March: { } march }) ShowNeighbor(_game.FindNeighbor(march.VillageId)!);
+            if (_game.Kingdoms.FirstOrDefault(k => k.March is { IsWar: false }) is { } kingdom) ShowMarch(kingdom);
         };
+        hud.NoticePanel.WarChosen += ShowWar;
+        hud.ColumnPanel.TargetChosen += tile => ShowPlace(WorldView.ToPixel(tile));
         hud.EnvoyPanel.AnswerChosen += AnswerEnvoy;
+        hud.NoticePanel.MessengerChosen += ShowMessenger;
+        hud.NoticePanel.PleaChosen += ShowVillage;
+        hud.MessengerPanel.VillageChosen += ShowVillage;
+        hud.MessengerPanel.AnswerChosen += AnswerMessenger;
+        hud.NeighborPanel.QuestionAsked += ShowState;
+        hud.NeighborPanel.BreakChosen += BreakAlliance;
+        hud.NeighborPanel.AllianceChosen += OfferAlliance;
         hud.NoticePanel.CampChosen += ShowCamp;
         hud.CampPanel.PayChosen += PayBandits;
         hud.CampPanel.RecruitChosen += RecruitBandits;
@@ -136,8 +153,19 @@ public partial class Main : Node2D
         hud.MapPanel.PlaceChosen += place =>
         {
             ToggleMap();
-            if (FindNeighborAt(place) is { } neighbor) ShowNeighbor(neighbor);
-            else _camera.JumpTo(place);
+            ShowPlace(place);
+        };
+        hud.MapPanel.SettlingChosen += ChooseSite;
+        hud.NeighborPanel.ResettlingChosen += () =>
+        {
+            if (_game.FindNeighbor(_neighborId ?? 0) is { } ruin) PlanSettlement(_game.PlanSettlement(ruin));
+        };
+        hud.SettlerPanel.SendChosen += SendSettlers;
+        hud.SettlerPanel.CloseChosen += Cancel;
+        hud.SettlerPanel.Changed += ShowState;
+        hud.NoticePanel.SettlersChosen += () =>
+        {
+            if (_game.Settlers.FirstOrDefault(s => s.AreYours) is { } settlers) ShowColumn(settlers);
         };
         hud.NoticePanel.SquadChosen += ShowSquad;
         hud.SquadPanel.HoldChosen += () => OrderSquad(squad => _game.Hold(squad));
@@ -215,7 +243,7 @@ public partial class Main : Node2D
         if (_game.IsLost && _clock.Speed != GameSpeed.Paused) SetSpeed(GameSpeed.Paused);
         if (_game.IsTalking != _isTalkOpen) ToggleTalk();
         // In every frame, so that the figures also move smoothly between ticks.
-        _world?.ShowCreatures(_game, _clock.TickFraction, _personId, _enemyId, _squadId);
+        _world?.ShowCreatures(_game, _clock.TickFraction, _personId, _enemyId, _squadId, _column);
         _hud.MapPanel.ShowState(_game, VisibleWorld);
         ShowPreview(delta);
     }
@@ -233,13 +261,14 @@ public partial class Main : Node2D
         {
             case { ButtonIndex: MouseButton.Left, Pressed: true }:
                 if (_preview.Kind is { } kind) Build(kind);
+                else if (_sitePreview.IsChoosing) ChoosePlace(ToWorld(click.Position));
                 else Select(ToWorld(click.Position));
                 break;
             case { ButtonIndex: MouseButton.Right, Pressed: true }:
                 _rightPressPosition = click.Position;
                 break;
             case { ButtonIndex: MouseButton.Right } when click.Position.DistanceTo(_rightPressPosition) < ClickTolerance:
-                if (_preview.Kind is null) SendLeader(ToWorld(click.Position));
+                if (_preview.Kind is null && !_sitePreview.IsChoosing) SendLeader(ToWorld(click.Position));
                 else Cancel();
                 break;
         }
@@ -296,7 +325,7 @@ public partial class Main : Node2D
     {
         _world?.ShowState(_game, _structureId, _isCampSelected, _neighborId);
         ShowNews(_game.TakeNews());
-        _hud.ShowState(_game, _clock.Speed, _preview.Kind, _personId, _structureId, _enemyId, _squadId, _isCampSelected, _neighborId, _caravanPostId, _campaignTargetId, _settledCampaignId, _vassalId, _isLordSelected);
+        _hud.ShowState(_game, _clock.Speed, _preview.Kind, _personId, _structureId, _enemyId, _squadId, _isCampSelected, _neighborId, _caravanPostId, _campaignTargetId, _settledCampaignId, _vassalId, _isLordSelected, _column, _settlement);
     }
 
     /// <summary>The part of the world the screen currently shows.</summary>
@@ -314,9 +343,11 @@ public partial class Main : Node2D
         _isLordSelected = false;
         _personId = _world?.FindPersonAt(worldPosition);
         _enemyId = _personId is null ? _world?.FindEnemyAt(worldPosition) : null;
-        _structureId = _personId is null && _enemyId is null ? _world?.FindStructureAt(worldPosition) : null;
-        _isCampSelected = _personId is null && _enemyId is null && IsCampAt(worldPosition);
-        _neighborId = _personId is null && _enemyId is null && _structureId is null && !_isCampSelected ? FindNeighborAt(worldPosition)?.Id : null;
+        _column = _personId is null && _enemyId is null ? _world?.FindColumnAt(worldPosition) : null;
+        bool isPlace = _personId is null && _enemyId is null && _column is null;
+        _structureId = isPlace ? _world?.FindStructureAt(worldPosition) : null;
+        _isCampSelected = isPlace && IsCampAt(worldPosition);
+        _neighborId = isPlace && _structureId is null && !_isCampSelected ? FindNeighborAt(worldPosition)?.Id : null;
         // Anyone who belongs to a squad stands for the whole squad.
         int squadId = _game.Residents.FirstOrDefault(r => r.Id == _personId)?.SquadId ?? 0;
         _squadId = squadId == 0 ? null : squadId;
@@ -337,11 +368,21 @@ public partial class Main : Node2D
         _settledCampaignId = null;
         _vassalId = null;
         _isLordSelected = false;
+        _column = null;
+        _settlement = null;
+        _sitePreview.Stop();
     }
 
     private bool IsCampAt(Vector2 worldPosition) => _game.Camp is { } camp && camp.Contains(WorldView.ToTile(worldPosition));
 
     private Neighbor? FindNeighborAt(Vector2 worldPosition) => _game.Neighbors.FirstOrDefault(n => n.Contains(WorldView.ToTile(worldPosition)));
+
+    /// <summary>Selects a village if there is one here, but not while a place for a new one is being chosen.</summary>
+    private void ShowPlace(Vector2 worldPosition)
+    {
+        if (!_sitePreview.IsChoosing && FindNeighborAt(worldPosition) is { } neighbor) ShowNeighbor(neighbor);
+        else _camera.JumpTo(worldPosition);
+    }
 
     private void ShowNeighbor(Neighbor neighbor)
     {
@@ -459,6 +500,20 @@ public partial class Main : Node2D
         ShowState();
     }
 
+    /// <summary>The leader offers an alliance to the village they are standing in.</summary>
+    private void OfferAlliance()
+    {
+        if (_game.FindNeighbor(_neighborId ?? 0) is not { } village) return;
+        if (!_game.TryAlly(village)) _hud.ShowMessage(L.F($"{village.Name} does not want an alliance."), NewsSeconds);
+        ShowState();
+    }
+
+    private void BreakAlliance()
+    {
+        if (_game.FindNeighbor(_neighborId ?? 0) is { } village) _game.TryBreakAlliance(village);
+        ShowState();
+    }
+
     private void SetTribute(TributeLevel gold, TributeLevel goods, TributeLevel troops)
     {
         if (SelectedVassal is { } vassal) _game.SetTribute(vassal, gold, goods, troops);
@@ -536,7 +591,9 @@ public partial class Main : Node2D
     private void ShowPreview(double delta)
     {
         _preview.Update(_game, ToWorld(_mousePosition), delta);
-        _hud.ShowHint(_preview.Kind is null ? "" : Texts.Describe(_preview.Result));
+        _sitePreview.Update(_game, ToWorld(_mousePosition), delta);
+        _hud.ShowHint(_preview.Kind is not null ? Texts.Describe(_preview.Result) : !_sitePreview.IsChoosing ? ""
+            : _sitePreview.Problem == SettleProblem.None ? L.T("Click to found the village here, Esc to cancel") : Texts.Describe(_sitePreview.Problem));
     }
 
     private void Build(StructureKind kind)
@@ -598,11 +655,12 @@ public partial class Main : Node2D
         {
             _hud.ShowMessage(Texts.Describe(item), NewsSeconds);
             if (item is TributeDemanded) ShowDemand();
-            // Both require a decision, so time stops.
-            if (item is EnvoyArrived or InvasionArrived)
+            // They all require a decision, so time stops.
+            if (item is EnvoyArrived or InvasionArrived or HelpRequested or AllianceOffered)
             {
                 SetSpeed(GameSpeed.Paused);
                 if (item is EnvoyArrived) ShowEnvoy();
+                else if (item is HelpRequested or AllianceOffered) ShowMessenger();
                 else ShowArmy();
             }
             if (item is BecameVassal)
@@ -638,6 +696,7 @@ public partial class Main : Node2D
         if (_game.Strangers.Any(s => s.Id == person)) TalkTo(person);
         else if (_game.Merchant is { } merchant && merchant.Id == person) ShowPerson(merchant.Id);
         else if (_game.Envoy is { } envoy && envoy.Id == person) ShowPerson(envoy.Id);
+        else if (_game.Messenger is { } messenger && messenger.Id == person) ShowPerson(messenger.Id);
         else if (enemy is not null) Attack(enemy);
         else if (IsCampAt(worldPosition)) ShowOrder(_game.AttackCamp());
         else ShowOrder(_game.SendLeader(WorldView.ToTile(worldPosition)));
@@ -738,11 +797,102 @@ public partial class Main : Node2D
         if (_game.Envoy is { } envoy) ShowPerson(envoy.Id);
     }
 
+    private void ShowMessenger()
+    {
+        if (_game.Messenger is { } messenger) ShowPerson(messenger.Id);
+    }
+
+    private void ShowVillage(int id)
+    {
+        if (_game.FindNeighbor(id) is { } village) ShowNeighbor(village);
+    }
+
     /// <summary>Jumps to the army marching against the village, or to its capital while it is still gathering.</summary>
     private void ShowArmy()
     {
         if (_game.Invaders.FirstOrDefault(i => i.State == DefenderState.Standing) is { } invader) ShowEnemy(invader);
         else if (_game.Invasion is { } army && _game.FindNeighbor(army.KingdomId) is { } capital) ShowNeighbor(capital);
+    }
+
+    /// <summary>Jumps to the army of a kingdom, or to its destination while it is still gathering.</summary>
+    private void ShowMarch(Kingdom kingdom)
+    {
+        if (kingdom.March is not { } march) return;
+        if (!march.HasStarted)
+        {
+            ShowNeighbor(_game.FindNeighbor(march.VillageId)!);
+            return;
+        }
+        ShowColumn(march);
+    }
+
+    private void ShowColumn(Column column)
+    {
+        Cancel();
+        _column = column;
+        _camera.JumpTo(WorldView.ToPixel(column.Tile));
+        ShowState();
+    }
+
+    /// <summary>The place under the mouse can be chosen until a click or Esc.</summary>
+    private void ChooseSite()
+    {
+        if (_hud.MapPanel.Visible) ToggleMap();
+        Cancel();
+        _sitePreview.Start();
+        _hud.ShowMessage(L.T("Look for a place far from other villages. The overview map (K) takes you there quickly."), NewsSeconds);
+    }
+
+    private void ChoosePlace(Vector2 worldPosition)
+    {
+        // The preview may be one frame old, so the place directly under the mouse counts.
+        _sitePreview.Start();
+        _sitePreview.Update(_game, worldPosition, 0);
+        if (_sitePreview.Problem != SettleProblem.None) return;
+        SettlementPlan? plan = _game.PlanSettlement(_sitePreview.Center);
+        if (plan is not null) _sitePreview.Fix();
+        ShowSettlement(plan);
+    }
+
+    private void PlanSettlement(SettlementPlan? plan)
+    {
+        Cancel();
+        ShowSettlement(plan);
+    }
+
+    private void ShowSettlement(SettlementPlan? plan)
+    {
+        if (plan is null) _hud.ShowMessage(Texts.Describe(SettleProblem.Unreachable));
+        _settlement = plan;
+        ShowState();
+    }
+
+    private void SendSettlers(int count)
+    {
+        if (_settlement is not { } plan || _game.SendSettlers(plan, count) != SettleProblem.None) return;
+        _hud.ShowMessage(L.F($"{Texts.People(count)} set out to found a new home."), NewsSeconds);
+        ShowColumn(_game.Settlers.Last(s => s.AreYours));
+    }
+
+    /// <summary>Jumps from one army of the war to the next. If none is on the road, the overview map shows the opponents.</summary>
+    private void ShowWar()
+    {
+        List<Kingdom> marching = _game.Kingdoms.Where(k => k.March is { IsWar: true, HasStarted: true }).ToList();
+        if (marching.Count > 0) ShowMarch(marching[(marching.FindIndex(k => k.March == _column) + 1) % marching.Count]);
+        else ToggleMap();
+    }
+
+    /// <summary>Whoever promises help sees the village right away, to plan the way there.</summary>
+    private void AnswerMessenger(bool isYes)
+    {
+        if (_game.Messenger is not { } messenger || !_game.TryAnswerMessenger(isYes))
+        {
+            ShowState();
+            return;
+        }
+        if (isYes) ShowVillage(messenger.VillageId);
+        else Cancel();
+        ShowState();
     }
 
     private void AnswerEnvoy(EnvoyAnswer answer)

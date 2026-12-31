@@ -22,10 +22,10 @@ internal static class ResidentNames
     ];
 
     /// <summary>Chooses a name nobody carries yet. If all are taken, a number is added.</summary>
-    public static string Pick(GameRandom random, bool isFemale, IEnumerable<Resident> residents)
+    public static string Pick(GameRandom random, bool isFemale, IEnumerable<string> takenNames)
     {
         string[] names = isFemale ? FemaleNames : MaleNames;
-        HashSet<string> taken = residents.Select(r => r.Name).ToHashSet();
+        HashSet<string> taken = takenNames.ToHashSet();
         int first = random.Next(names.Length);
         for (int round = 1; ; round++)
         {

@@ -23,6 +23,8 @@ public enum OrderResult
     TooFar,
     /// <summary>You do not attack your own vassal.</summary>
     OwnVassal,
+    /// <summary>First the alliance would have to be broken.</summary>
+    Ally,
 }
 
 /// <summary>Orders from the player to the leader. They come before hunger and work, but not before mortal danger.</summary>

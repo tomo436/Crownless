@@ -60,8 +60,10 @@ public partial class CampaignPanel : PanelContainer
         _chosen.IntersectWith(free.Select(s => s.Id));
         ShowSquads(game, free);
         bool isVassal = target.Vassalage is not null;
-        _title.Text = isVassal ? L.F($"Squads for {target.Name}") : L.F($"Campaign to {target.Name}");
-        _way.Text = isVassal ? L.F($"{Texts.Days(game.GetTravelDays(target))} of travel. They stay there even in winter,\nuntil you call them home. The village feeds them.") : L.F($"{Texts.Days(game.GetTravelDays(target))} of travel, then up to {Texts.Days(Campaign.DaysOfStay)} at the village\nDefenders: about {target.Fighters}, {DescribeWeapons(target)}");
+        bool isNeeded = target.Alliance is not null && game.Plea?.VillageId == target.Id;
+        _title.Text = isVassal || isNeeded ? L.F($"Squads for {target.Name}") : L.F($"Campaign to {target.Name}");
+        _way.Text = isVassal ? L.F($"{Texts.Days(game.GetTravelDays(target))} of travel. They stay there even in winter,\nuntil you call them home. The village feeds them.")
+            : isNeeded ? L.F($"{Texts.Days(game.GetTravelDays(target))} of travel, attack in about {Texts.InDays(game.GetDaysLeft(game.Plea!))}.\nThe village feeds them until the danger is over.") : L.F($"{Texts.Days(game.GetTravelDays(target))} of travel, then up to {Texts.Days(Campaign.DaysOfStay)} at the village\nDefenders: about {target.Fighters}, {DescribeWeapons(target)}");
         _noSquads.Visible = free.Count == 0;
         int people = free.Where(s => _chosen.Contains(s.Id)).Sum(s => game.GetMembers(s).Count());
         _summary.Text = L.F($"{people} of {game.Residents.Count} are going.\nProvisions: {game.CountProvisions(target, _chosen)} of {game.Stock.Food} meals");
@@ -105,5 +107,5 @@ public partial class CampaignPanel : PanelContainer
         : L.T("weapons unknown");
 
     /// <summary>Squads that can come along right now.</summary>
-    private static List<Squad> GetFreeSquads(GameState game) => game.Squads.Where(s => s is { IsRouted: false, IsAway: false } && !game.IsLordGuard(s)).OrderBy(s => s.Id).ToList();
+    private static List<Squad> GetFreeSquads(GameState game) => game.Squads.Where(s => s is { IsRouted: false, IsAway: false } && !game.IsGuest(s)).OrderBy(s => s.Id).ToList();
 }

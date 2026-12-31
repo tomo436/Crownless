@@ -4,6 +4,7 @@ using System.Linq;
 using Crownless.Simulation;
 using Crownless.Simulation.Combat;
 using Crownless.Simulation.Economy;
+using Crownless.Simulation.Neighbors;
 using Crownless.Simulation.People;
 using Crownless.Simulation.Realms;
 using Crownless.Simulation.Recruiting;
@@ -171,6 +172,14 @@ public static class Texts
     /// <summary>Goods in one line, from four kinds on in several.</summary>
     public static string List(IReadOnlyList<Goods> goods) => goods.Count == 0 ? L.T("nothing")
         : string.Join(",\n", goods.Select(g => $"{g.Amount} {Name(g.Resource)}").Chunk(3).Select(line => string.Join(", ", line)));
+
+    public static string Title(Ruler ruler) => Title(ruler.Name, ruler.IsFemale);
+
+    public static string Title(string name, bool isFemale) => isFemale ? L.F($"Queen {name}") : L.F($"King {name}");
+
+    /// <summary>Who rules a foreign kingdom, how old and how demanding.</summary>
+    public static string Describe(Ruler ruler, GameDate date, bool isGreedy) =>
+        L.F($"Ruled by {Title(ruler)}, aged {ruler.GetAge(date)}") + (isGreedy ? L.T(", greedy") : "");
 
     public static string InDays(int days) => days == 1 ? L.T("1 day") : L.F($"{days} days", "dative");
 
@@ -352,6 +361,27 @@ public static class Texts
         _ => throw new ArgumentOutOfRangeException(nameof(problem)),
     };
 
+    /// <summary>What the chance of an alliance is made up of.</summary>
+    public static string Describe(AllianceInterest interest) =>
+        L.F($"For an alliance: relationship {interest.Relation:+0;-0;0}, reputation {interest.Reputation:+0;-0;0}, charisma {interest.Charisma:+0;-0;0}, common enemy {interest.Enemy:+0;-0;0}, trade within a year {interest.Trade:+0;-0;0}");
+
+    /// <param name="days">How long the village still refuses to talk after turning you down.</param>
+    public static string Describe(AllianceProblem problem, int days) => problem switch
+    {
+        AllianceProblem.None or AllianceProblem.AlreadyAllied => "",
+        AllianceProblem.LeaderAway => Describe(NegotiationProblem.LeaderAway, days),
+        AllianceProblem.OwnVassal => Describe(NegotiationProblem.AlreadyVassal, days),
+        AllianceProblem.NoOneToTalk => Describe(NegotiationProblem.NoOneToTalk, days),
+        AllianceProblem.TooSoon => Describe(NegotiationProblem.TooSoon, days),
+        AllianceProblem.Hopeless => Describe(NegotiationProblem.Hopeless, days),
+        AllianceProblem.HasLord => L.T("The village has a lord and cannot decide for itself."),
+        AllianceProblem.YouHaveLord => L.T("As long as you have a lord, you cannot enter into alliances."),
+        AllianceProblem.Quarrel => L.T("This kingdom is hostile to you right now."),
+        AllianceProblem.OtherKingdom => L.T("You are already allied with the other kingdom."),
+        AllianceProblem.TooMany => L.F($"More than {Alliance.MaxCount} alliances at a time are not possible."),
+        _ => throw new ArgumentOutOfRangeException(nameof(problem)),
+    };
+
     public static string DescribeRelation(float relation) => L.F($"{relation switch
     {
         >= 85 => L.T("close friends"),
@@ -400,6 +430,26 @@ public static class Texts
         _ => throw new ArgumentOutOfRangeException(nameof(problem)),
     };
 
+    /// <summary>Why no settlers can set out, or why a place is unsuitable.</summary>
+    public static string Describe(SettleProblem problem) => problem switch
+    {
+        SettleProblem.None => "",
+        SettleProblem.NoRoom => L.T("There is no room for a village here."),
+        SettleProblem.TooCloseToHome => L.T("Too close to your village"),
+        SettleProblem.TooCloseToVillage => L.T("Too close to another village"),
+        SettleProblem.TooManyVillages => L.T("There is no room for another village in the world."),
+        SettleProblem.Taken => L.T("Others were faster."),
+        SettleProblem.AlreadyOnTheRoad => L.T("Your last settlers are still on the road."),
+        SettleProblem.Winter => L.T("No settlers set out in winter."),
+        SettleProblem.TooLate => L.T("Too late in the year: they could not\nprepare for winter any more."),
+        SettleProblem.TooFewPeople => L.T("Too few healthy people can leave."),
+        SettleProblem.NotEnoughFood => L.T("There is not enough food in storage."),
+        SettleProblem.NotEnoughWood => L.T("There is not enough wood in storage."),
+        SettleProblem.NotEnoughCoal => L.T("There is not enough coal in storage."),
+        SettleProblem.Unreachable => L.T("There is no way to get there."),
+        _ => throw new ArgumentOutOfRangeException(nameof(problem)),
+    };
+
     private static string Describe(CampaignState state) => state switch
     {
         CampaignState.Gathering => L.T("Gathering at the storage"),
@@ -434,6 +484,8 @@ public static class Texts
     /// <summary>How many days ago, for the start of a sentence.</summary>
     public static string DaysAgo(long days) => days == 0 ? L.T("today", "start") : days == 1 ? L.T("yesterday") : L.F($"{days} days ago");
 
+    private static string DescribeLord(string? realm) => realm is null ? "" : L.F($" It belongs to the realm of {realm}.");
+
     public static string Days(int days) => days == 1 ? L.T("1 day") : L.F($"{days} days");
 
     public static string Describe(OrderResult result) => result switch
@@ -448,6 +500,7 @@ public static class Texts
         OrderResult.Travelling => L.T("Nobody takes orders on the road."),
         OrderResult.TooFar => L.T("Too far from the field camp."),
         OrderResult.OwnVassal => L.T("That is your own vassal."),
+        OrderResult.Ally => L.T("That is your ally. First you would have to break the alliance."),
         _ => throw new ArgumentOutOfRangeException(nameof(result)),
     };
 
@@ -498,6 +551,12 @@ public static class Texts
         StrangerArrived { Origin: { } origin } stranger => L.F($"{stranger.Name} is fleeing the famine in {origin} and seeks refuge."),
         NeighborStarves neighbor => L.F($"The people in {neighbor.Village} are starving."),
         NeighborAbandoned neighbor => L.F($"{neighbor.Village} is abandoned. The last people have moved away."),
+        SettlersLeft { Ruin: { } ruin } left => L.F($"{People(left.Count)} from {left.Home} set out to settle in the abandoned village of {ruin}."),
+        SettlersLeft left => L.F($"{left.Home} has become too small: {People(left.Count)} set out to found a new village."),
+        VillageFounded { IsRuin: true } founded => L.F($"Settlers from {founded.Home} live in {founded.Village} again.") + DescribeLord(founded.Lord),
+        VillageFounded founded => L.F($"Settlers from {founded.Home} have founded the village of {founded.Village}.") + DescribeLord(founded.Lord),
+        DaughterFounded { IsRuin: true } founded => L.F($"Your settlers live in {founded.Village} again. The village is your vassal."),
+        DaughterFounded founded => L.F($"Your settlers have founded the village of {founded.Village}. It is your vassal."),
         NeighborRaided { WasRepelled: true, HadHelp: true } raid => L.F($"With your squads {raid.Village} repelled a bandit raid."),
         NeighborRaided { WasRepelled: true } raid => L.F($"{raid.Village} repelled a bandit raid."),
         NeighborRaided raid => L.F($"Bandits plundered {raid.Village}. {(raid.Dead == 1 ? L.T("One person died") : L.F($"{raid.Dead} people died"))}."),
@@ -544,6 +603,17 @@ public static class Texts
         KingdomCrushedRevolt kingdom => L.F($"{kingdom.Kingdom} put down a revolt in {kingdom.Village}."),
         KingdomLostVillage kingdom => L.F($"{kingdom.Village} has freed itself from {kingdom.Kingdom}."),
         KingdomFell kingdom => L.F($"The kingdom of {kingdom.Kingdom} has fallen apart."),
+        RulerDied death => L.F($"{Title(death.Name, death.IsFemale)} of {death.Kingdom} has died at the age of {death.Age}. {Title(death.Heir, death.IsHeirFemale)} now rules."),
+        VassalsLeft { Villages.Count: 1 } left => L.F($"{left.Villages[0]} does not follow the heir and leaves the kingdom of {left.Kingdom}."),
+        VassalsLeft left => L.F($"{string.Join(", ", left.Villages)} do not follow the heir and leave the kingdom of {left.Kingdom}."),
+        WarDeclared war => L.F($"War! {war.Kingdom} is marching against {war.Enemy}."),
+        WarVillageTaken { IsBound: true } war => L.F($"{war.Kingdom} has taken {war.Village} from {war.Enemy}."),
+        WarVillageTaken war => L.F($"{war.Kingdom} has defeated {war.Village}. The village no longer belongs to {war.Enemy} and is free."),
+        WarCapitalTaken { IsBound: true } war => L.F($"{war.Kingdom} has conquered the capital {war.Capital} and now rules over it."),
+        WarCapitalTaken war => L.F($"{war.Kingdom} has conquered the capital {war.Capital}."),
+        WarAttackRepelled war => L.F($"{war.Village} repelled the army from {war.Kingdom}."),
+        WarEnded { IsClear: true } war => L.F($"Peace: {war.Loser} pays gold to {war.Winner} and gives up."),
+        WarEnded war => L.F($"{war.Winner} and {war.Loser} are tired of war and make peace."),
         BecameVassal lord => L.F($"Your village is now a vassal of {lord.Kingdom}. Tribute: {Name(lord.Tribute)}."),
         TributePaid { Goods.Count: 0 } tribute => L.F($"{tribute.Kingdom} finds nothing to take from you."),
         TributePaid tribute => L.F($"Tribute to {tribute.Kingdom}: {ListInLine(tribute.Goods)}."),
@@ -564,6 +634,25 @@ public static class Texts
         VassalDefended { HadHelp: true } vassal => L.F($"{vassal.Village} and your squads repelled the attack from {vassal.Kingdom}."),
         VassalDefended vassal => L.F($"{vassal.Village} repelled the attack from {vassal.Kingdom} alone."),
         VassalTaken vassal => L.F($"{vassal.Kingdom} has taken {vassal.Village} from you."),
+        AllianceMade ally => L.F($"{ally.Village} is now your ally. You help each other in danger."),
+        AllianceEnded { Reason: AllianceEnd.Broken } ally => L.F($"You have broken the alliance with {ally.Village}. Word gets around."),
+        AllianceEnded { Reason: AllianceEnd.Distrust } ally => L.F($"{ally.Village} no longer relies on you and ends the alliance."),
+        AllianceEnded { Reason: AllianceEnd.Conquered } ally => L.F($"{ally.Village} belongs to a kingdom now. Your alliance is over."),
+        AllianceEnded { Reason: AllianceEnd.YouHaveLord } ally => L.F($"You have a lord now. Your alliance with {ally.Village} is over."),
+        AllianceEnded ally => L.F($"{ally.Village} is abandoned. You have lost an ally."),
+        AllianceOffered offer => L.F($"A messenger from {offer.Village} offers you an alliance by the campfire."),
+        HelpRequested plea => L.F($"A messenger from {plea.Village} asks for help by the campfire. Attack in about {InDays(plea.Days)}."),
+        HelpRefused plea => L.F($"You refuse to help {plea.Village}. They will remember that."),
+        DangerPassed plea => L.F($"{plea.Village} is no longer in danger. They thank you for your promise."),
+        AllyHelped ally => L.F($"You kept your word: {ally.Village} thanks your squads, and people speak well of you."),
+        AllyLetDown { WasLate: true } ally => L.F($"Your squads came too late for {ally.Village}."),
+        AllyLetDown ally => L.F($"You promised help, but {ally.Village} stood alone. Word gets around."),
+        AlliesArrived allies => L.F($"Your ally {allies.Village} sends you {People(allies.Count)}. They follow your orders until the danger is over."),
+        AllyThreatened army => L.F($"An army from {army.Kingdom} is gathering against your ally {army.Village}. Attack in about {InDays(army.Days)}."),
+        AllyDefended { HadHelp: true } ally => L.F($"{ally.Village} and your squads repelled the attack from {ally.Kingdom}."),
+        AllyDefended ally => L.F($"{ally.Village} repelled the attack from {ally.Kingdom} alone."),
+        KingdomsAllied pact => L.F($"Your realm is too strong for them: {pact.First} and {pact.Second} stand together against you."),
+        KingdomsParted pact => L.F($"The pact between {pact.First} and {pact.Second} is over."),
         LevyArrived levy => L.F($"{levy.Village} sends you {People(levy.Count)} for your squads."),
         LevyWentHome levy => L.F($"{(levy.Count == 1 ? L.T("One person goes") : L.F($"{levy.Count} people go"))} home to {levy.Village}."),
         LevyFallen levy => L.F($"{levy.Name} will never return to {levy.Village}. They resent you for it there."),

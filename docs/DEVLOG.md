@@ -323,3 +323,165 @@ Until all images are there the game draws placeholders. Squads and armies use th
 ### Clean-up for the first upload
 
 All code, tests and documents are now in English. The game speaks English and German and can be switched at any time, the German texts are in `locale/de.po`.
+
+## Version 0.5: Wars and alliances
+
+### Step 1: Wars between AI kingdoms
+
+- **Declaration:** Outside winter a kingdom starts a war with a chance of 4% per day, if it has at least 80% of the strength of its opponent and is not starving. A new kingdom stays quiet for 20 days, and after a peace both sides rest for a year. Anyone who is currently dealing with you starts no war.
+- **Armies:** They gather in the capital for two days, then walk along a real route. The capital sends 80% of its fighters, loyal vassals half of theirs. Until they return these people are missing at home. An army only sets out if it arrives before winter. If someone builds on its route it looks for a new one.
+- **Target:** The nearest enemy vassal the army is at least as strong as. The capital is only attacked with one and a half times the strength, or when no vassals are left.
+- **Defence:** The strength of the village plus 10%, plus 40% of the strength of its lord. A capital gets the same help from its vassals.
+- **Victory:** The village changes its lord and pays 20% of its gold. If the victor already has three vassals the village is free. If the capital falls the kingdom is over.
+- **Weariness:** 1 per day, 25 for a defeat, 5 less for a victory. A lost battle costs the losing kingdom 8 loyalty with each of its vassals. At 100 there is peace, and whoever is at least 20 more weary pays 30% of its gold.
+- **You and the war:** A kingdom at war sends you neither envoys nor armies, unless you have provoked it. If you revolt it calls its army back at once. Armies against your vassals now march visibly as well, with only the people who are really on the road.
+- **In the game:** Armies walk as a column with a banner in the colour of their kingdom. A click shows origin, size, destination and arrival. The list at the bottom right names the war and jumps to the armies, the overview map shows armies and a red line between the opponents.
+- **Save game:** Version 23. Armies from older save games go home.
+
+**Measured** (40 worlds over twelve years, without you)
+
+| | With wars | Without wars |
+|---|---|---|
+| Wars | 61, none in 8 worlds | 0 |
+| Villages that changed their lord in a war | 106, another 11 became free | 0 |
+| Conquered capitals | 28 | 0 |
+| Kingdoms founded / fallen | 108 / 49 | 75 / 5 |
+| Last change of rule, on average | year 9.2 | year 6.7 |
+| Residents of all neighbours, on average (fewest) | 232 (167) | 231 (167) |
+| Abandoned villages | 2 | 2 |
+
+- **Wars do not bleed the world dry:** The number of residents is the same with and without wars.
+- **Length:** 39 days on average, 100 at most. 33 of 178 attacks were repelled.
+- **First attempt:** Kingdoms fell apart as soon as they lost their last vassal, so most wars were over after one battle. Now they fight on until peace, and lords help their vassals more.
+- **Open for step 2:** In 8 of 40 worlds there is no war within twelve years, for example because a second kingdom never emerges.
+- **Performance:** Planning a march takes 7 ms on average and 18 ms at most, once per march. On the road an army costs almost nothing.
+
+### Step 2: Rulers and collapse
+
+- **Rulers:** Every foreign kingdom has a king or queen with a name and an age. Founders are 45 to 70 years old, heirs 25 to 50. They age one year per year of the game.
+- **Death:** The chance per year is the age minus 45 in percent, but at least 1%. At 60 that is 15%, at 70 it is 25%.
+- **Vassals:** After a death each vassal loses 15 loyalty, 25 if the ruler was greedy. Whoever was already refusing tribute leaves at once, and so does a village that is now wavering and at least as strong as the capital. If no vassals are left the kingdom falls apart, during a war only after peace.
+- **The heir:** Decides anew how much tribute is demanded, 4 of 10 are greedy. Heirs do not inherit the grudge against you or the rising demands. In a war the death adds 15 weariness.
+- **If you are a vassal:** Your oath and your tribute stay the same. But wavering vassals send no troops, so a revolt is easier after a death.
+- **In the game:** The panel of a capital and the panel of your lord name the ruler, age and greed. Envoys speak in the name of their ruler. Messages announce a death, the heir and the villages that leave.
+- **Save game:** Version 24. Kingdoms from older save games crown a ruler when loaded.
+
+**Measured** (60 worlds over twelve years, without you)
+
+| | With deaths | Almost without deaths |
+|---|---|---|
+| Rulers who died | 64, none in 15 worlds | 4 |
+| Villages that left after a death | 33 | 3 |
+| Kingdoms founded / fallen | 152 / 83 | 146 / 73 |
+| Kingdoms that fell within 20 days of a death | 20 | 1 |
+| Residents of all neighbours, on average | 226 | 229 |
+
+- **About one death in three ends a kingdom.** The others survive it, but weakened.
+- **First attempt:** With founders from 40 to 65 no ruler died in 24 of 60 worlds, so founders are now a little older.
+- **Open for step 3:** Villages that die out stay empty, 9 in 60 worlds after twelve years.
+
+### Step 3: New villages
+
+- **Emigrants:** From the second year on, a village with at least 70% of its possible residents, a good mood and food for 12 days can send out ten people in spring or summer. They take their share of the supplies. They prefer an abandoned village nearby, otherwise they found a new one. Only one such group is on the road at a time.
+- **Number of villages:** At most ten, including the abandoned ones. Emigrants stop at eight, so there is room for your own.
+- **Lord:** The new village belongs to the realm of the village it comes from, if that realm can still take a vassal. Villages founded by your vassals are yours.
+- **Your daughter village:** "Found a village" on the overview map lets you choose a place, at least 50 tiles from you and 60 from other villages. An abandoned village has a "Resettle" button. You send 8 to 15 people with wood, coal, gold and food for the journey and 20 days. At least five people stay with you, and so do leader, successor and soldiers. The group must arrive five days before winter.
+- **As a vassal:** It starts with 80 loyalty and pays nothing until you decide otherwise. If you had no realm yet, you have one now.
+- **In the game:** Settlers walk visibly across the map like an army. A click shows origin, size, destination and arrival, and the list at the bottom right jumps to yours.
+- **Save game:** Version 25. Older save games have no settlers on the road.
+
+**Measured** (60 worlds over twelve years, without you)
+
+| | With new villages | Before (step 2) |
+|---|---|---|
+| New villages founded / ruins resettled | 104 / 4, none in 3 worlds | 0 |
+| Inhabited villages per world, on average | 7.7 | not measured, 5 to 7 at the start |
+| Villages that stand empty at the end | 4 | 9 |
+| Residents of all neighbours, on average (fewest) | 257 (162) | 226 (156) |
+| Kingdoms founded / fallen | 213 / 119 | 152 / 83 |
+
+- **New villages survive:** 106 of 108 were still inhabited after twelve years.
+- **Daughter villages** (40 worlds, 8 and 15 settlers, five years, no protection at all): 79 of 80 were still inhabited, but only 27 were still yours. The others were taken by a kingdom or fell away. Protection is worth it.
+- **First attempt:** With twice the chance and no limit for emigrants there were 9.6 villages per world after twelve years, and no room for your own.
+- **Performance:** Setting out takes 4 ms on average and 24 ms at most, once per group.
+
+### Step 4: Alliances
+
+- **Negotiating:** The leader offers an alliance at the village fire. Relationship, reputation and charisma count, plus 15 points for a foreign kingdom that threatens you both, 30 if the village is a capital at war, and 10 if one of you was there within a year. At most three alliances, only one of them with a kingdom. Vassals cannot form alliances, and neither can you while you have a lord.
+- **Offers:** Good friends offer an alliance on their own, and so does the weaker kingdom when the other one is 1.3 times as strong. A messenger comes to your fire and waits two days.
+- **Trust:** Starts at 50, grows by 10 a year and drops by 8 each time an ally sends you fighters. Below 25 nobody comes any more, below 10 the ally ends the alliance, and also if the relationship falls below 30.
+- **Help for you:** When bandits make demands or an army sets out, every ally sends one person per three enemies, 2 to 6, but at most 40% of its fighters. They form their own squad, follow your orders and go home when the danger is over. They do not go on campaigns.
+- **Help for allies:** A raid on an ally is announced at least four days plus the travel time ahead. A kingdom that wants to subjugate an ally, or attacks an allied capital in a war, has to send a visible army and gathers for four days instead of two. A messenger asks for help. Your squads join the defence, are fed there and come home on their own.
+- **What your word is worth:** Whoever comes gains 25 trust, 8 relationship and 3 reputation. Refusing costs 25 trust and 2 reputation, a broken promise 45 trust and 6 reputation. Squads that arrive too late cost only 10 trust.
+- **Breaking:** Possible at any time after a second click. It costs 6 reputation and 25 relationship, and the other allies lose 10 trust. You cannot attack an ally directly, but an attack on a vassal of an allied kingdom breaks the alliance.
+- **Pact of the kingdoms:** If you have vassals and your realm is 1.3 times as strong as each of the two kingdoms, they can join forces. They then no longer wage war on each other, the partner adds fighters to every army against you, and an attack on one angers both. The pact ends when you are weaker than one of them or ally with one yourself.
+- **In the game:** An "Alliance" button next to "Negotiate", a panel for the messenger, entries in the list at the bottom right and a green frame for allies on the overview map.
+- **Save game:** Version 26. Older save games have no alliances.
+
+**Measured** (40 worlds per row over twelve years, two allies near you from the second year on, 80 villages in total)
+
+| When an ally asks for help | Still allied at the end | Not under a foreign lord | Alliance ended: distrust / conquered |
+|---|---|---|---|
+| Eight militia fighters always go | 71 | 76 | 0 / 9 |
+| Always refused | 35 | 68 | 35 / 10 |
+| Always promised, nobody goes | 27 | 67 | 42 / 11 |
+| No alliances at all | - | 52 | - |
+
+- **How often:** With two allies one asks for help about every two years, 167 times because of bandits and 20 times because of an army.
+- **Help works:** With eight militia fighters on site 140 of 145 raids were repelled.
+- **An alliance protects even without your squads,** because a kingdom has to send a real army and cannot use all its fighters.
+- **First attempt:** Allies were raided no more often than others and asked for help only every four years. Bandits now prefer them.
+- **Pact:** Rare. With two vassals and 40 residents it came about 6 times in 40 worlds.
+- **Not measured:** how much helpers change battles in your own village. That belongs to the fine-tuning.
+
+### Step 5: Fine-tuning
+
+- **Stronger armies against you:** At most 55% of your residents instead of half, after a revolt 65% instead of 60%. Capital and vassals call up slightly more people as well. The upper limit of 28 stays.
+- **Allies tire less quickly:** Sending you fighters costs 4 trust instead of 8. Bandits make demands about three times a year, and that used up more trust than even a faithful ally could win back.
+- **Marches:** During a war only one kingdom plans its march per day, because the search for a long route is expensive.
+- **Faster debug build:** The simulation is now always compiled with optimization. The editor runs the debug build, and there long routes took about four times as long. All rule tests now finish in 20 seconds instead of 95.
+
+**Measured: the world without you** (60 worlds over twelve years)
+
+| | Year 3 | Year 6 | Year 12 |
+|---|---|---|---|
+| Residents of all neighbours, on average | 189 | 211 | 263 |
+| Inhabited villages per world | 6.1 | 6.8 | 7.7 |
+| Kingdoms per world | 1.0 | 1.5 | 1.7 |
+| Independent villages per world | 4.1 | 2.4 | 2.6 |
+| Changes of rule in this year, per world | 1.8 | 1.9 | 1.8 |
+
+- **The world no longer freezes:** The last change of rule comes in the last year on average. In 0.4 the world was divided up after about six years. The values of year 3 are from the run just before the change to the marches.
+- **Kingdoms:** 208 founded and 108 fallen, 136 wars, none in 3 worlds. At the end there are 6 ruins in all 60 worlds together.
+
+**Measured: whole games** (16 worlds over eight years each, the test player calls the militia and waits in the village)
+
+| Way of playing | Before | Now |
+|---|---|---|
+| Refuses, militia only: armies repelled | 31 of 32 | 33 of 36 |
+| Submits, revolt in spring: revolts won | 17 of 20 (10 worlds) | 22 of 31 |
+| Two allies, always helps them: armies repelled | not measured | 18 of 19 |
+| Days on which an ally trusts you too little to help | 33% (12 worlds) | 1% |
+
+- **Correction for 0.4:** The 18 of 22 repelled armies measured there came from too small a sample. The same 16 worlds with version 0.4 give 46 of 49.
+- **Fewer armies than in 0.4:** 36 instead of 46 envoys in the same worlds, because the kingdoms are busy with each other.
+- **Your vassals need protection:** With two vassals and no squads stationed there, all 6 attacks on them succeeded in 16 worlds.
+- **Too much:** With armies of up to 60% of your residents only 29 of 47 were repelled, revolts included, and 2 of 16 villages perished.
+
+**Measured: helpers in your own village** (33 villages from real games with 41 residents on average, the same attack each time)
+
+| Allies | Army of 20 repelled | Dead | Raid of 21 without losses | Goods stolen |
+|---|---|---|---|---|
+| None | 23 | 6.2 | 23 | 76 |
+| One | 30 | 3.2 | 27 | 42 |
+| Two | 32 | 2.2 | 30 | 12 |
+| Three | 33 | 1.8 | 33 | 0 |
+
+- **Helpers do not replace your militia:** Without it even three allies stop only 15 of 33 armies and 2 of 33 raids.
+- **Waiting pays off:** Militia that runs towards the army one squad at a time repelled only 3 of 33. In the village it was 23.
+
+**Performance** (ten villages, two kingdoms at war, four caravans, 200 residents)
+
+- **Simulation:** 0.1 ms per tick on average, 28 ms in the slowest one. Before the changes it was up to 84 ms. A new performance test keeps an eye on it.
+- **In the game at 5x:** 95% of the frames in less than 9 ms, even at the largest distance and with the overview map open. The slowest single frame took 23 ms.
+- **Not measured:** how your own daughter villages fare in whole games over many years, because the test player founds none.

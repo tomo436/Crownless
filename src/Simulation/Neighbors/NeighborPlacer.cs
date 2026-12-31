@@ -20,6 +20,10 @@ internal static class NeighborPlacer
     private const int MinDistanceToEachOther = 60;
     private const int MinDistanceToStructures = 25;
 
+    /// <summary>Your own daughter villages may be closer to you.</summary>
+    private const int MinDistanceToYou = 50;
+    private const int AttemptsNearHome = 60;
+
     private const int Attempts = 600;
     private const int GoodPlotCount = 14;
     private const int MinPlotCount = 8;
@@ -75,6 +79,35 @@ internal static class NeighborPlacer
 
     private static string[] FreeNames(GameState game, Biome biome) => Names[biome].Where(name => game.Neighbors.All(n => n.Name != name)).ToArray();
 
+    /// <summary>Whether another village has room here, for your settlers as well as for others.</summary>
+    public static SettleProblem CheckSite(GameState game, TilePos center)
+    {
+        if (Distance(center, game.Map.Start) < MinDistanceToYou || game.Map.Structures.Any(s => s.DistanceTo(center) < MinDistanceToStructures)) return SettleProblem.TooCloseToHome;
+        if (game.Neighbors.Select(n => n.Center).Concat(game.Settlers.Select(s => s.Center)).Any(c => Distance(c, center) < MinDistanceToEachOther)) return SettleProblem.TooCloseToVillage;
+        if ((game.Camp is { } camp && camp.DistanceTo(center) < MinDistanceToStructures) || !Area(center, -1, 4).All(t => IsFree(game, t))) return SettleProblem.NoRoom;
+        return FindPlots(game, center).Count < MinPlotCount ? SettleProblem.NoRoom : SettleProblem.None;
+    }
+
+    /// <summary>Always the same plots for the same place, so that a preview shows what will be built.</summary>
+    public static List<TilePos> FindPlots(GameState game, TilePos center) => FindPlots(game, new GameRandom((ulong)(center.Y * game.Map.Width + center.X)), center);
+
+    /// <summary>A place for emigrants, not too close to you.</summary>
+    public static TilePos? FindSiteNear(GameState game, Neighbor home, int maxDistance)
+    {
+        TilePos? best = null;
+        int most = 0;
+        for (int i = 0; i < AttemptsNearHome; i++)
+        {
+            var center = new TilePos(home.Center.X + game.Random.Next(-maxDistance, maxDistance + 1), home.Center.Y + game.Random.Next(-maxDistance, maxDistance + 1));
+            if (Distance(center, home.Center) > maxDistance || Distance(center, game.Map.Start) < MinDistanceToStart || CheckSite(game, center) != SettleProblem.None) continue;
+            int plots = FindPlots(game, center).Count;
+            if (plots <= most) continue;
+            (best, most) = (center, plots);
+            if (plots >= GoodPlotCount) break;
+        }
+        return best;
+    }
+
     private static (TilePos Center, List<TilePos> Plots)? FindSite(GameState game, GameRandom random, TilePos[] places, int minDistance, int maxDistance)
     {
         (TilePos Center, List<TilePos> Plots)? best = null;
@@ -113,20 +146,7 @@ internal static class NeighborPlacer
 
     private static void Found(GameState game, GameRandom random, Biome biome, TilePos center, List<TilePos> plots)
     {
-        WorldMap map = game.Map;
-        foreach (TilePos tile in Area(center, -1, 4).Concat(plots.SelectMany(p => Area(p, -1, 4))))
-        {
-            if (!map.Contains(tile) || !map.GetTerrain(tile.X, tile.Y).IsFertile()) continue;
-            map.SetTree(tile.X, tile.Y, false);
-            map.SetTerrain(tile.X, tile.Y, Terrain.Grass);
-        }
-        foreach (TilePos tile in Streets(center).Concat(Area(center, -1, 4)))
-        {
-            if (!map.Contains(tile) || !map.GetTerrain(tile.X, tile.Y).IsFertile() || map.GetDeposit(tile) != Deposit.None) continue;
-            map.SetTree(tile.X, tile.Y, false);
-            map.SetTerrain(tile.X, tile.Y, Terrain.Path);
-        }
-
+        Clear(game.Map, center, plots);
         string[] free = FreeNames(game, biome);
         (int min, int max) = StartResidents[biome];
         int residents = random.Next(min, Math.Min(max, plots.Count * Neighbor.ResidentsPerHouse) + 1);
@@ -143,6 +163,36 @@ internal static class NeighborPlacer
         };
         NeighborEconomy.Stockpile(neighbor, random);
         game.AddNeighbor(neighbor);
+    }
+
+    /// <summary>A village founded during the game. Its people and supplies come from the settlers.</summary>
+    public static Neighbor Found(GameState game, TilePos center, IReadOnlyList<TilePos> plots, int houses)
+    {
+        Clear(game.Map, center, plots);
+        Biome biome = game.Map.GetBiome(center);
+        // Every biome has enough names for the start. Later ones may come from elsewhere.
+        string[] free = FreeNames(game, biome).Where(n => n != game.Realm?.Name).ToArray();
+        if (free.Length == 0) free = Names.Keys.SelectMany(b => FreeNames(game, b)).Where(n => n != game.Realm?.Name).ToArray();
+        var village = new Neighbor { Id = game.Neighbors.Max(n => n.Id) + 1, Name = free[game.Random.Next(free.Length)], Biome = biome, Center = center, Plots = plots, HouseCount = houses };
+        game.AddNeighbor(village);
+        return village;
+    }
+
+    /// <summary>Fells trees and lays out square and streets.</summary>
+    private static void Clear(WorldMap map, TilePos center, IReadOnlyList<TilePos> plots)
+    {
+        foreach (TilePos tile in Area(center, -1, 4).Concat(plots.SelectMany(p => Area(p, -1, 4))))
+        {
+            if (!map.Contains(tile) || !map.GetTerrain(tile.X, tile.Y).IsFertile()) continue;
+            map.SetTree(tile.X, tile.Y, false);
+            map.SetTerrain(tile.X, tile.Y, Terrain.Grass);
+        }
+        foreach (TilePos tile in Streets(center).Concat(Area(center, -1, 4)))
+        {
+            if (!map.Contains(tile) || !map.GetTerrain(tile.X, tile.Y).IsFertile() || map.GetDeposit(tile) != Deposit.None) continue;
+            map.SetTree(tile.X, tile.Y, false);
+            map.SetTerrain(tile.X, tile.Y, Terrain.Path);
+        }
     }
 
     private static IEnumerable<TilePos> Streets(TilePos center) => Enumerable.Range(-Neighbor.StreetReach, 2 * Neighbor.StreetReach + 1)

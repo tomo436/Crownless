@@ -20,10 +20,15 @@ public partial class MapPanel : PanelContainer
     private static readonly Color VillageColor = Colors.Gold, LeaderColor = Colors.White;
     private static readonly Color NeighborColor = Color.FromHtml("ffa3d1"), RuinColor = Color.FromHtml("8a8088");
     private const int NameSize = 13;
+
+    /// <summary>Place of the allies in the second line of the legend, after your realm and the kingdoms.</summary>
+    private const int AllyIndex = Kingdom.MaxCount + 1;
+    private static readonly Color AllyColor = Color.FromHtml("4fe3a5");
     private static readonly Color StrangerColor = Color.FromHtml("7fe0ff"), CampColor = Color.FromHtml("ff4a3a"), CaravanColor = Color.FromHtml("d8ff4f"), CampaignColor = Color.FromHtml("6fa8ff");
 
     private readonly TextureRect _picture = new();
     private readonly Control _markers = new() { MouseFilter = MouseFilterEnum.Ignore };
+    private Button _settle = null!;
     private GameState? _game;
     private WorldMap? _drawnMap;
     private Season _drawnSeason;
@@ -36,6 +41,9 @@ public partial class MapPanel : PanelContainer
     public event Action<Vector2>? PlaceChosen;
     public event Action? CloseChosen;
 
+    /// <summary>Look for a place for a daughter village.</summary>
+    public event Action? SettlingChosen;
+
     private Color RealmColor => _game?.Realm is { } realm ? Ui.RealmColors[realm.Color] : NeighborColor;
 
     private float Scaling => PictureSize / Math.Max(_game!.Map.Width, _game.Map.Height);
@@ -46,6 +54,8 @@ public partial class MapPanel : PanelContainer
         var header = new HBoxContainer();
         rows.AddChild(header);
         Ui.AddTitle(header, L.T("Overview map")).SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        _settle = Ui.AddButton(header, L.T("Found a village"));
+        _settle.Pressed += () => SettlingChosen?.Invoke();
         Ui.AddButton(header, L.T("Close")).Pressed += () => CloseChosen?.Invoke();
 
         _picture.CustomMinimumSize = new Vector2(PictureSize, PictureSize);
@@ -71,7 +81,7 @@ public partial class MapPanel : PanelContainer
         var realms = new HBoxContainer();
         realms.AddThemeConstantOverride("separation", 5);
         rows.AddChild(realms);
-        for (int i = 0; i <= Kingdom.MaxCount; i++)
+        for (int i = 0; i <= AllyIndex; i++)
         {
             var box = new ColorRect { CustomMinimumSize = new Vector2(10, 10), SizeFlagsVertical = SizeFlags.ShrinkCenter };
             realms.AddChild(box);
@@ -93,15 +103,25 @@ public partial class MapPanel : PanelContainer
         if (!Visible) return;
         _game = game;
         _view = view;
+        SettleProblem problem = game.CheckNewVillage();
+        _settle.Disabled = problem != SettleProblem.None;
+        _settle.TooltipText = problem == SettleProblem.None ? L.T("Sends people from your village to a place of your choice.\nThe new village becomes your vassal.") : Texts.Describe(problem);
         ShowRealm(0, game.Vassals.Any() ? L.T("Your realm") : null, RealmColor);
         for (int i = 0; i < Kingdom.MaxCount; i++)
         {
             Kingdom? kingdom = game.Kingdoms.FirstOrDefault(k => k.Color == i);
-            ShowRealm(i + 1, kingdom is null ? null : L.F($"Kingdom of {game.FindNeighbor(kingdom.CapitalId)!.Name}"), Ui.KingdomColors[i]);
+            ShowRealm(i + 1, kingdom is null ? null : DescribeKingdom(game, kingdom), Ui.KingdomColors[i]);
         }
+        ShowRealm(AllyIndex, game.Allies.Any() ? L.T("Allies") : null, AllyColor);
         // Only redrawn when opened and when the season changes, not in every tick.
         if (_drawnMap != game.Map || _drawnSeason != game.Date.Season) DrawPicture(game);
         _markers.QueueRedraw();
+    }
+
+    private static string DescribeKingdom(GameState game, Kingdom kingdom)
+    {
+        string capital = game.FindNeighbor(kingdom.CapitalId)!.Name;
+        return game.HasPact ? L.F($"Kingdom of {capital}, in a pact against you") : game.WarOf(kingdom) is not null ? L.F($"Kingdom of {capital}, at war") : L.F($"Kingdom of {capital}");
     }
 
     private void ShowRealm(int index, string? name, Color color)
@@ -151,10 +171,13 @@ public partial class MapPanel : PanelContainer
             foreach (Neighbor vassal in _game.VassalsOf(kingdom)) DrawBond(_game.FindNeighbor(kingdom.CapitalId)!.Center, vassal.Center, Ui.KingdomColors[kingdom.Color]);
         }
         if (_game.Lord is { } lord && _game.FindKingdom(lord.KingdomId) is { } ruler) DrawBond(_game.FindNeighbor(lord.KingdomId)!.Center, _game.Map.Start, Ui.KingdomColors[ruler.Color]);
+        foreach (War war in _game.Wars) _markers.DrawDashedLine(ToPicture(_game.FindNeighbor(war.Attacker.KingdomId)!.Center), ToPicture(_game.FindNeighbor(war.Defender.KingdomId)!.Center), CampColor, 3, 8);
         foreach (Neighbor neighbor in _game.Neighbors) DrawNeighbor(neighbor);
+        foreach (Settlers settlers in _game.Settlers) DrawMarker(settlers.Tile, settlers.AreYours ? CaravanColor : NeighborColor, 3);
         foreach (var stranger in _game.Strangers) DrawMarker(stranger.Person.Tile, StrangerColor, 3);
         if (_game.Merchant is { } merchant) DrawMarker(merchant.Person.Tile, StrangerColor, 3);
         if (_game.Envoy is { } envoy) DrawMarker(envoy.Person.Tile, StrangerColor, 3);
+        if (_game.Messenger is { } messenger) DrawMarker(messenger.Person.Tile, StrangerColor, 3);
         if (_game.Camp is { } camp) DrawMarker(camp.Position, CampColor, 5);
         if (_game.Lord is { } master && _game.FindKingdom(master.KingdomId) is { } above) DrawMarker(_game.Map.Start, Ui.KingdomColors[above.Color], 11);
         if (_game.Realm is { } realm && _game.Vassals.Any())
@@ -170,6 +193,10 @@ public partial class MapPanel : PanelContainer
         foreach (Campaign campaign in _game.Campaigns)
         {
             if (_game.GetMembers(campaign).FirstOrDefault() is { } first) DrawMarker(first.Tile, CampaignColor, 3);
+        }
+        foreach (Kingdom kingdom in _game.Kingdoms)
+        {
+            if (kingdom.March is { HasStarted: true } march) DrawMarker(march.Tile, Ui.KingdomColors[kingdom.Color], 4);
         }
         if (_game.Invaders.FirstOrDefault(i => i.State == DefenderState.Standing) is { } invader) DrawMarker(invader.Tile, CampColor, 4);
         if (_game.Leader is { } leader) DrawMarker(leader.Tile, LeaderColor, 3);
@@ -191,6 +218,7 @@ public partial class MapPanel : PanelContainer
             : neighbor.Vassalage is not null ? (RealmColor, 6)
             : kingdom is not null ? (Ui.KingdomColors[kingdom.Color], kingdom.CapitalId == neighbor.Id ? 8 : 6)
             : (NeighborColor, 4);
+        if (neighbor.Alliance is not null) DrawMarker(neighbor.Center, AllyColor, radius + 3);
         DrawMarker(neighbor.Center, color, radius);
         DrawName(neighbor.Name, neighbor.Center);
     }

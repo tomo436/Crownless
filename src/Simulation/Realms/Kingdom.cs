@@ -18,8 +18,13 @@ public sealed class Kingdom
     /// <summary>Colour number, starting at 0. Every foreign kingdom has its own.</summary>
     public required int Color { get; init; }
 
-    /// <summary>What it demands from its vassals. Greedy lords face revolts more often.</summary>
-    internal TributeLevel Tribute { get; init; } = TributeLevel.Low;
+    /// <summary>Whoever is on the throne right now.</summary>
+    public Ruler Ruler { get; internal set; } = null!;
+
+    /// <summary>What the ruler demands from the vassals. Greedy rulers face revolts more often.</summary>
+    internal TributeLevel Tribute { get; set; } = TributeLevel.Low;
+
+    public bool IsGreedy => Tribute > TributeLevel.Low;
 
     /// <summary>Before this it attacks no further village.</summary>
     internal long NextConquestTick { get; set; }
@@ -36,12 +41,12 @@ public sealed class Kingdom
     /// <summary>How often you have bought time with a gift since the last decision.</summary>
     internal int Delays { get; set; }
 
-    /// <summary>March against one of your vassals, or null.</summary>
+    /// <summary>Army marching against one of your vassals or an enemy kingdom, or null.</summary>
     public March? March { get; internal set; }
-}
 
-/// <summary>An army is on its way to one of your vassals. The battle there is only calculated.</summary>
-public sealed record March(int VillageId, long ArrivesTick);
+    /// <summary>Before this it starts no war against another kingdom.</summary>
+    internal long NextWarTick { get; set; }
+}
 
 /// <summary>Binds a neighbouring village to another one. For your own vassals only <see cref="Vassalage"/> applies.</summary>
 public sealed class Fealty
@@ -65,12 +70,8 @@ public enum EnvoyAnswer
 }
 
 /// <summary>Envoy of a foreign kingdom waiting for your answer by the campfire.</summary>
-public sealed class Envoy
+public sealed class Envoy : Herald
 {
-    public required Resident Person { get; init; }
-
-    public int Id => Person.Id;
-
     /// <summary>Capital of the kingdom that sent the envoy.</summary>
     public required int KingdomId { get; init; }
 
@@ -80,14 +81,6 @@ public sealed class Envoy
 
     /// <summary>Number of fighters who come if you refuse.</summary>
     public required int ArmySize { get; init; }
-
-    /// <summary>Not answering by then counts as a refusal. Applies only after arrival.</summary>
-    public long LeavesTick { get; internal set; }
-
-    /// <summary>Stands by the fire and waits.</summary>
-    public bool IsWaiting { get; internal set; }
-
-    public bool IsLeaving { get; internal set; }
 }
 
 // The order is stored in save games. Add new entries only at the end.

@@ -4,7 +4,7 @@ A medieval village and kingdom builder in pixel art, made with Godot and C#. Sta
 
 ![A village in Crownless](docs/screenshot.png)
 
-**Status:** Version 0.4, playable but unfinished. Single player against the AI, entirely offline.
+**Status:** Version 0.5, playable but unfinished. Single player against the AI, entirely offline.
 
 ## What is in the game
 
@@ -12,9 +12,9 @@ A medieval village and kingdom builder in pixel art, made with Godot and C#. Sta
 - **Seasons:** sowing in spring, harvest in autumn and winters in which people freeze without coal
 - **People:** persuade wanderers with offers and promises, appoint a successor, lose the game without an heir
 - **Dangers:** wolves, bears and bandits, fought with militia and professional soldiers in squads
-- **World:** four biomes and five to seven villages that grow, starve and trade without you
+- **World:** four biomes and five to ten villages that grow, starve, trade and send out settlers without you
 - **Trade:** travelling merchants, caravans with escorts, prices that follow supply
-- **Politics:** campaigns, vassals, tribute, loyalty and revolts, foreign kingdoms with envoys and armies
+- **Politics:** campaigns, vassals, daughter villages, tribute, loyalty and revolts, foreign kingdoms with rulers, envoys, armies and wars against each other, alliances with a duty to help on both sides
 
 ## Getting started
 

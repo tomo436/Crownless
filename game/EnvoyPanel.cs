@@ -42,7 +42,7 @@ public partial class EnvoyPanel : PanelContainer
         _name.Text = L.F($"Envoy from {kingdom}");
         Resident[] healthy = game.Residents.Where(r => r is { IsWounded: false, CampaignId: 0, CaravanId: 0 }).ToArray();
         _details.Text = envoy.IsLeaving ? L.T("The envoy is heading home.") : !envoy.IsWaiting ? L.T("The envoy is on the way to your campfire.")
-            : L.F($"The kingdom of {kingdom} demands:\n{Texts.List(envoy.Demand)}\n\nAs a gift it would accept:\n{Texts.List(envoy.Gift)}\n\n")
+            : L.F($"{Texts.Title(game.FindKingdom(envoy.KingdomId)!.Ruler)} of {kingdom} demands:\n{Texts.List(envoy.Demand)}\n\nA gift would also do for now:\n{Texts.List(envoy.Gift)}\n\n")
                 + L.F($"If you refuse, they send {Texts.People(envoy.ArmySize)}.\nHealthy in the village: {Texts.People(healthy.Length)}, of them soldiers: {healthy.Count(r => r.IsTrainedSoldier)}.\n\n")
                 + L.F($"The envoy waits another {Texts.Days(game.Date.DaysUntil(envoy.LeavesTick))}.\nNo answer counts as a refusal.");
         foreach ((EnvoyAnswer answer, Button button) in _answers)

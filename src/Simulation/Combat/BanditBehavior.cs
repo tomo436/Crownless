@@ -245,6 +245,7 @@ internal static class BanditBehavior
         return Around(camp).All(t => game.Map.IsWalkable(t) && game.IsOnMainland(t) && game.Map.GetDeposit(t) == Deposit.None)
             && game.Map.Structures.All(s => s.DistanceTo(place) >= CampDistanceToHouses)
             && game.Neighbors.All(n => n.DistanceTo(place) >= Neighbors.Neighbor.Radius + CampDistanceToHouses)
+            && game.Settlers.All(s => Fighting.Distance(s.Center, place) >= Neighbors.Neighbor.Radius + CampDistanceToHouses)
             && game.Pathfinder.FindPath(camp.Door, StorageAccess(game)) is not null;
     }
 
@@ -284,6 +285,7 @@ internal static class BanditBehavior
         if (!camp.IsDemanding) return;
         game.AddNews(new TributeDemanded(WarningDays));
         Realms.LordBehavior.SendGuards(game);
+        Realms.AllianceBehavior.SendHelp(game, GetRaidSize(game));
     }
 
     private static void StartRaid(GameState game, BanditCamp camp)

@@ -65,7 +65,7 @@ public partial class PeopleLayer : Node2D
             {
                 Sprites.Show(sprite, resident, role.Item2, role.Item3);
                 if (role.Item3) sprite.AddChild(Sprites.CreateCoin());
-                if (resident.Id == game.Envoy?.Id) sprite.AddChild(Sprites.CreateScroll());
+                if (resident.Id == game.Envoy?.Id || resident.Id == game.Messenger?.Id) sprite.AddChild(Sprites.CreateScroll());
                 _roles[resident.Id] = role;
             }
             bool isInDanger = resident.IsWounded || resident.Health < resident.MaxHealth && resident.SquadId != 0 || resident.Activity is Activity.Fleeing or Activity.Fighting or Activity.FollowingAttackOrder;
@@ -76,7 +76,7 @@ public partial class PeopleLayer : Node2D
 
             if (resident.Id != selectedId) continue;
             _marker.Visible = true;
-            float bubble = game.Strangers.Any(s => s.Id == selectedId && s.IsOpenToTalk) || game.Merchant?.Id == selectedId || game.Envoy?.Id == selectedId || captives.Contains(resident.Id) ? BubbleHeight : 0;
+            float bubble = game.Strangers.Any(s => s.Id == selectedId && s.IsOpenToTalk) || game.Merchant?.Id == selectedId || game.Envoy?.Id == selectedId || game.Messenger?.Id == selectedId || captives.Contains(resident.Id) ? BubbleHeight : 0;
             _marker.Position = sprite.Position + new Vector2(0, -TileSize - 2 - bubble);
         }
 

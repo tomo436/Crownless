@@ -30,7 +30,8 @@ internal static class Construction
     public static PlacementResult Check(GameState game, StructureKind kind, TilePos position)
     {
         var structure = new Structure(0, kind, position, isBuilt: false);
-        if (game.Neighbors.Any(n => structure.Tiles.Concat(structure.FieldTiles).Any(n.Contains))) return PlacementResult.ForeignLand;
+        if (game.Neighbors.Any(n => structure.Tiles.Concat(structure.FieldTiles).Any(n.Contains))
+            || game.Settlers.Any(s => structure.Tiles.Concat(structure.FieldTiles).Any(s.Contains))) return PlacementResult.ForeignLand;
         if (structure.FieldTiles.Any(t => game.Map.Contains(t) && game.Map.GetBiome(t) != Biome.Grassland)) return PlacementResult.Infertile;
         if (!structure.Info.CanBuild || !game.Map.CanPlace(structure)) return PlacementResult.Blocked;
         // Nobody builds in the middle of the bandit camp.

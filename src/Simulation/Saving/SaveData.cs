@@ -24,7 +24,8 @@ internal sealed record VillageData(
     MerchantData? Merchant, long NextMerchantTick, int SaltedMeals, bool PaysSoldiers, NeighborData[]? Neighbors, int ArrivalsReplaced,
     CaravanData[]? Caravans, float[]? Wildlife, CampaignData[]? Campaigns,
     DefenderData[]? Defenders, CaptiveData[]? Captives, RealmData? Realm,
-    KingdomData[]? Kingdoms, EnvoyData? Envoy, InvasionData? Invasion, long TruceTick, long NextFoundingTick, LordData? Lord);
+    KingdomData[]? Kingdoms, EnvoyData? Envoy, InvasionData? Invasion, long TruceTick, long NextFoundingTick, LordData? Lord, WarData[]? Wars, SettlersData[]? Settlers,
+    PleaData? Plea, MessengerData? Messenger, bool HasPact);
 
 internal sealed record ChronicleData(int MostResidents, int Recruited, int Deaths);
 
@@ -46,7 +47,7 @@ internal sealed record StrangerData(
 /// <param name="Plots">Building plots as alternating X and Y values, the first <paramref name="HouseCount"/> are built on.</param>
 internal sealed record NeighborData(
     int Id, string? Name, Biome Biome, int X, int Y, int[]? Plots, int HouseCount, int Residents, int ResidentsAtNewYear, int[]? Stock,
-    float Mood, float Harvest, int HungryDays, VisitData? LastVisit, float Relation, long? LastRaidTick, BattleData? Battle, int WoundedFighters, VassalageData? Vassalage, long NextTalkTick, FealtyData? Fealty);
+    float Mood, float Harvest, int HungryDays, VisitData? LastVisit, float Relation, long? LastRaidTick, BattleData? Battle, int WoundedFighters, VassalageData? Vassalage, long NextTalkTick, FealtyData? Fealty, float? AllianceTrust);
 
 internal sealed record VassalageData(float Loyalty, TributeLevel Gold, TributeLevel Goods, TributeLevel Troops, Unrest KnownUnrest);
 
@@ -55,10 +56,27 @@ internal sealed record RealmData(string? Name, int Color);
 internal sealed record FealtyData(int LordId, VassalageData? Bond);
 
 internal sealed record KingdomData(
-    int CapitalId, int Color, TributeLevel Tribute, long NextConquestTick, long PeaceUntilTick, bool IsAngry, int Payments, int Delays, March? March);
+    int CapitalId, int Color, TributeLevel Tribute, long NextConquestTick, long PeaceUntilTick, bool IsAngry, int Payments, int Delays, MarchData? March, long NextWarTick, RulerData? Ruler);
+
+internal sealed record RulerData(string? Name, bool IsFemale, long BornTick);
+
+/// <param name="Route">X and Y in turn.</param>
+/// <param name="Contingents">Village and number of people in turn.</param>
+internal sealed record MarchData(int VillageId, bool IsWar, long StartsTick, int[]? Route, int[]? Contingents, int Step, int StepElapsed, bool IsReturning);
+
+/// <param name="Plots">X and Y in turn, like <paramref name="Route"/>.</param>
+internal sealed record SettlersData(int HomeId, int Count, int X, int Y, int[]? Plots, int RuinId, int[]? Route, int Step, int StepElapsed, int[]? Supplies);
+
+internal sealed record WarData(WarSideData? Attacker, WarSideData? Defender, long StartTick);
+
+internal sealed record WarSideData(int KingdomId, float Weariness, long NextMarchTick);
 
 internal sealed record EnvoyData(
     ResidentData? Person, int KingdomId, GoodsData[]? Demand, GoodsData[]? Gift, int ArmySize, long LeavesTick, bool IsWaiting, bool IsLeaving);
+
+internal sealed record PleaData(int VillageId, int KingdomId, int Strength, long StrikesTick, PleaState State);
+
+internal sealed record MessengerData(ResidentData? Person, int VillageId, bool IsOffer, long LeavesTick, bool IsWaiting, bool IsLeaving);
 
 /// <param name="Route">Alternating X and Y values.</param>
 internal sealed record InvasionData(int KingdomId, int Size, InvasionState State, long StartsTick, int[]? Route, int AttackTicks, int SiegeTicks, bool IsPunishment);
