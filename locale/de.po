@@ -1,0 +1,3009 @@
+# German translation of Crownless. The English texts in the code are the keys.
+msgid ""
+msgstr ""
+"Project-Id-Version: Crownless\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid ""
+"The village lays down its arms.\n"
+"What should happen? Your campaign\n"
+"then heads home."
+msgstr ""
+"Das Dorf legt die Waffen nieder.\n"
+"Was soll geschehen? Danach zieht\n"
+"dein Feldzug heim."
+
+msgid ""
+"Wounded defenders. They eat with you and may leave after {0} days.\n"
+"Until then you can release them, return them for ransom or persuade them."
+msgstr ""
+"Verwundete Verteidiger. Sie essen bei dir mit und dürfen nach {0} Tagen gehen.\n"
+"Bis dahin kannst du sie freilassen, gegen Lösegeld tauschen oder überreden."
+
+msgid "Subjugate"
+msgstr "Unterwerfen"
+
+msgid ""
+"The village becomes your vassal and pays tribute. All its people stay there, including the wounded.\n"
+"Reputation: {0:F0}, the other villages resent this less than plundering."
+msgstr ""
+"Das Dorf wird dein Vasall und zahlt Tribut. Alle seine Leute bleiben dort, auch die Verwundeten.\n"
+"Ruf: {0:F0}, die anderen Dörfer nehmen es dir weniger übel als eine Plünderung."
+
+msgid "Plunder"
+msgstr "Plündern"
+
+msgid "Your reputation drops sharply once more, and all other villages resent it."
+msgstr "Dein Ruf sinkt noch einmal deutlich, und alle anderen Dörfer nehmen es dir übel."
+
+msgid "Spare the village"
+msgstr "Das Dorf verschonen"
+
+msgid "You take no supplies. Reputation and relationships suffer no further."
+msgstr "Ihr nehmt keine Vorräte mit. Ruf und Beziehungen leiden nicht weiter."
+
+msgid "{0} surrenders"
+msgstr "{0} gibt auf"
+
+msgid "{0} Take {1} along"
+msgstr "{0} {1} mitnehmen"
+
+msgid "one captive"
+msgstr "Einen Gefangenen"
+
+msgid "{0} captives"
+msgstr "{0} Gefangene"
+
+msgid ""
+"Loot when plundering:\n"
+"{0}\n"
+"Reputation: {1:F0}"
+msgstr ""
+"Beute beim Plündern:\n"
+"{0}\n"
+"Ruf: {1:F0}"
+
+msgid "Bandit camp"
+msgstr "Banditenlager"
+
+msgid "Pay tribute"
+msgstr "Abgaben zahlen"
+
+msgid "The raid is called off. Next time they demand more."
+msgstr "Der Überfall fällt aus. Beim nächsten Mal verlangen sie mehr."
+
+msgid ""
+"Two of them move to your village, the others leave.\n"
+"If they refuse, they come sooner."
+msgstr ""
+"Zwei von ihnen ziehen ins Dorf, die übrigen gehen fort.\n"
+"Lehnen sie ab, kommen sie früher."
+
+msgid "Bandits: {0}"
+msgstr "Banditen: {0}"
+
+msgid ", {0} of them away"
+msgstr ", davon {0} unterwegs"
+
+msgid ", {0} wounded"
+msgstr ", {0} verletzt"
+
+msgid ""
+"\n"
+"Loot in the camp:\n"
+"{0}\n"
+"\n"
+msgstr ""
+"\n"
+"Beute im Lager:\n"
+"{0}\n"
+"\n"
+
+msgid "They are raiding your village!"
+msgstr "Sie überfallen dein Dorf!"
+
+msgid "They stay in camp during winter."
+msgstr "Im Winter bleiben sie im Lager."
+
+msgid ""
+"Send squads here with a right click\n"
+"to destroy the camp."
+msgstr ""
+"Schicke Trupps mit Rechtsklick her,\n"
+"um das Lager zu zerstören."
+
+msgid ""
+"Their messenger demands:\n"
+"{0}\n"
+"Otherwise they come in {1}."
+msgstr ""
+"Ihr Bote verlangt:\n"
+"{0}\n"
+"Sonst kommen sie in {1}."
+
+msgid "They do not want to join your village"
+msgstr "Sie wollen nicht ins Dorf"
+
+msgid "Invite to the village (from reputation {0:F0})"
+msgstr "Ins Dorf einladen (ab Ruf {0:F0})"
+
+msgid "Invite to the village ({0}%)"
+msgstr "Ins Dorf einladen ({0} %)"
+
+msgid "Who marches?"
+msgstr "Wer zieht mit?"
+
+msgid ""
+"No squad is free. M calls the militia,\n"
+"the barracks train soldiers."
+msgstr ""
+"Kein Trupp ist frei. M ruft die Miliz,\n"
+"Soldaten bildet die Kaserne aus."
+
+msgid "Set out"
+msgstr "Aufbrechen"
+
+msgid ""
+"The squads gather at the storage and set out together.\n"
+"Everyone who goes is missing at work until they return."
+msgstr ""
+"Die Trupps sammeln sich am Lager und ziehen gemeinsam los.\n"
+"Wer mitgeht, fehlt so lange bei der Arbeit."
+
+msgid "Cancel"
+msgstr "Abbrechen"
+
+msgid "Squads for {0}"
+msgstr "Trupps für {0}"
+
+msgid "Campaign to {0}"
+msgstr "Feldzug nach {0}"
+
+msgid ""
+"{0} of travel. They stay there even in winter,\n"
+"until you call them home. The village feeds them."
+msgstr ""
+"{0} Weg. Dort bleiben sie auch im Winter,\n"
+"bis du sie heimrufst. Das Dorf gibt ihnen zu essen."
+
+msgid ""
+"{0} of travel, then up to {1} at the village\n"
+"Defenders: about {2}, {3}"
+msgstr ""
+"{0} Weg, dann bis zu {1} vor dem Dorf\n"
+"Verteidiger: etwa {2}, {3}"
+
+msgid ""
+"{0} of {1} are going.\n"
+"Provisions: {2} of {3} meals"
+msgstr ""
+"Es gehen {0} von {1}.\n"
+"Proviant: {2} von {3} Mahlzeiten"
+
+msgid "{0} {1}, {2} people"
+msgstr "{0} {1}, {2} Leute"
+
+msgid "{0} swords and {1} bows on the last visit"
+msgstr "beim letzten Besuch {0} Schwerter und {1} Bögen"
+
+msgid "weapons unknown"
+msgstr "Waffen unbekannt"
+
+msgid "Release"
+msgstr "Freilassen"
+
+msgid "Raises your reputation and reconciles their village a little."
+msgstr "Hebt deinen Ruf und versöhnt sein Dorf ein wenig."
+
+msgid ""
+"Asks them to move to your village. Charisma and reputation help.\n"
+"After two refusals it is over."
+msgstr ""
+"Bittet darum, in dein Dorf zu ziehen. Charisma und Ruf helfen.\n"
+"Nach zwei Absagen ist Schluss."
+
+msgid "Next captive"
+msgstr "Nächster Gefangener"
+
+msgid "Aged {0}{1}\n"
+msgstr "{0} Jahre{1}\n"
+
+msgid ", wounded"
+msgstr ", verwundet"
+
+msgid ""
+"Held captive in {0}.\n"
+"Anyone not ransomed within {1}\n"
+"stays there forever."
+msgstr ""
+"Gefangen in {0}.\n"
+"Wer in {1} nicht freigekauft ist,\n"
+"bleibt für immer dort."
+
+msgid "Fought for {0}.\n"
+msgstr "Kämpfte für {0}.\n"
+
+msgid "On the way to your village."
+msgstr "Auf dem Weg in dein Dorf."
+
+msgid ""
+"Eats with you and may\n"
+"leave in {0}."
+msgstr ""
+"Isst bei dir mit und darf\n"
+"in {0} gehen."
+
+msgid "Pay ransom ({0} gold)"
+msgstr "Freikaufen ({0} Gold)"
+
+msgid "Ransom: The village cannot pay"
+msgstr "Lösegeld: Das Dorf kann nicht zahlen"
+
+msgid "Return for ransom ({0} gold)"
+msgstr "Gegen Lösegeld tauschen ({0} Gold)"
+
+msgid "Then heads home with provisions."
+msgstr "Macht sich danach mit Proviant auf den Heimweg."
+
+msgid "Returns to their village."
+msgstr "Kehrt in sein Dorf zurück."
+
+msgid "Does not want to stay with you"
+msgstr "Will nicht bei dir bleiben"
+
+msgid "Persuade to stay"
+msgstr "Zum Bleiben überreden"
+
+msgid "Persuade to stay ({0}%)"
+msgstr "Zum Bleiben überreden ({0} %)"
+
+msgid "Equip caravan"
+msgstr "Karawane ausrüsten"
+
+msgid "Close"
+msgstr "Schließen"
+
+msgid "Destination"
+msgstr "Ziel"
+
+msgid "     Carriers"
+msgstr "     Träger"
+
+msgid "Each leads a donkey with {0} goods and is missing at work until they return."
+msgstr "Jeder führt einen Esel mit {0} Waren und fehlt so lange bei der Arbeit."
+
+msgid "Escort"
+msgstr "Begleitschutz"
+
+msgid ""
+"Valuable cargo and a bandit camp in the area make the journey more dangerous.\n"
+"A squad deters and fights, but needs provisions and is missing in the village until it returns."
+msgstr ""
+"Wertvolle Ladung und ein Banditenlager in der Gegend machen den Weg gefährlicher.\n"
+"Ein Trupp schreckt ab und kämpft, braucht aber Proviant und fehlt so lange im Dorf."
+
+msgid "Gold to take along"
+msgstr "Gold mitgeben"
+
+msgid "Give cargo away"
+msgstr "Ladung verschenken"
+
+msgid "Brings no gold, but does a lot for the relationship. Food helps most when the village is starving."
+msgstr "Bringt kein Gold, aber viel für die Beziehung. Am meisten hilft Essen, wenn das Dorf hungert."
+
+msgid "Send out"
+msgstr "Losschicken"
+
+msgctxt "neuter"
+msgid "none"
+msgstr "keines"
+
+msgctxt "masculine"
+msgid "none"
+msgstr "keiner"
+
+msgid "  Cargo {0} of {1}, purchases {2} of {3}"
+msgstr "  Ladung {0} von {1}, Einkauf {2} von {3}"
+
+msgid "Goods"
+msgstr "Ware"
+
+msgid "Storage"
+msgstr "Lager"
+
+msgid "Take along"
+msgstr "Mitnehmen"
+
+msgid "Buy there"
+msgstr "Einkaufen"
+
+msgid "Price unknown"
+msgstr "Preis unbekannt"
+
+msgid "There, last time: {0} for {1} gold"
+msgstr "Dort zuletzt: {0} für {1} Gold"
+
+msgid "They had none of this last time."
+msgstr "Davon hatten sie zuletzt nichts."
+
+msgid "{0}, {1} of travel. Relationship: {2}. "
+msgstr "{0}, {1} Weg. Beziehung: {2}. "
+
+msgid "Provisions: {0} meals\n"
+msgstr "Proviant: {0} Mahlzeiten\n"
+
+msgid "Sells: {0}. Needs: {1}"
+msgstr "Verkauft: {0}. Braucht: {1}"
+
+msgid "Prices unknown: none of us has been here yet.\n"
+msgstr "Preise unbekannt: Hier war noch niemand von uns.\n"
+
+msgid "Gives away: {0}"
+msgstr "Verschenkt: {0}"
+
+msgid "Sells about {0} for {1} gold"
+msgstr "Verkauft etwa {0} für {1} Gold"
+
+msgid "Buys nothing"
+msgstr "Kauft nichts"
+
+msgid "Buys about {0} for {1} gold"
+msgstr "Kauft etwa {0} für {1} Gold"
+
+msgid "Your village is lost"
+msgstr "Dein Dorf ist verloren"
+
+msgid "Load game"
+msgstr "Spielstand laden"
+
+msgid "Start a new world"
+msgstr "Neue Welt beginnen"
+
+msgid ""
+"\n"
+"There is no successor."
+msgstr ""
+"\n"
+"Es gibt keinen Nachfolger."
+
+msgid " Those still alive move away."
+msgstr " Wer noch lebt, zieht fort."
+
+msgid "End: year {0}, {1}, day {2}\n"
+msgstr "Ende: Jahr {0}, {1}, Tag {2}\n"
+
+msgid "Most residents: {0}\n"
+msgstr "Meiste Einwohner: {0}\n"
+
+msgid "Persuaded: {0}\n"
+msgstr "Überredet: {0}\n"
+
+msgid "Died: {0}"
+msgstr "Gestorben: {0}"
+
+msgid ""
+"{0}\n"
+"{1}\n"
+"Health: {2:F0} of {3:F0}"
+msgstr ""
+"{0}\n"
+"{1}\n"
+"Leben: {2:F0} von {3:F0}"
+
+msgid "Meet the demand"
+msgstr "Forderung erfüllen"
+
+msgid ""
+"They then leave you alone for a year. Your reputation suffers,\n"
+"and next time they demand more."
+msgstr ""
+"Danach lassen sie dich ein Jahr in Ruhe. Dein Ruf leidet,\n"
+"und beim nächsten Mal verlangen sie mehr."
+
+msgid "Buy time with the gift"
+msgstr "Mit dem Geschenk Zeit kaufen"
+
+msgid ""
+"Gives you a few days to prepare.\n"
+"The next gift has to be bigger."
+msgstr ""
+"Verschafft dir einige Tage, um dich vorzubereiten.\n"
+"Das nächste Geschenk muss größer sein."
+
+msgid "Refuse"
+msgstr "Ablehnen"
+
+msgid ""
+"They send an army against your village.\n"
+"Raise the alarm in time and position your squads.\n"
+"If you lose, they plunder, and your village becomes their vassal."
+msgstr ""
+"Sie schicken ein Heer gegen dein Dorf.\n"
+"Rufe rechtzeitig Alarm und stelle deine Trupps auf.\n"
+"Verlierst du, plündern sie, und dein Dorf wird ihr Vasall."
+
+msgid ""
+"You pay only low tribute and are protected from bandits.\n"
+"You keep leading your village. Your reputation suffers, and your own\n"
+"vassals lose trust. Later you can become free again\n"
+"with gold or a revolt."
+msgstr ""
+"Du zahlst nur geringen Tribut und wirst vor Banditen geschützt.\n"
+"Dein Dorf führst du weiter. Dein Ruf leidet, und deine eigenen\n"
+"Vasallen verlieren Vertrauen. Frei wirst du später durch\n"
+"Gold oder einen Aufstand."
+
+msgid "Envoy from {0}"
+msgstr "Bote aus {0}"
+
+msgid "The envoy is heading home."
+msgstr "Er macht sich auf den Heimweg."
+
+msgid "The envoy is on the way to your campfire."
+msgstr "Er ist auf dem Weg zu deinem Lagerfeuer."
+
+msgid ""
+"The kingdom of {0} demands:\n"
+"{1}\n"
+"\n"
+"As a gift it would accept:\n"
+"{2}\n"
+"\n"
+msgstr ""
+"Das Reich {0} verlangt:\n"
+"{1}\n"
+"\n"
+"Als Geschenk nähme er:\n"
+"{2}\n"
+"\n"
+
+msgid ""
+"If you refuse, they send {0}.\n"
+"Healthy in the village: {1}, of them soldiers: {2}.\n"
+"\n"
+msgstr ""
+"Lehnst du ab, kommen {0}.\n"
+"Gesund im Dorf: {1}, davon Soldaten: {2}.\n"
+"\n"
+
+msgid ""
+"The envoy waits another {0}.\n"
+"No answer counts as a refusal."
+msgstr ""
+"Er wartet noch {0}.\n"
+"Keine Antwort gilt als Ablehnung."
+
+msgid "Yes, become a vassal!"
+msgstr "Ja, Vasall werden!"
+
+msgid "Submit"
+msgstr "Sich unterwerfen"
+
+msgid "Space: pause   1 2 3: speed   WASD, right drag: move   Wheel: zoom   H: village   M: alarm   K: map\n"
+msgstr "Leertaste: Pause   1 2 3: Tempo   WASD, rechts ziehen: bewegen   Mausrad: Zoom   H: Dorf   M: Alarm   K: Karte\n"
+
+msgid "Click: inspect   Right click: send or attack   Esc: cancel   F5: save   F9: load   N: new world"
+msgstr "Klick: ansehen   Rechtsklick: schicken oder angreifen   Esc: abbrechen   F5: speichern   F9: laden   N: neue Welt"
+
+msgid "Year {0}, {1}, day {2} of {3}   (world {4})"
+msgstr "Jahr {0}, {1}, Tag {2} von {3}   (Welt {4})"
+
+msgid "Residents: {0}   Housing: {1}   Reputation: {2:F0} of 100\n"
+msgstr "Einwohner: {0}   Wohnplätze: {1}   Ruf: {2:F0} von 100\n"
+
+msgid ""
+"\n"
+"Lasts for: food {0}, winter fire {1}"
+msgstr ""
+"\n"
+"Reicht für: Essen {0}, Winterfeuer {1}"
+
+msgid "All-clear"
+msgstr "Entwarnung"
+
+msgid "Alarm"
+msgstr "Alarm"
+
+msgid "The fire is out, there is no coal!"
+msgstr "Das Feuer ist aus, es fehlt Kohle!"
+
+msgid "There is not enough coal for the winter."
+msgstr "Die Kohle reicht nicht für den Winter."
+
+msgid "There is nothing left to eat!"
+msgstr "Es gibt nichts mehr zu essen!"
+
+msgid "Without more supplies the food will not last the winter."
+msgstr "Ohne Nachschub reicht das Essen nicht für den Winter."
+
+msgid "Not everyone has a roof over their head."
+msgstr "Nicht alle haben ein Dach über dem Kopf."
+
+msgid "Pause"
+msgstr "Pause"
+
+msgid "Calls all healthy residents from work and puts them into squads by the fire."
+msgstr "Ruft alle Gesunden von der Arbeit und stellt sie in Trupps ans Feuer."
+
+msgid "Map"
+msgstr "Karte"
+
+msgid "Save"
+msgstr "Speichern"
+
+msgid "Load"
+msgstr "Laden"
+
+msgid "Go to capital"
+msgstr "Zur Hauptstadt"
+
+msgid "Then you are free, and your lord leaves you alone for a year."
+msgstr "Danach bist du frei, und er lässt dich ein Jahr in Ruhe."
+
+msgid ""
+"You stop paying, and your lord sends an army.\n"
+"If you repel it, you stay free.\n"
+"If you lose, it plunders and high tribute is demanded afterwards."
+msgstr ""
+"Du zahlst nichts mehr, und er schickt ein Heer.\n"
+"Schlägst du es zurück, bleibst du frei.\n"
+"Verlierst du, plündert es und er verlangt danach hohen Tribut."
+
+msgid "Your lord: {0}"
+msgstr "Dein Herr: {0}"
+
+msgid ""
+"Your village is a vassal but still leads itself.\n"
+"Tribute: {0}, paid at the start of\n"
+"spring, summer and autumn\n"
+"\n"
+msgstr ""
+"Dein Dorf ist Vasall und führt sich weiter selbst.\n"
+"Tribut: {0}, gezahlt zu Beginn von\n"
+"Frühling, Sommer und Herbst\n"
+"\n"
+
+msgid ""
+"Next payment in {0}, as of today:\n"
+"{1}\n"
+"\n"
+msgstr ""
+"Nächste Zahlung in {0}, nach heutigem Stand:\n"
+"{1}\n"
+"\n"
+
+msgid "nothing"
+msgstr "nichts"
+
+msgid ""
+"In return fewer bandits come, and before a raid\n"
+"your lord sends helpers. No kingdom threatens you.\n"
+"\n"
+msgstr ""
+"Dafür kommen weniger Banditen, und vor einem\n"
+"Überfall schickt er Helfer. Kein Reich bedroht dich.\n"
+"\n"
+
+msgid "Your lord has no fighters for an army right now."
+msgstr "Er hat gerade keine Kämpfer für ein Heer."
+
+msgid "A revolt would bring {0} against you."
+msgstr "Bei einem Aufstand kämen {0}."
+
+msgid "Yes, pay {0} gold!"
+msgstr "Ja, {0} Gold zahlen!"
+
+msgid "Buy freedom for {0} gold"
+msgstr "Freikaufen für {0} Gold"
+
+msgid "Yes, we fight!"
+msgstr "Ja, wir kämpfen!"
+
+msgid "Start a revolt"
+msgstr "Aufstand wagen"
+
+msgid "The carriers are gathering at the trading post."
+msgstr "Die Träger kommen am Handelsposten zusammen."
+
+msgid "The squads are gathering at the storage and packing provisions."
+msgstr "Die Trupps sammeln sich am Lager und packen Proviant ein."
+
+msgid "{0} wants to stay free."
+msgstr "{0} will frei bleiben."
+
+msgid "Your realm needs a name."
+msgstr "Dein Reich braucht einen Namen."
+
+msgid "{0} is free again and thanks you."
+msgstr "{0} ist wieder frei und dankt dir."
+
+msgid "{0} thanks you and goes home."
+msgstr "{0} dankt dir und geht nach Hause."
+
+msgid "{0} is free and heads home."
+msgstr "{0} ist frei und macht sich auf den Heimweg."
+
+msgid "{0} returns home. You receive {1} gold."
+msgstr "{0} kehrt heim. Du bekommst {1} Gold."
+
+msgid "{0} stays and moves to your village!"
+msgstr "{0} bleibt und zieht in dein Dorf!"
+
+msgid "{0} does not want to stay with you."
+msgstr "{0} will nicht bei dir bleiben."
+
+msgid "This exchange is not possible right now."
+msgstr "Dieser Tausch geht gerade nicht."
+
+msgid "All-clear! Everyone returns to work."
+msgstr "Entwarnung! Alle gehen zurück an die Arbeit."
+
+msgid "Alarm! {0} residents hurry to the fire."
+msgstr "Alarm! {0} Einwohner eilen ans Feuer."
+
+msgid "Nobody else can fight."
+msgstr "Sonst kann niemand kämpfen."
+
+msgid "The envoy takes everything. There is peace for a year."
+msgstr "Der Bote nimmt alles mit. Ein Jahr lang herrscht Ruhe."
+
+msgid "The envoy accepts the gift. They will be back."
+msgstr "Der Bote nimmt das Geschenk an. Er kommt wieder."
+
+msgid "The bandits take the tribute and leave you alone for now."
+msgstr "Die Banditen nehmen die Abgaben und lassen dich vorerst in Ruhe."
+
+msgid "The bandits give up their old life and move to your village!"
+msgstr "Die Banditen geben ihr altes Leben auf und ziehen in dein Dorf!"
+
+msgid "The bandits laugh at you. They are coming today!"
+msgstr "Die Banditen lachen dich aus. Sie kommen noch heute!"
+
+msgid "Thank you. Nobody has been this kind to me in a long time."
+msgstr "Hab Dank. So freundlich war lange niemand zu mir."
+
+msgid "{0} moves to your village!"
+msgstr "{0} zieht in dein Dorf!"
+
+msgid "That does not convince me yet."
+msgstr "Das überzeugt mich noch nicht."
+
+msgid "{0} refuses and moves on."
+msgstr "{0} lehnt ab und zieht weiter."
+
+msgid "A lost game is not saved."
+msgstr "Eine verlorene Partie wird nicht gespeichert."
+
+msgid "Saved"
+msgstr "Gespeichert"
+
+msgid "Loaded, the game is paused"
+msgstr "Geladen, Spiel ist pausiert"
+
+msgid "Overview map"
+msgstr "Übersichtskarte"
+
+msgid "Village"
+msgstr "Dorf"
+
+msgid "Leader"
+msgstr "Anführer"
+
+msgid "Neighbours"
+msgstr "Nachbarn"
+
+msgid "Caravans"
+msgstr "Karawanen"
+
+msgid "Campaigns"
+msgstr "Feldzüge"
+
+msgid "Strangers"
+msgstr "Fremde"
+
+msgid "Enemies"
+msgstr "Feinde"
+
+msgid "Your realm"
+msgstr "Dein Reich"
+
+msgid "Kingdom of {0}"
+msgstr "Reich {0}"
+
+msgid "Stock"
+msgstr "Vorrat"
+
+msgid "Buy"
+msgstr "Kaufen"
+
+msgid "Sell"
+msgstr "Verkaufen"
+
+msgid "Visit"
+msgstr "Besuchen"
+
+msgid "Sends the leader there to learn about supplies and prices. They get something to eat there and can warm up at the fire."
+msgstr "Schickt den Anführer hin. Vor Ort erfährt er Vorräte und Preise. Er bekommt dort zu essen und kann sich am Feuer wärmen."
+
+msgid "Caravan"
+msgstr "Karawane"
+
+msgid "Campaign"
+msgstr "Feldzug"
+
+msgid "Leads squads with provisions to this village."
+msgstr "Führt Trupps mit Proviant vor dieses Dorf."
+
+msgid "Tribute"
+msgstr "Tribut"
+
+msgid "Opens your realm. There you set what this vassal pays."
+msgstr "Öffnet dein Reich. Dort stellst du ein, was dieser Vasall zahlt."
+
+msgid "{0}, about {1} away\n"
+msgstr "{0}, etwa {1} entfernt\n"
+
+msgid "It belongs to your lord. Attacking it is a revolt."
+msgstr "Es gehört deinem Herrn. Ein Angriff ist ein Aufstand."
+
+msgid "An attack turns the kingdom of {0} against you."
+msgstr "Ein Angriff bringt das Reich {0} gegen dich auf."
+
+msgid "This requires a finished trading post without a caravan on the road."
+msgstr "Dafür brauchst du einen fertigen Handelsposten, von dem gerade niemand unterwegs ist."
+
+msgid "Sends goods to trade or give away."
+msgstr "Schickt Waren zum Tauschen oder Verschenken."
+
+msgid "Revolt! The village is fighting your squads."
+msgstr "Aufstand! Das Dorf kämpft gegen deine Trupps."
+
+msgid "There is fighting here!"
+msgstr "Hier wird gekämpft!"
+
+msgid "The village has surrendered."
+msgstr "Das Dorf hat aufgegeben."
+
+msgid "Revolt looming: {0}% risk per day"
+msgstr "Aufstand droht: {0} % Gefahr am Tag"
+
+msgid "There is famine here. People are leaving."
+msgstr "Hier herrscht Hunger. Leute ziehen fort."
+
+msgid "Only accepts gifts from you now."
+msgstr "Nimmt von dir nur noch Geschenke an."
+
+msgid "The village is abandoned."
+msgstr "Das Dorf ist verlassen."
+
+msgid "Residents: {0} ({1} since the start of the year)\n"
+msgstr "Einwohner: {0} ({1} seit Jahresbeginn)\n"
+
+msgid "unchanged"
+msgstr "unverändert"
+
+msgid ""
+"Mood: {0}\n"
+"Relationship with you: {1}\n"
+"{2}\n"
+"{3}"
+msgstr ""
+"Stimmung: {0}\n"
+"Beziehung zu dir: {1}\n"
+"{2}\n"
+"{3}"
+
+msgid ""
+"Sells: {0}\n"
+"Needs: {1}"
+msgstr ""
+"Verkauft: {0}\n"
+"Braucht: {1}"
+
+msgid ""
+"\n"
+"Prices unknown: none of us has been here yet."
+msgstr ""
+"\n"
+"Preise unbekannt: Hier war noch niemand von uns."
+
+msgid "Negotiate ({0}%)"
+msgstr "Verhandeln ({0} %)"
+
+msgid "Asks the village to become your vassal voluntarily."
+msgstr "Bittet das Dorf, freiwillig dein Vasall zu werden."
+
+msgid ""
+"\n"
+"{0}\n"
+"After refusing they do not want to hear about it for {1} days."
+msgstr ""
+"\n"
+"{0}\n"
+"Nach einer Absage wollen sie {1} Tage nichts mehr davon hören."
+
+msgid "Your vassal, loyalty {0:F0} of 100{1}"
+msgstr "Dein Vasall, Loyalität {0:F0} von 100{1}"
+
+msgid ", pays nothing"
+msgstr ", zahlt nichts"
+
+msgid ""
+"{0}, fighters: {1}\n"
+"Rules over: {2}"
+msgstr ""
+"{0}, Kämpfer: {1}\n"
+"Herrscht über: {2}"
+
+msgid "Capital of your lord"
+msgstr "Hauptstadt deines Herrn"
+
+msgid "Capital of a kingdom"
+msgstr "Hauptstadt eines Reichs"
+
+msgid "Vassal of {0}"
+msgstr "Vasall von {0}"
+
+msgid ""
+"{0}, unhappy\n"
+"{1}% chance to switch to you"
+msgstr ""
+"{0}, unzufrieden\n"
+"Wechselt mit {1} % Chance zu dir"
+
+msgid "Refuses to talk about submission for {0}"
+msgstr "Will {0} nichts von Unterwerfung hören"
+
+msgid "Consent to becoming a vassal: no prospect"
+msgstr "Einwilligung zum Vasallen: keine Aussicht"
+
+msgid "Consent to becoming a vassal: {0}% chance"
+msgstr "Einwilligung zum Vasallen: {0} % Chance"
+
+msgid "Bandits raided it {0}.\n"
+msgstr "{0} haben es Banditen überfallen.\n"
+
+msgid "Prices in gold as of {0}"
+msgstr "Preise in Gold, Stand: {0}"
+
+msgid "today"
+msgstr "heute"
+
+msgid "{0} ago"
+msgstr "vor {0}"
+
+msgid "1 day"
+msgstr "1 Tag"
+
+msgctxt "dative"
+msgid "{0} days"
+msgstr "{0} Tagen"
+
+msgid "Strangers nearby"
+msgstr "Fremde in der Nähe"
+
+msgid "{0}, {1} left"
+msgstr "{0}, noch {1}"
+
+msgid "Bear in the forest"
+msgstr "Bär im Wald"
+
+msgid "Wolves near the village: {0}"
+msgstr "Wölfe am Dorf: {0}"
+
+msgid "Raid! Bandits: {0}"
+msgstr "Überfall! Banditen: {0}"
+
+msgid "Bandits with loot: {0}"
+msgstr "Banditen mit Beute: {0}"
+
+msgid "Bandit camp: messenger waiting"
+msgstr "Banditenlager: Bote wartet"
+
+msgid "{0} by the fire, {1} left"
+msgstr "{0} am Feuer, noch {1}"
+
+msgid "Our people held captive: {0}, {1} left"
+msgstr "Von uns gefangen: {0}, noch {1}"
+
+msgid "Captives from villages: {0}"
+msgstr "Gefangene aus Dörfern: {0}"
+
+msgid "Realm of {0}, vassals: {1}"
+msgstr "Reich {0}, Vasallen: {1}"
+
+msgid "Goals\n"
+msgstr "Ziele\n"
+
+msgid "Vassal of {0}, tribute in {1}"
+msgstr "Vasall von {0}, Tribut in {1}"
+
+msgid "Envoy from {0} waiting, {1} left"
+msgstr "Bote aus {0} wartet, noch {1}"
+
+msgid "Army from {0} attacking: {1}"
+msgstr "Heer aus {0} greift an: {1}"
+
+msgid "Army from {0}: {1}, about {2} away"
+msgstr "Heer aus {0}: {1}, noch etwa {2}"
+
+msgid "Army against {0}, {1} left"
+msgstr "Heer gegen {0}, noch {1}"
+
+msgid "Caravan {0}: {1}"
+msgstr "Karawane {0}: {1}"
+
+msgid "Appoint a successor (click a resident)"
+msgstr "Nachfolger ernennen (Einwohner anklicken)"
+
+msgid "Grow to {0} residents"
+msgstr "Auf {0} Einwohner wachsen"
+
+msgid "Survive the first winter"
+msgstr "Den ersten Winter überleben"
+
+msgid "{0}: {1}, {2} left"
+msgstr "{0}: {1}, noch {2}"
+
+msgid "Open promises\n"
+msgstr "Offene Versprechen\n"
+
+msgid ""
+"\n"
+"and {0} more"
+msgstr ""
+"\n"
+"und {0} weitere"
+
+msgid "Name of your capital and your realm. Click into it to change it and confirm with Enter."
+msgstr "Name deiner Hauptstadt und deines Reichs. Zum Ändern hineinklicken und mit Enter bestätigen."
+
+msgid "Gold"
+msgstr "Gold"
+
+msgctxt "tribute"
+msgid "Goods"
+msgstr "Waren"
+
+msgid "Troops"
+msgstr "Truppen"
+
+msgctxt "feminine"
+msgid "None"
+msgstr "Keine"
+
+msgid "The village sends people who eat with you and follow your orders until winter. It resents losses."
+msgstr "Das Dorf schickt Leute, die bis zum Winter bei dir essen und auf dich hören. Verluste nimmt es dir übel."
+
+msgid "Go to village"
+msgstr "Zum Dorf"
+
+msgid "Station"
+msgstr "Stationieren"
+
+msgid "Sends squads to protect this village. They fight bandits, make revolts less likely and put them down."
+msgstr "Schickt Trupps zum Schutz in dieses Dorf. Sie kämpfen gegen Banditen, machen Aufstände seltener und schlagen sie nieder."
+
+msgid "The village is free again and pays no more tribute. Your reputation and the relationship improve a little."
+msgstr "Das Dorf ist wieder frei und zahlt keinen Tribut mehr. Dein Ruf und die Beziehung steigen etwas."
+
+msgid ""
+"Capital of your realm\n"
+"{0}"
+msgstr ""
+"Hauptstadt deines Reichs\n"
+"{0}"
+
+msgid "You have no vassals right now."
+msgstr "Du hast gerade keine Vasallen."
+
+msgid "Vassals: {0}"
+msgstr "Vasallen: {0}"
+
+msgid "{0}: loyalty {1:F0}"
+msgstr "{0}: Loyalität {1:F0}"
+
+msgid ""
+"\n"
+"{0}: {1} residents, mood {2}\n"
+msgstr ""
+"\n"
+"{0}: {1} Einwohner, Stimmung {2}\n"
+
+msgid "Loyalty: {0:F0} of 100, {1}"
+msgstr "Loyalität: {0:F0} von 100, {1}"
+
+msgid "stays the same"
+msgstr "bleibt gleich"
+
+msgid "about {0:+0;-0} per year"
+msgstr "etwa {0:+0;-0} im Jahr"
+
+msgid ""
+"\n"
+"There is famine there, which costs loyalty."
+msgstr ""
+"\n"
+"Dort herrscht Hunger, das kostet Loyalität."
+
+msgid ""
+"\n"
+"Stationed: {0}"
+msgstr ""
+"\n"
+"Stationiert: {0}"
+
+msgid "A revolt is raging here!"
+msgstr "Hier tobt ein Aufstand!"
+
+msgid "Pays nothing. Risk of a revolt: {0}% per day"
+msgstr "Zahlt nichts. Gefahr eines Aufstands: {0} % am Tag"
+
+msgid "Pays nothing while loyalty is below {0:F0}."
+msgstr "Zahlt nichts, solange die Loyalität unter {0:F0} liegt."
+
+msgid ""
+"Next payment in {0}, as of today:\n"
+"{1}"
+msgstr ""
+"Nächste Zahlung in {0}, nach heutigem Stand:\n"
+"{1}"
+
+msgid "Release into freedom"
+msgstr "In die Freiheit entlassen"
+
+msgid "Yes, release!"
+msgstr "Ja, entlassen!"
+
+msgid "{0}{1} until winter"
+msgstr "{0}{1} bis zum Winter"
+
+msgid "High tribute lowers loyalty and harms the village in the long run. It is paid at the start of spring, summer and autumn."
+msgstr "Hoher Tribut senkt die Loyalität und schadet dem Dorf auf Dauer. Gezahlt wird zu Beginn von Frühling, Sommer und Herbst."
+
+msgid "Colour of your realm"
+msgstr "Farbe deines Reichs"
+
+msgid "Satiety"
+msgstr "Sättigung"
+
+msgid "Warmth"
+msgstr "Wärme"
+
+msgid "Health"
+msgstr "Gesundheit"
+
+msgid "Contentment"
+msgstr "Zufriedenheit"
+
+msgctxt "female"
+msgid "Leader"
+msgstr "Anführerin"
+
+msgctxt "female"
+msgid "Successor"
+msgstr "Nachfolgerin"
+
+msgid "Successor"
+msgstr "Nachfolger"
+
+msgctxt "female"
+msgid "Appoint as successor"
+msgstr "Zur Nachfolgerin ernennen"
+
+msgid "Appoint as successor"
+msgstr "Zum Nachfolger ernennen"
+
+msgid "Aged {0}, {1}"
+msgstr "{0} Jahre, {1}"
+
+msgid "Wounded, cannot work"
+msgstr "Verwundet, kann nicht arbeiten"
+
+msgid ""
+"\n"
+"Is on a campaign"
+msgstr ""
+"\n"
+"Ist auf einem Feldzug"
+
+msgid "Protects a caravan"
+msgstr "Beschützt eine Karawane"
+
+msgid "Belongs to a caravan"
+msgstr "Gehört zu einer Karawane"
+
+msgid "Is on a campaign"
+msgstr "Ist auf einem Feldzug"
+
+msgid "Serves you on behalf of {0}"
+msgstr "Dient dir für {0}"
+
+msgid "Workplace: "
+msgstr "Arbeitsplatz: "
+
+msgid ""
+"\n"
+"Has tools, works faster"
+msgstr ""
+"\n"
+"Hat Werkzeug, arbeitet schneller"
+
+msgid ""
+"\n"
+"Has warm clothing"
+msgstr ""
+"\n"
+"Hat warme Kleidung"
+
+msgid ""
+"Charisma: {0} of 10\n"
+"Leadership: {1} of 10"
+msgstr ""
+"Charisma: {0} von 10\n"
+"Führung: {1} von 10"
+
+msgid "Promised: {0}"
+msgstr "Versprochen: {0}"
+
+msgid " (carrying {0} {1})"
+msgstr " (trägt {0} {1})"
+
+msgid "Saving failed: the file is not writable."
+msgstr "Speichern fehlgeschlagen: Die Datei ist nicht beschreibbar."
+
+msgid "There is no saved game yet."
+msgstr "Es gibt noch keinen Spielstand."
+
+msgid "Loading failed: the file is not readable."
+msgstr "Laden fehlgeschlagen: Die Datei ist nicht lesbar."
+
+msgid "Morale"
+msgstr "Moral"
+
+msgid "Hold"
+msgstr "Halten"
+
+msgid "Retreat"
+msgstr "Rückzug"
+
+msgid "Disband"
+msgstr "Auflösen"
+
+msgctxt "female"
+msgid "The leader"
+msgstr "Die Anführerin"
+
+msgid "The leader"
+msgstr "Der Anführer"
+
+msgid ""
+"\n"
+"{0} encourages them."
+msgstr ""
+"\n"
+"{0} macht ihnen Mut."
+
+msgid "{0}: {1:F0} health{2}"
+msgstr "{0}: {1:F0} Leben{2}"
+
+msgid "Send home"
+msgstr "Heimschicken"
+
+msgid "They return to their village immediately. With the next payment new ones arrive as long as you demand troops."
+msgstr "Sie gehen sofort in ihr Dorf zurück. Bei der nächsten Zahlung kommen wieder welche, solange du Truppen verlangst."
+
+msgid "They go home immediately, even if the bandits are still coming."
+msgstr "Sie gehen sofort heim, auch wenn die Banditen noch kommen."
+
+msgid ""
+"People from {0}\n"
+"{1}{2}"
+msgstr ""
+"Leute aus {0}\n"
+"{1}{2}"
+
+msgid "Your lord sends them against the bandits.\n"
+msgstr "Dein Herr schickt sie gegen die Banditen.\n"
+
+msgid ""
+"The squad takes no orders\n"
+"until it returns."
+msgstr ""
+"Bis zur Rückkehr nimmt der\n"
+"Trupp keine Befehle an."
+
+msgid ""
+"The squad takes no orders\n"
+"on the road."
+msgstr ""
+"Unterwegs nimmt der Trupp\n"
+"keine Befehle an."
+
+msgid ""
+"Right click: send\n"
+"or attack"
+msgstr ""
+"Rechtsklick: hinschicken\n"
+"oder angreifen"
+
+msgid "Campaign to"
+msgstr "Feldzug nach"
+
+msgid "Way home from"
+msgstr "Heimweg von"
+
+msgid "Protecting"
+msgstr "Schutz für"
+
+msgid ""
+"{0} {1}\n"
+"Provisions for {2}, way home {3}"
+msgstr ""
+"{0} {1}\n"
+"Proviant für {2}, Heimweg {3}"
+
+msgid "Cancel campaign"
+msgstr "Feldzug absagen"
+
+msgid "Everyone go home"
+msgstr "Alle heimkehren"
+
+msgid ""
+"Stationed in {0}, way home {1}\n"
+"The village feeds them."
+msgstr ""
+"Stationiert in {0}, Heimweg {1}\n"
+"Das Dorf gibt ihnen zu essen."
+
+msgid ""
+"Battle for {0}!\n"
+"{1} of {2} are still resisting."
+msgstr ""
+"Kampf um {0}!\n"
+"Es wehren sich noch {1} von {2}."
+
+msgid ""
+"Really attack {0}?\n"
+"About {1} people would resist.\n"
+"Reputation: {2:F0}, and no village\n"
+"will ever forget it.{3}"
+msgstr ""
+"{0} wirklich angreifen?\n"
+"Etwa {1} Leute würden sich wehren.\n"
+"Ruf: {2:F0}, und kein Dorf\n"
+"wird es dir vergessen.{3}"
+
+msgid ""
+"\n"
+"It is a revolt against your lord!"
+msgstr ""
+"\n"
+"Es ist ein Aufstand gegen deinen Herrn!"
+
+msgid "Decide about {0}"
+msgstr "Über {0} entscheiden"
+
+msgid "Everyone attack"
+msgstr "Alle angreifen"
+
+msgid "Attack village"
+msgstr "Dorf angreifen"
+
+msgid "Yes, attack!"
+msgstr "Ja, angreifen!"
+
+msgid "Brings all squads back from this village."
+msgstr "Holt alle Trupps aus diesem Dorf zurück."
+
+msgid "Breaks off the fight. Anyone lying wounded in the village is taken captive."
+msgstr "Bricht den Kampf ab. Wer verwundet im Dorf liegt, gerät in Gefangenschaft."
+
+msgid "The provisions return to storage."
+msgstr "Der Proviant kommt zurück ins Lager."
+
+msgid ""
+"All squads of this campaign return to the village.\n"
+"They turn back on their own before provisions run out or winter comes."
+msgstr ""
+"Alle Trupps dieses Feldzugs ziehen zurück ins Dorf.\n"
+"Sie kehren von selbst um, bevor der Proviant ausgeht oder der Winter kommt."
+
+msgid ", bow"
+msgstr ", Bogen"
+
+msgid ", sword"
+msgstr ", Schwert"
+
+msgctxt "female"
+msgid "Send leader there"
+msgstr "Anführerin hinschicken"
+
+msgid "Send leader there"
+msgstr "Anführer hinschicken"
+
+msgid "{0}, aged {1}\n"
+msgstr "{0}, {1} Jahre\n"
+
+msgid "Moving on"
+msgstr "Zieht weiter"
+
+msgid "Stays for another {0}"
+msgstr "Bleibt noch {0}"
+
+msgid ""
+"Wishes for: {0}\n"
+"Traits: {1}"
+msgstr ""
+"Wünscht sich: {0}\n"
+"Eigenschaften: {1}"
+
+msgid "Wish: still unknown"
+msgstr "Wunsch: noch unbekannt"
+
+msgid "Produce"
+msgstr "Herstellen"
+
+msgid "Priority"
+msgstr "Priorität"
+
+msgid "Train"
+msgstr "Ausbilden"
+
+msgid "Swordsman"
+msgstr "Schwertkämpfer"
+
+msgid "Archer"
+msgstr "Bogenschütze"
+
+msgid ""
+"Every soldier gets 1 gold each morning, then eats normally and fights more bravely.\n"
+"Without pay they eat twice as much."
+msgstr ""
+"Jeder Soldat bekommt morgens 1 Gold, isst dann normal und kämpft mutiger.\n"
+"Ohne Sold isst er doppelt so viel."
+
+msgid "Cancel caravan"
+msgstr "Karawane absagen"
+
+msgid "All goods return to storage."
+msgstr "Alle Waren kommen zurück ins Lager."
+
+msgid "Demolish (+{0})"
+msgstr "Abreißen (+{0})"
+
+msgid "Discharge"
+msgstr "Entlassen"
+
+msgid ", away"
+msgstr ", unterwegs"
+
+msgid "Pay: {0} gold per day"
+msgstr "Sold: {0} Gold am Tag"
+
+msgid "Pay: not being paid"
+msgstr "Sold: wird nicht gezahlt"
+
+msgid "Soldiers: {0} of {1}"
+msgstr "Soldaten: {0} von {1}"
+
+msgid "No caravan on the road."
+msgstr "Keine Karawane unterwegs."
+
+msgid ""
+"Caravan to {0}:\n"
+"{1}\n"
+msgstr ""
+"Karawane nach {0}:\n"
+"{1}\n"
+
+msgid "Carriers: {0}\n"
+msgstr "Träger: {0}\n"
+
+msgid "Escort: {0}\n"
+msgstr "Begleitschutz: {0}\n"
+
+msgid "On board: {0}"
+msgstr "Dabei: {0}"
+
+msgid "Construction site: {0:P0} done"
+msgstr "Baustelle: {0:P0} fertig"
+
+msgid "The fire is burning."
+msgstr "Das Feuer brennt."
+
+msgid "The fire is out. There is no coal!"
+msgstr "Das Feuer ist aus. Es fehlt Kohle!"
+
+msgid "Workers: {0} of {1}"
+msgstr "Arbeiter: {0} von {1}"
+
+msgid ""
+"\n"
+"Fields: {0} empty, {1} sown, {2} ripe"
+msgstr ""
+"\n"
+"Felder: {0} leer, {1} gesät, {2} reif"
+
+msgid "What do you need?"
+msgstr "Was brauchst du?"
+
+msgid "Farewell."
+msgstr "Auf Wiedersehen."
+
+msgid "Share a meal with me. ({0} left in storage)"
+msgstr "Teile eine Mahlzeit mit mir. (noch {0} im Lager)"
+
+msgid "{0} ({1}%)"
+msgstr "{0} ({1} %)"
+
+msgid "Just come with me to my village. ({0}%)"
+msgstr "Komm einfach mit in mein Dorf. ({0} %)"
+
+msgid "A promise holds until the onset of winter, but at least 10 days. Required: {0}."
+msgstr "Ein Versprechen gilt bis zum Wintereinbruch, mindestens aber 10 Tage. Nötig: {0}."
+
+msgid "Spring"
+msgstr "Frühling"
+
+msgid "Summer"
+msgstr "Sommer"
+
+msgid "Autumn"
+msgstr "Herbst"
+
+msgid "Winter"
+msgstr "Winter"
+
+msgid "Grassland"
+msgstr "Grasland"
+
+msgid "Mountains"
+msgstr "Gebirge"
+
+msgid "Snow"
+msgstr "Schnee"
+
+msgid "Desert"
+msgstr "Wüste"
+
+msgid "Wood"
+msgstr "Holz"
+
+msgid "Coal"
+msgstr "Kohle"
+
+msgid "Grain"
+msgstr "Getreide"
+
+msgid "Bread"
+msgstr "Brot"
+
+msgid "Meat"
+msgstr "Fleisch"
+
+msgid "Stone"
+msgstr "Stein"
+
+msgid "Iron"
+msgstr "Eisen"
+
+msgid "Tools"
+msgstr "Werkzeug"
+
+msgid "Swords"
+msgstr "Schwerter"
+
+msgid "Bows"
+msgstr "Bögen"
+
+msgid "Salt"
+msgstr "Salz"
+
+msgid "Clothing"
+msgstr "Kleidung"
+
+msgid "Royal Hall"
+msgstr "Königshalle"
+
+msgid "Campfire"
+msgstr "Lagerfeuer"
+
+msgid "Hut"
+msgstr "Hütte"
+
+msgid "Leader's House"
+msgstr "Haus des Anführers"
+
+msgid "Farm"
+msgstr "Bauernhof"
+
+msgid "Hunter's Lodge"
+msgstr "Jagdhütte"
+
+msgid "Builder's Hut"
+msgstr "Bauhütte"
+
+msgid "Charcoal Kiln"
+msgstr "Köhlerei"
+
+msgid "Bakery"
+msgstr "Bäckerei"
+
+msgid "Woodcutter"
+msgstr "Holzfäller"
+
+msgid "Quarry"
+msgstr "Steinbruch"
+
+msgid "Mine"
+msgstr "Mine"
+
+msgid "Smithy"
+msgstr "Schmiede"
+
+msgid "Barracks"
+msgstr "Kaserne"
+
+msgid "Trading Post"
+msgstr "Handelsposten"
+
+msgid ""
+"Everyone warms up here.\n"
+"It burns coal in winter."
+msgstr ""
+"Hier wärmen sich alle.\n"
+"Im Winter verbrennt es Kohle."
+
+msgid "Housing for 4 people."
+msgstr "Wohnraum für 4 Personen."
+
+msgid "Housing for 2 people."
+msgstr "Wohnraum für 2 Personen."
+
+msgid ""
+"All supplies are kept here,\n"
+"and this is where people eat."
+msgstr ""
+"Hier liegen alle Vorräte,\n"
+"und hier wird gegessen."
+
+msgid ""
+"Sows grain in spring and\n"
+"harvests it in autumn."
+msgstr ""
+"Sät im Frühling und erntet\n"
+"im Herbst Getreide."
+
+msgid ""
+"Provides meat all year,\n"
+"a little less in winter.\n"
+"Game grows back slowly."
+msgstr ""
+"Bringt das ganze Jahr Fleisch,\n"
+"im Winter etwas weniger.\n"
+"Wild wächst nur langsam nach."
+
+msgid ""
+"Builders work twice\n"
+"as fast as others."
+msgstr ""
+"Bauarbeiter bauen doppelt\n"
+"so schnell wie andere."
+
+msgid "Turns 2 wood into 4 coal."
+msgstr "Macht aus 2 Holz 4 Kohle."
+
+msgid "Turns 4 grain into 8 bread."
+msgstr "Macht aus 4 Getreide 8 Brot."
+
+msgid ""
+"Fells trees. The closer\n"
+"the forest, the faster."
+msgstr ""
+"Fällt Bäume. Je näher\n"
+"der Wald, desto schneller."
+
+msgid ""
+"Breaks stone. Has to stand\n"
+"near grey rocks."
+msgstr ""
+"Bricht Stein. Muss nah\n"
+"an grauen Felsen stehen."
+
+msgid ""
+"Mines iron or gold. Has to stand\n"
+"near iron or gold ore."
+msgstr ""
+"Fördert Eisen oder Gold. Muss nah\n"
+"an Eisen- oder Goldadern stehen."
+
+msgid ""
+"Tools make residents work\n"
+"faster. Swords and bows are\n"
+"needed for soldiers."
+msgstr ""
+"Werkzeug lässt Einwohner\n"
+"schneller arbeiten. Schwerter und\n"
+"Bögen brauchst du für Soldaten."
+
+msgid ""
+"Trains up to 4 soldiers.\n"
+"They always stand ready but do\n"
+"not work, and cost pay or\n"
+"twice the food."
+msgstr ""
+"Bildet bis zu 4 Soldaten aus.\n"
+"Sie stehen immer bereit, arbeiten\n"
+"aber nicht und kosten Sold oder\n"
+"doppeltes Essen."
+
+msgid ""
+"Sends caravans with goods to\n"
+"the neighbouring villages. The\n"
+"carriers are missing at work\n"
+"until they return."
+msgstr ""
+"Schickt Karawanen mit Waren in\n"
+"die Nachbardörfer. Die Träger\n"
+"fehlen so lange bei der Arbeit."
+
+msgid "Swordswoman"
+msgstr "Schwertkämpferin"
+
+msgctxt "female"
+msgid "Archer"
+msgstr "Bogenschützin"
+
+msgid ", still training ({0:P0})"
+msgstr ", übt noch ({0:P0})"
+
+msgid "The barracks are not finished yet."
+msgstr "Die Kaserne ist noch nicht fertig."
+
+msgid "All places are taken."
+msgstr "Alle Plätze sind besetzt."
+
+msgid "There is no bow in storage."
+msgstr "Im Lager fehlt ein Bogen."
+
+msgid "There is no sword in storage."
+msgstr "Im Lager fehlt ein Schwert."
+
+msgid "Nobody is healthy and free."
+msgstr "Niemand ist gesund und frei."
+
+msgid "Levy {0}"
+msgstr "Aufgebot {0}"
+
+msgid "one person"
+msgstr "eine Person"
+
+msgid "{0} people"
+msgstr "{0} Leute"
+
+msgid "Soldiers {0}"
+msgstr "Soldaten {0}"
+
+msgid "Squad {0}"
+msgstr "Trupp {0}"
+
+msgid "Wolf"
+msgstr "Wolf"
+
+msgid "Bear"
+msgstr "Bär"
+
+msgid "Attacker"
+msgstr "Angreifer"
+
+msgid "Defender"
+msgstr "Verteidiger"
+
+msgid "Bandit"
+msgstr "Bandit"
+
+msgid ""
+"Belongs to an army that wants to\n"
+"plunder your storage."
+msgstr ""
+"Gehört zu einem Heer, das dein Lager\n"
+"plündern will."
+
+msgid "Fights for their village."
+msgstr "Kämpft für sein Dorf."
+
+msgid ""
+"Wants loot, not blood. Only strikes when\n"
+"someone resists or enters the camp."
+msgstr ""
+"Will Beute, kein Blut. Er schlägt nur zu,\n"
+"wenn sich jemand wehrt oder ins Lager kommt."
+
+msgid "Carrying off loot: {0} {1}"
+msgstr "Schleppt Beute weg: {0} {1}"
+
+msgid "Lies wounded on the ground"
+msgstr "Liegt verwundet am Boden"
+
+msgid "Running home"
+msgstr "Läuft nach Hause"
+
+msgid "Leaving"
+msgstr "Zieht ab"
+
+msgid "Marching against your village"
+msgstr "Zieht gegen dein Dorf"
+
+msgid "Awaiting the attack"
+msgstr "Erwartet den Angriff"
+
+msgid "Fleeing"
+msgstr "Flieht"
+
+msgid "Ambushing your caravan!"
+msgstr "Überfällt deine Karawane!"
+
+msgid "Wants to plunder your storage!"
+msgstr "Will dein Lager plündern!"
+
+msgid "Attacking!"
+msgstr "Greift an!"
+
+msgid "Guarding the bandit camp"
+msgstr "Bewacht das Banditenlager"
+
+msgid "Roaming around"
+msgstr "Streift umher"
+
+msgctxt "female"
+msgid "Let leader attack"
+msgstr "Anführerin angreifen lassen"
+
+msgid "Let leader attack"
+msgstr "Anführer angreifen lassen"
+
+msgid "Hunts in a pack those who stray from the fire."
+msgstr "Jagt im Rudel, wer sich vom Feuer entfernt."
+
+msgid ""
+"Only attacks those who come too close.\n"
+"It can hardly be defeated alone."
+msgstr ""
+"Greift nur an, wer ihm zu nahe kommt.\n"
+"Allein ist er kaum zu besiegen."
+
+msgid "Off"
+msgstr "Aus"
+
+msgid "Low"
+msgstr "Niedrig"
+
+msgid "Normal"
+msgstr "Normal"
+
+msgid "High"
+msgstr "Hoch"
+
+msgid "diligent"
+msgstr "fleißig"
+
+msgid "brave"
+msgstr "mutig"
+
+msgid "greedy"
+msgstr "gierig"
+
+msgid "sickly"
+msgstr "kränklich"
+
+msgid "Click to build, Esc to cancel"
+msgstr "Klicken zum Bauen, Esc zum Abbrechen"
+
+msgid "There is no free space here"
+msgstr "Hier ist kein freier Platz"
+
+msgid "No grain grows here, fields need grassland"
+msgstr "Hier wächst kein Getreide, Felder brauchen Grasland"
+
+msgid "That would block a path"
+msgstr "Das würde einen Weg versperren"
+
+msgid "Not enough wood"
+msgstr "Nicht genug Holz"
+
+msgid "Not enough stone, you need a quarry for that"
+msgstr "Nicht genug Stein, dafür brauchst du einen Steinbruch"
+
+msgid "Too far away: quarries need rocks, mines need iron or gold ore"
+msgstr "Zu weit weg: Steinbrüche brauchen Felsen, Minen Eisen- oder Goldadern"
+
+msgid "There is a neighbouring village here"
+msgstr "Hier liegt ein Nachbardorf"
+
+msgid ""
+"Waiting: the coal is kept\n"
+"for the winter."
+msgstr ""
+"Wartet: Die Kohle wird für\n"
+"den Winter aufgehoben."
+
+msgid "Waiting for iron."
+msgstr "Wartet auf Eisen."
+
+msgid "Waiting for wood."
+msgstr "Wartet auf Holz."
+
+msgid "There is enough of this in storage."
+msgstr "Davon liegt genug im Lager."
+
+msgid "{0} wood, {1} stone"
+msgstr "{0} Holz, {1} Stein"
+
+msgid "{0} wood"
+msgstr "{0} Holz"
+
+msgid "{0}: {1} {2} each"
+msgstr "{0}: je {1} {2}"
+
+msgid " and {0} coal"
+msgstr " und {0} Kohle"
+
+msgctxt "female"
+msgid "Wanderer"
+msgstr "Umherziehende"
+
+msgid "Wanderer"
+msgstr "Umherziehender"
+
+msgctxt "female"
+msgid "Homeless person"
+msgstr "Obdachlose"
+
+msgid "Homeless person"
+msgstr "Obdachloser"
+
+msgid "Refugee"
+msgstr "Flüchtling"
+
+msgctxt "female"
+msgid "Merchant"
+msgstr "Händlerin"
+
+msgid "Merchant"
+msgstr "Händler"
+
+msgid "a roof over their head"
+msgstr "ein Dach über dem Kopf"
+
+msgid "a job"
+msgstr "ein Arbeitsplatz"
+
+msgid "full supplies"
+msgstr "volle Vorräte"
+
+msgid "coal for the winter"
+msgstr "Kohle für den Winter"
+
+msgid "protection by soldiers"
+msgstr "Schutz durch Soldaten"
+
+msgid "a signing gift"
+msgstr "ein Handgeld"
+
+msgid "housing for everyone"
+msgstr "ein Wohnplatz für jeden"
+
+msgid "a job for everyone"
+msgstr "ein Arbeitsplatz für jeden"
+
+msgid "{0} meals per head in storage"
+msgstr "{0} Mahlzeiten pro Kopf im Lager"
+
+msgid "{0} coal in storage"
+msgstr "{0} Kohle im Lager"
+
+msgid "{0} trained soldiers"
+msgstr "{0} ausgebildete Soldaten"
+
+msgid "1 trained soldier"
+msgstr "1 ausgebildeter Soldat"
+
+msgid "{0} gold in storage"
+msgstr "{0} Gold im Lager"
+
+msgid "God be with you. I am only passing through."
+msgstr "Gott zum Gruß. Ich bin nur auf der Durchreise."
+
+msgid "My home burned down. I do not know where to go."
+msgstr "Mein Zuhause ist abgebrannt. Ich weiß nicht, wohin."
+
+msgid "There is nothing left to eat in my village. I could not stay."
+msgstr "In meinem Dorf gibt es nichts mehr zu essen. Ich konnte nicht bleiben."
+
+msgid "I have been sleeping under the open sky for weeks. A roof over my head, that would be something."
+msgstr "Ich schlafe seit Wochen unter freiem Himmel. Ein Dach über dem Kopf, das wäre es."
+
+msgid "I do not want to beg. I am looking for honest work."
+msgstr "Betteln will ich nicht. Ich suche ehrliche Arbeit."
+
+msgid "I have gone hungry too often. I only go where the storage is full."
+msgstr "Ich habe zu oft gehungert. Ich gehe nur dorthin, wo das Lager voll ist."
+
+msgid "I almost froze to death last winter. I need a place where the fire never goes out."
+msgstr "Letzten Winter bin ich fast erfroren. Ich brauche einen Ort, an dem das Feuer nie ausgeht."
+
+msgid "Bandits plundered my village. I want to sleep behind soldiers who know their trade."
+msgstr "Banditen haben mein Dorf geplündert. Ich will hinter Soldaten schlafen, die ihr Handwerk verstehen."
+
+msgid "I have debts everywhere. With a little gold in hand I could start over."
+msgstr "Ich habe überall Schulden. Mit etwas Gold auf die Hand könnte ich neu anfangen."
+
+msgid "We have a free bed."
+msgstr "Bei uns ist ein Bett frei."
+
+msgid "I promise you a roof."
+msgstr "Ich verspreche dir ein Dach."
+
+msgid "We have work for you."
+msgstr "Wir haben Arbeit für dich."
+
+msgid "I promise you work."
+msgstr "Ich verspreche dir Arbeit."
+
+msgid "Our storage is well filled."
+msgstr "Unser Lager ist gut gefüllt."
+
+msgid "I promise you a full storage."
+msgstr "Ich verspreche dir ein volles Lager."
+
+msgid "We have coal for the whole winter."
+msgstr "Wir haben Kohle für den ganzen Winter."
+
+msgid "I promise you a warm fire."
+msgstr "Ich verspreche dir ein warmes Feuer."
+
+msgid "Our soldiers will protect you."
+msgstr "Unsere Soldaten beschützen dich."
+
+msgid "I promise you protection by soldiers."
+msgstr "Ich verspreche dir Schutz durch Soldaten."
+
+msgid "I will give you {0} gold."
+msgstr "Ich gebe dir {0} Gold."
+
+msgid "I promise you {0} gold."
+msgstr "Ich verspreche dir {0} Gold."
+
+msgid "Grassland village"
+msgstr "Dorf im Grasland"
+
+msgid "Mountain village"
+msgstr "Dorf im Gebirge"
+
+msgid "Snow village"
+msgstr "Dorf im Schnee"
+
+msgid "Desert village"
+msgstr "Dorf in der Wüste"
+
+msgid "very good"
+msgstr "sehr gut"
+
+msgid "good"
+msgstr "gut"
+
+msgid "fair"
+msgstr "mäßig"
+
+msgid "poor"
+msgstr "schlecht"
+
+msgid "desperate"
+msgstr "verzweifelt"
+
+msgid "The lord's army has to leave first."
+msgstr "Erst muss sein Heer abgezogen sein."
+
+msgid "You do not have enough gold to buy your freedom."
+msgstr "Zum Freikaufen fehlt dir Gold."
+
+msgctxt "tribute"
+msgid "None"
+msgstr "Keiner"
+
+msgctxt "tribute"
+msgid "Low"
+msgstr "Gering"
+
+msgid "Medium"
+msgstr "Mittel"
+
+msgid "What counts: relationship {0:+0;-0;0}, reputation {1:+0;-0;0}, charisma {2:+0;-0;0}, your strength {3:+0;-0;0}, hardship of the village {4:+0;-0;0}"
+msgstr "Dafür zählen: Beziehung {0:+0;-0;0}, Ruf {1:+0;-0;0}, Charisma {2:+0;-0;0}, deine Stärke {3:+0;-0;0}, Not des Dorfes {4:+0;-0;0}"
+
+msgid "Your leader has to stand by the village fire for this."
+msgstr "Dafür muss dein Anführer am Dorffeuer stehen."
+
+msgid "The village is already your vassal."
+msgstr "Das Dorf ist schon dein Vasall."
+
+msgid "There is nobody here to talk to right now."
+msgstr "Hier ist gerade niemand, mit dem man reden kann."
+
+msgid "They refused. Ask again in {0}."
+msgstr "Sie haben abgelehnt. Frag in {0} wieder."
+
+msgid "The village belongs to a foreign kingdom and is loyal to it."
+msgstr "Das Dorf gehört zu einem fremden Reich und hält zu ihm."
+
+msgid "There is no prospect right now. Improve the relationship and your reputation."
+msgstr "Im Moment gibt es keine Aussicht. Verbessere die Beziehung und deinen Ruf."
+
+msgid "{0} ({1:F0} of 100)"
+msgstr "{0} ({1:F0} von 100)"
+
+msgid "close friends"
+msgstr "eng befreundet"
+
+msgid "friends"
+msgstr "befreundet"
+
+msgid "friendly"
+msgstr "freundlich"
+
+msgid "neutral"
+msgstr "neutral"
+
+msgid "cool"
+msgstr "kühl"
+
+msgid "hostile"
+msgstr "feindselig"
+
+msgid "The trading post is not finished yet."
+msgstr "Der Handelsposten ist noch nicht fertig."
+
+msgid "A caravan from here is already on the road."
+msgstr "Von hier ist schon eine Karawane unterwegs."
+
+msgid "Nobody lives there any more."
+msgstr "Dort wohnt niemand mehr."
+
+msgid "No caravan sets out in winter."
+msgstr "Im Winter bricht keine Karawane auf."
+
+msgid "Too late in the year: it would not be back before winter."
+msgstr "Zu spät im Jahr: Sie käme nicht mehr vor dem Winter zurück."
+
+msgid "Not enough residents are healthy and free."
+msgstr "Dafür sind nicht genug Einwohner gesund und frei."
+
+msgid "So few people cannot carry that much."
+msgstr "Das können so wenige nicht tragen."
+
+msgid "There is no longer that much in storage."
+msgstr "So viel liegt nicht mehr im Lager."
+
+msgid "There is not enough food in storage for provisions."
+msgstr "Im Lager fehlt Essen für den Proviant."
+
+msgid "There is no way to get there."
+msgstr "Dorthin führt kein Weg."
+
+msgid "They are hostile to you there and only accept gifts."
+msgstr "Dort ist man dir feindlich gesinnt und nimmt nur Geschenke an."
+
+msgid "This squad cannot come along right now."
+msgstr "Dieser Trupp kann gerade nicht mitgehen."
+
+msgid "Choose at least one squad."
+msgstr "Wähle mindestens einen Trupp."
+
+msgid "One squad cannot come along right now."
+msgstr "Ein Trupp kann gerade nicht mitgehen."
+
+msgid "No campaign sets out in winter."
+msgstr "Im Winter bricht kein Feldzug auf."
+
+msgid ""
+"Too late in the year: you would not\n"
+"be back before winter."
+msgstr ""
+"Zu spät im Jahr: Ihr kämt nicht mehr\n"
+"vor dem Winter zurück."
+
+msgid "Gathering at the storage"
+msgstr "Sammelt sich am Lager"
+
+msgid "On the march"
+msgstr "Auf dem Marsch"
+
+msgid "Camping outside the village"
+msgstr "Lagert vor dem Dorf"
+
+msgid "On the way home"
+msgstr "Auf dem Heimweg"
+
+msgid ""
+"Game nearby: {0:P0}\n"
+"In the long run the area feeds\n"
+"about {1} people."
+msgstr ""
+"Wild in der Nähe: {0:P0}\n"
+"Die Gegend ernährt auf Dauer\n"
+"etwa {1} Leute."
+
+msgid ""
+"\n"
+"There is too much hunting here!\n"
+"Farms feed more people."
+msgstr ""
+"\n"
+"Hier wird zu viel gejagt!\n"
+"Bauernhöfe ernähren mehr."
+
+msgid "loading the donkeys"
+msgstr "belädt die Esel"
+
+msgid "on the way there"
+msgstr "auf dem Hinweg"
+
+msgid "resting"
+msgstr "ruht sich aus"
+
+msgid "on the way back"
+msgstr "auf dem Rückweg"
+
+msgid "under attack!"
+msgstr "wird überfallen!"
+
+msgid "Trees nearby: {0}"
+msgstr "Bäume in der Nähe: {0}"
+
+msgid ""
+"\n"
+"The forest is running out. Build the next\n"
+"woodcutter where there are more trees."
+msgstr ""
+"\n"
+"Der Wald wird knapp. Baue den nächsten\n"
+"Holzfäller dort, wo mehr Bäume stehen."
+
+msgid "Danger: none"
+msgstr "Gefahr: keine"
+
+msgid "Danger: {0} ({1}%, about {2} bandits)"
+msgstr "Gefahr: {0} ({1} %, etwa {2} Banditen)"
+
+msgid "low"
+msgstr "gering"
+
+msgid "medium"
+msgstr "mittel"
+
+msgid "high"
+msgstr "hoch"
+
+msgctxt "start"
+msgid "today"
+msgstr "Heute"
+
+msgid "yesterday"
+msgstr "Gestern"
+
+msgid "{0} days ago"
+msgstr "Vor {0} Tagen"
+
+msgid "{0} days"
+msgstr "{0} Tage"
+
+msgid "You no longer have a leader."
+msgstr "Du hast keinen Anführer mehr."
+
+msgid "Too cold! Warm up at the fire first."
+msgstr "Zu kalt! Erst am Feuer aufwärmen."
+
+msgid "No conversation is possible here any more."
+msgstr "Hier ist kein Gespräch mehr möglich."
+
+msgid "Wounded! Recover by the fire first."
+msgstr "Verwundet! Erst am Feuer erholen."
+
+msgid "The squad is fleeing and does not listen to you."
+msgstr "Der Trupp flieht und hört nicht auf dich."
+
+msgid "Nobody takes orders on the road."
+msgstr "Unterwegs nimmt niemand Befehle an."
+
+msgid "Too far from the field camp."
+msgstr "Zu weit weg vom Feldlager."
+
+msgid "That is your own vassal."
+msgstr "Das ist dein eigener Vasall."
+
+msgid "Fleeing to the field camp in panic!"
+msgstr "Flieht in Panik ins Feldlager!"
+
+msgid "Retreating to the field camp"
+msgstr "Zieht sich ins Feldlager zurück"
+
+msgid "Fighting the revolt"
+msgstr "Kämpft gegen den Aufstand"
+
+msgid "Attacking the village"
+msgstr "Greift das Dorf an"
+
+msgid "Guarding {0}"
+msgstr "Bewacht {0}"
+
+msgid "Lost heart"
+msgstr "Hat den Mut verloren"
+
+msgid "Escorting a caravan"
+msgstr "Begleitet eine Karawane"
+
+msgid "Fleeing to the fire in panic!"
+msgstr "Flieht in Panik ans Feuer!"
+
+msgid "Attacking"
+msgstr "Greift an"
+
+msgid "Retreating to the fire"
+msgstr "Zieht sich ans Feuer zurück"
+
+msgid "Holding position"
+msgstr "Hält die Stellung"
+
+msgctxt "female"
+msgid "Your leader "
+msgstr "Deine Anführerin "
+
+msgid "Your leader "
+msgstr "Dein Anführer "
+
+msgid " froze to death."
+msgstr " ist erfroren."
+
+msgid " was killed by an animal."
+msgstr " wurde von einem Tier getötet."
+
+msgid " was slain by a bandit."
+msgstr " wurde von einem Banditen erschlagen."
+
+msgid " fell in battle."
+msgstr " ist im Kampf gefallen."
+
+msgid " starved to death."
+msgstr " ist verhungert."
+
+msgid "{0} is wounded and has to recover."
+msgstr "{0} ist verwundet und muss sich erholen."
+
+msgid "{0} wolves are prowling around the village! It is safe by the fire."
+msgstr "{0} Wölfe streifen ums Dorf! Am Feuer ist es sicher."
+
+msgid "A bear was seen in the forest. Keep your distance!"
+msgstr "Im Wald wurde ein Bär gesehen. Haltet Abstand!"
+
+msgid "{0} killed a {1}."
+msgstr "{0} hat einen {1} erlegt."
+
+msgctxt "killed"
+msgid "bear"
+msgstr "Bären"
+
+msgid "{0} killed a bandit."
+msgstr "{0} hat einen Banditen erschlagen."
+
+msgid "Bandits have pitched a camp nearby!"
+msgstr "Banditen haben in der Nähe ein Lager aufgeschlagen!"
+
+msgid "A messenger of the bandits demands tribute. You have {0}."
+msgstr "Ein Bote der Banditen verlangt Abgaben. Du hast {0} Zeit."
+
+msgid "Raid! {0} to your village."
+msgstr "Überfall! {0} ins Dorf."
+
+msgid "One bandit is coming"
+msgstr "Ein Bandit kommt"
+
+msgid "{0} bandits are coming"
+msgstr "{0} Banditen kommen"
+
+msgid "The raid has been repelled! Their camp is now weakly manned."
+msgstr "Der Überfall ist abgewehrt! Ihr Lager ist jetzt schwächer besetzt."
+
+msgid "The bandits stole {0}."
+msgstr "Die Banditen haben {0} geraubt."
+
+msgid "The bandit camp is destroyed! Loot: {0}."
+msgstr "Das Banditenlager ist zerstört! Beute: {0}."
+
+msgid "The escorts of your caravan are losing heart!"
+msgstr "Die Begleiter deiner Karawane verlieren den Mut!"
+
+msgid "Your soldiers lose heart and flee!"
+msgstr "Deine Soldaten verlieren den Mut und fliehen!"
+
+msgid "{0} loses heart and flees!"
+msgstr "{0} verliert den Mut und flieht!"
+
+msgid "{0} has finished training: {1}."
+msgstr "{0} ist jetzt {1}."
+
+msgid "{0} was unhappy and has left the village."
+msgstr "{0} war unzufrieden und hat das Dorf verlassen."
+
+msgid "{0} is fleeing the famine in {1} and seeks refuge."
+msgstr "{0} flieht vor dem Hunger in {1} und sucht Zuflucht."
+
+msgid "The people in {0} are starving."
+msgstr "In {0} hungern die Leute."
+
+msgid "{0} is abandoned. The last people have moved away."
+msgstr "{0} ist verlassen. Die Letzten sind fortgezogen."
+
+msgid "With your squads {0} repelled a bandit raid."
+msgstr "Mit deinen Trupps hat {0} einen Überfall von Banditen abgewehrt."
+
+msgid "{0} repelled a bandit raid."
+msgstr "{0} hat einen Überfall von Banditen abgewehrt."
+
+msgid "Bandits plundered {0}. {1}."
+msgstr "Banditen haben {0} geplündert. {1}."
+
+msgid "One person died"
+msgstr "Es gab einen Toten"
+
+msgid "{0} people died"
+msgstr "Es gab {0} Tote"
+
+msgid "You are in {0} and now know its prices."
+msgstr "Du bist in {0} und kennst jetzt die Preise."
+
+msgid "New prices from {0}."
+msgstr "Neue Preise aus {0}."
+
+msgid "{0} nearby: {1}"
+msgstr "{0} in der Nähe: {1}"
+
+msgid "{0} {1} is waiting by the campfire."
+msgstr "{1}, {0}, wartet am Lagerfeuer."
+
+msgid "Your caravan gave {0} a gift: {1}."
+msgstr "Deine Karawane hat {0} beschenkt: {1}."
+
+msgid "Your caravan was in {0} but did not trade anything."
+msgstr "Deine Karawane war in {0}, hat aber nichts getauscht."
+
+msgid "Caravan in {0}: sold {1} for {2} gold, bought {3} for {4} gold."
+msgstr "Karawane in {0}: {1} verkauft für {2} Gold, {3} gekauft für {4} Gold."
+
+msgid "The caravan from {0} is back empty-handed."
+msgstr "Die Karawane aus {0} ist mit leeren Händen zurück."
+
+msgid "The caravan from {0} is back and brings {1}."
+msgstr "Die Karawane aus {0} ist zurück und bringt {1}."
+
+msgid "Ambush! {0} bandits attack your caravan to {1}."
+msgstr "Hinterhalt! {0} Banditen überfallen deine Karawane nach {1}."
+
+msgid "Your caravan has driven off the bandits and moves on."
+msgstr "Deine Karawane hat die Banditen vertrieben und zieht weiter."
+
+msgid "The bandits stole {0} from your caravan.{1}"
+msgstr "Die Banditen haben deiner Karawane {0} geraubt.{1}"
+
+msgid " It turns back."
+msgstr " Sie kehrt um."
+
+msgid "Your caravan found {0} abandoned and turns back."
+msgstr "Deine Karawane fand {0} verlassen vor und kehrt um."
+
+msgid "The caravan to {0} is lost."
+msgstr "Die Karawane nach {0} ist verschollen."
+
+msgid "Your squads are now guarding {0}."
+msgstr "Deine Trupps bewachen jetzt {0}."
+
+msgid "Your squads are camping outside {0}."
+msgstr "Deine Trupps lagern vor {0}."
+
+msgid "Provisions are running low: your squads head home from {0}."
+msgstr "Der Proviant geht zur Neige: Deine Trupps ziehen von {0} heim."
+
+msgid "Winter is coming: your squads head home from {0}."
+msgstr "Der Winter naht: Deine Trupps ziehen von {0} heim."
+
+msgid "Nobody can fight outside {0} any more. The wounded head home."
+msgstr "Vor {0} kann niemand mehr kämpfen. Die Verwundeten ziehen heim."
+
+msgid "One person is back from the campaign to {0}."
+msgstr "Vom Feldzug nach {0} ist einer zurück."
+
+msgid "The campaign to {0} is back, {1} people have returned."
+msgstr "Der Feldzug nach {0} ist zurück, {1} Leute sind wieder da."
+
+msgid "Nobody returns from the campaign to {0}."
+msgstr "Vom Feldzug nach {0} kehrt niemand zurück."
+
+msgid "{0} takes up arms: {1} against you."
+msgstr "{0} greift zu den Waffen: {1} sich euch entgegen."
+
+msgid "one person stands"
+msgstr "Einer stellt"
+
+msgid "{0} people stand"
+msgstr "{0} Leute stellen"
+
+msgid "Victory! {0} surrenders."
+msgstr "Sieg! {0} gibt auf."
+
+msgid "The attack on {0} has failed."
+msgstr "Der Angriff auf {0} ist gescheitert."
+
+msgid "The attack on {0} has failed. {1} now captive."
+msgstr "Der Angriff auf {0} ist gescheitert. {1} jetzt gefangen."
+
+msgid "One of your wounded is"
+msgstr "Einer deiner Verwundeten ist"
+
+msgid "{0} of your wounded are"
+msgstr "{0} deiner Verwundeten sind"
+
+msgid "You plunder {0}: {1}."
+msgstr "Ihr plündert {0}: {1}."
+
+msgid "{0} submits and is now your vassal."
+msgstr "{0} unterwirft sich und ist jetzt dein Vasall."
+
+msgid "{0} trusts you and becomes your vassal voluntarily!"
+msgstr "{0} vertraut dir und wird freiwillig dein Vasall!"
+
+msgid "You have a realm! Your village is now its capital and is called {0}."
+msgstr "Du hast ein Reich! Dein Dorf ist jetzt die Hauptstadt und heißt {0}."
+
+msgid "Tribute from {0}: {1}."
+msgstr "Tribut aus {0}: {1}."
+
+msgid "{0} {1} to pay tribute!"
+msgstr "{0} {1} den Tribut!"
+
+msgid "refuses"
+msgstr "verweigert"
+
+msgid "refuse"
+msgstr "verweigern"
+
+msgid "A revolt is looming in {0}!"
+msgstr "In {0} droht ein Aufstand!"
+
+msgid "{0} is unhappy and no longer wants to pay tribute."
+msgstr "{0} ist unzufrieden und will keinen Tribut mehr zahlen."
+
+msgid "Revolt in {0}: {1} {2} your squads!"
+msgstr "Aufstand in {0}! {1} {2} deine Trupps an."
+
+msgid "attacks"
+msgstr "greift"
+
+msgid "attack"
+msgstr "greifen"
+
+msgid "The revolt in {0} has been put down."
+msgstr "Der Aufstand in {0} ist niedergeschlagen."
+
+msgid "{0} has risen up and is free again!{1}"
+msgstr "{0} hat sich erhoben und ist wieder frei!{1}"
+
+msgid " Captured there: {0}."
+msgstr " Dort gefangen: {0}."
+
+msgid "{0} has subjugated {1}. A foreign kingdom has emerged!"
+msgstr "{0} hat {1} unterworfen. Ein fremdes Reich ist entstanden!"
+
+msgid "The kingdom of {0} has subjugated {1}."
+msgstr "Das Reich {0} hat {1} unterworfen."
+
+msgid "{0} repelled an attack from {1}."
+msgstr "{0} hat einen Angriff aus {1} abgewehrt."
+
+msgid "{0} put down a revolt in {1}."
+msgstr "{0} hat einen Aufstand in {1} niedergeschlagen."
+
+msgid "{0} has freed itself from {1}."
+msgstr "{0} hat sich von {1} befreit."
+
+msgid "The kingdom of {0} has fallen apart."
+msgstr "Das Reich {0} ist zerfallen."
+
+msgid "Your village is now a vassal of {0}. Tribute: {1}."
+msgstr "Dein Dorf ist jetzt Vasall von {0}. Tribut: {1}."
+
+msgid "{0} finds nothing to take from you."
+msgstr "{0} findet bei dir nichts zu holen."
+
+msgid "Tribute to {0}: {1}."
+msgstr "Tribut an {0}: {1}."
+
+msgid "A quiet year: {0} demands less tribute. New: {1}."
+msgstr "Ein ruhiges Jahr: {0} verlangt weniger Tribut. Neu: {1}."
+
+msgid "{0} sends you {1} against the bandits."
+msgstr "{0} schickt dir {1} gegen die Banditen."
+
+msgid "Revolt! Your village no longer obeys {0}."
+msgstr "Aufstand! Dein Dorf gehorcht {0} nicht mehr."
+
+msgid "Your village is free again! {0} keeps the peace for a year."
+msgstr "Dein Dorf ist wieder frei! {0} hält ein Jahr Ruhe."
+
+msgid "Your village is free again! {0} has no army left."
+msgstr "Dein Dorf ist wieder frei! {0} hat kein Heer mehr."
+
+msgid "Your village is free again!"
+msgstr "Dein Dorf ist wieder frei!"
+
+msgid "An envoy from {0} is waiting by the campfire for your answer."
+msgstr "Ein Bote aus {0} wartet am Lagerfeuer auf deine Antwort."
+
+msgid "{0} is gathering {1} against you. They arrive in about {2}."
+msgstr "{0} sammelt {1} gegen dich. Sie kommen in etwa {2}."
+
+msgid "An army from {0} has set out, {1}. Arrival in about {2}."
+msgstr "Ein Heer aus {0} ist aufgebrochen, {1}. Ankunft in etwa {2}."
+
+msgid "{0} has called off the attack on your village."
+msgstr "{0} hat den Angriff auf dein Dorf abgeblasen."
+
+msgid "The army from {0} is attacking your village!"
+msgstr "Das Heer aus {0} greift dein Dorf an!"
+
+msgid "Victory! The army from {0} flees.{1}"
+msgstr "Sieg! Das Heer aus {0} flieht.{1}"
+
+msgid " Captured: {0}."
+msgstr " Gefangen: {0}."
+
+msgid "The army from {0} has plundered your village: {1}."
+msgstr "Das Heer aus {0} hat dein Dorf geplündert: {1}."
+
+msgid "An army from {0} is marching against your vassal {1}. Arrival in about {2}."
+msgstr "Ein Heer aus {0} zieht gegen deinen Vasallen {1}. Ankunft in etwa {2}."
+
+msgid "{0} and your squads repelled the attack from {1}."
+msgstr "{0} und deine Trupps haben den Angriff aus {1} abgewehrt."
+
+msgid "{0} repelled the attack from {1} alone."
+msgstr "{0} hat den Angriff aus {1} allein abgewehrt."
+
+msgid "{0} has taken {1} from you."
+msgstr "{0} hat dir {1} abgenommen."
+
+msgid "{0} sends you {1} for your squads."
+msgstr "{0} schickt dir {1} für deine Trupps."
+
+msgid "{0} home to {1}."
+msgstr "{0} heim nach {1}."
+
+msgid "One person goes"
+msgstr "Eine Person geht"
+
+msgid "{0} people go"
+msgstr "{0} Leute gehen"
+
+msgid "{0} will never return to {1}. They resent you for it there."
+msgstr "{0} kehrt nicht mehr nach {1} zurück. Das nimmt man dir dort übel."
+
+msgid "{0} is abandoned. {1} with you."
+msgstr "{0} ist verlassen. {1} bei dir."
+
+msgid "One person from there stays"
+msgstr "Eine Person von dort bleibt"
+
+msgid "{0} people from there stay"
+msgstr "{0} Leute von dort bleiben"
+
+msgid "You spare {0} and head home."
+msgstr "Ihr verschont {0} und zieht heim."
+
+msgid "Loot from {0} in storage: {1}."
+msgstr "Beute aus {0} im Lager: {1}."
+
+msgid "{0} from {1} {2} along."
+msgstr "{0} aus {1} {2} mit."
+
+msgid "One captive"
+msgstr "Ein Gefangener"
+
+msgid "comes"
+msgstr "kommt"
+
+msgid "come"
+msgstr "kommen"
+
+msgid "{0} free again in {1}."
+msgstr "{0} in {1} wieder frei."
+
+msgid "One of your people is"
+msgstr "Einer deiner Leute ist"
+
+msgid "{0} of your people are"
+msgstr "{0} deiner Leute sind"
+
+msgid "{0} was held captive for ten days and may return home to {1}."
+msgstr "{0} war zehn Tage gefangen und darf nach {1} heimkehren."
+
+msgid "{0} from {1} has escaped from captivity."
+msgstr "{0} aus {1} ist aus der Gefangenschaft entkommen."
+
+msgid "Nobody paid the ransom for {0}. {1} stays in {2} forever."
+msgstr "Niemand hat {0} freigekauft. {1} bleibt für immer in {2}."
+
+msgid "Promise kept: {0} is grateful to you."
+msgstr "Versprechen gehalten: {0} ist dir dankbar."
+
+msgid "Promise broken: {0} is disappointed."
+msgstr "Versprechen gebrochen: {0} ist enttäuscht."
+
+msgid "{0} now leads your village."
+msgstr "{0} führt jetzt dein Dorf."
+
+msgid "Winter comes in {0} days. "
+msgstr "Der Winter kommt in {0} Tagen. "
+
+msgid "The coal only lasts for {0} of {1} days!"
+msgstr "Die Kohle reicht nur für {0} von {1} Tagen!"
+
+msgid "Is there enough food?"
+msgstr "Reicht das Essen?"
+
+msgid "Your village has survived winter {0}!"
+msgstr "Dein Dorf hat den {0}. Winter überlebt!"
+
+msgid "Resting"
+msgstr "Ruht sich aus"
+
+msgid "Going for a walk"
+msgstr "Geht spazieren"
+
+msgid "Going to the storage to eat"
+msgstr "Geht zum Essen ins Lager"
+
+msgid "Eating"
+msgstr "Isst"
+
+msgid "Going to the fire"
+msgstr "Geht ans Feuer"
+
+msgid "Warming up at the fire"
+msgstr "Wärmt sich am Feuer"
+
+msgid "Following your order"
+msgstr "Folgt deinem Befehl"
+
+msgid "Awaiting your order"
+msgstr "Wartet auf deinen Befehl"
+
+msgid "Fleeing to the fire"
+msgstr "Flieht ans Feuer"
+
+msgid "Fighting"
+msgstr "Kämpft"
+
+msgid "Recovering by the fire"
+msgstr "Erholt sich am Feuer"
+
+msgid "Marching with the squad"
+msgstr "Marschiert mit dem Trupp"
+
+msgid "Standing guard"
+msgstr "Hält Wache"
+
+msgid "Training in front of the barracks"
+msgstr "Übt vor der Kaserne"
+
+msgid "Going to the trading post"
+msgstr "Geht zum Handelsposten"
+
+msgid "Loading a donkey for the journey"
+msgstr "Belädt einen Esel für die Reise"
+
+msgid "On the road with a caravan"
+msgstr "Mit einer Karawane unterwegs"
+
+msgid "Trading in a neighbouring village"
+msgstr "Tauscht in einem Nachbardorf"
+
+msgid "Going to a conversation"
+msgstr "Geht zu einem Gespräch"
+
+msgid "Having a conversation"
+msgstr "Führt ein Gespräch"
+
+msgid "Working"
+msgstr "Arbeitet"
+
+msgid "Felling a tree"
+msgstr "Fällt einen Baum"
+
+msgid "Hunting"
+msgstr "Ist auf der Jagd"
+
+msgid "Sowing grain"
+msgstr "Sät Getreide"
+
+msgid "Harvesting grain"
+msgstr "Erntet Getreide"
+
+msgid "Fetching raw materials"
+msgstr "Holt Rohstoffe"
+
+msgid "Processing raw materials"
+msgstr "Verarbeitet Rohstoffe"
+
+msgid "Bringing goods to storage"
+msgstr "Bringt Waren ins Lager"
+
+msgid "Helping at the construction site"
+msgstr "Hilft auf der Baustelle"
+
+msgid "Breaking stone"
+msgstr "Bricht Stein"
+
+msgid "Mining iron"
+msgstr "Baut Eisen ab"
+
+msgid "Mining gold"
+msgstr "Schürft Gold"
+
+msgid "You"
+msgstr "Du"
+
+msgid "On the way to the campfire"
+msgstr "Ist auf dem Weg zum Lagerfeuer"
+
+msgid ""
+"\n"
+"Gold: you {0}, merchant {1}"
+msgstr ""
+"\n"
+"Gold: du {0}, Händler {1}"
+
+msgid "+{0} for {1}"
+msgstr "+{0} für {1}"
+
+msgid "The merchant has none of this."
+msgstr "Davon hat der Händler nichts."
+
+msgid "Buy: {0} {1} for {2} gold"
+msgstr "Kaufen: {0} {1} für {2} Gold"
+
+msgid "-{0} for {1}"
+msgstr "-{0} für {1}"
+
+msgid "Sell: {0} {1} for {2} gold"
+msgstr "Verkaufen: {0} {1} für {2} Gold"
+
+msgid "You have none of this."
+msgstr "Davon hast du nichts."
+
+msgid "The merchant pays nothing for this any more."
+msgstr "Dafür zahlt der Händler nichts mehr."
+
+msgid "The save game is empty."
+msgstr "Der Spielstand ist leer."
+
+msgid "The save game comes from a newer version of the game."
+msgstr "Der Spielstand stammt aus einer neueren Version des Spiels."
+
+msgid "The save game is incomplete."
+msgstr "Der Spielstand ist unvollständig."
+
+msgid "The village is missing from the save game."
+msgstr "Im Spielstand fehlt das Dorf."
+
+msgid "The save game is damaged."
+msgstr "Der Spielstand ist beschädigt."
+
+msgid "A building in the save game is invalid."
+msgstr "Ein Gebäude im Spielstand ist ungültig."
+
+msgid "A stock in the save game is invalid."
+msgstr "Ein Vorrat im Spielstand ist ungültig."
+
+msgid "The stock in the save game is invalid."
+msgstr "Der Vorrat im Spielstand ist ungültig."
+
+msgid "The wildlife in the save game is invalid."
+msgstr "Das Wild im Spielstand ist ungültig."
+
+msgid "The neighbouring villages in the save game are invalid."
+msgstr "Die Nachbardörfer im Spielstand sind ungültig."
+
+msgid "The neighbouring villages in the save game are not unique."
+msgstr "Die Nachbardörfer im Spielstand sind nicht eindeutig."
+
+msgid "Your realm in the save game is invalid."
+msgstr "Dein Reich im Spielstand ist ungültig."
+
+msgid "Your realm is missing from the save game."
+msgstr "Dein Reich fehlt im Spielstand."
+
+msgid "Your lord in the save game is invalid."
+msgstr "Dein Herr im Spielstand ist ungültig."
+
+msgid "The strangers in the save game are invalid."
+msgstr "Die Fremden im Spielstand sind ungültig."
+
+msgid "A promise in the save game is invalid."
+msgstr "Ein Versprechen im Spielstand ist ungültig."
+
+msgid "The animals in the save game are invalid."
+msgstr "Die Tiere im Spielstand sind ungültig."
+
+msgid "The bandits in the save game are invalid."
+msgstr "Die Banditen im Spielstand sind ungültig."
+
+msgid "The defenders in the save game are invalid."
+msgstr "Die Verteidiger im Spielstand sind ungültig."
+
+msgid "The animals and bandits in the save game are not unique."
+msgstr "Die Tiere und Banditen im Spielstand sind nicht eindeutig."
+
+msgid "The squads in the save game are invalid."
+msgstr "Die Trupps im Spielstand sind ungültig."
+
+msgid "The squads in the save game are not unique."
+msgstr "Die Trupps im Spielstand sind nicht eindeutig."
+
+msgid "A resident in the save game belongs to no squad."
+msgstr "Ein Einwohner im Spielstand gehört zu keinem Trupp."
+
+msgid "A soldier in the save game belongs to no barracks."
+msgstr "Ein Soldat im Spielstand gehört zu keiner Kaserne."
+
+msgid "A squad in the save game mixes soldiers and militia."
+msgstr "Ein Trupp im Spielstand mischt Soldaten und Miliz."
+
+msgid "A vassal's squad in the save game is invalid."
+msgstr "Ein Trupp eines Vasallen im Spielstand ist ungültig."
+
+msgid "The caravans in the save game are invalid."
+msgstr "Die Karawanen im Spielstand sind ungültig."
+
+msgid "The caravans in the save game are not unique."
+msgstr "Die Karawanen im Spielstand sind nicht eindeutig."
+
+msgid "A resident in the save game belongs to no caravan."
+msgstr "Ein Einwohner im Spielstand gehört zu keiner Karawane."
+
+msgid "A squad in the save game escorts an unknown caravan."
+msgstr "Ein Trupp im Spielstand begleitet eine fremde Karawane."
+
+msgid "The campaigns in the save game are invalid."
+msgstr "Die Feldzüge im Spielstand sind ungültig."
+
+msgid "The campaigns in the save game are not unique."
+msgstr "Die Feldzüge im Spielstand sind nicht eindeutig."
+
+msgid "A resident in the save game belongs to no campaign."
+msgstr "Ein Einwohner im Spielstand gehört zu keinem Feldzug."
+
+msgid "A squad in the save game belongs to an unknown campaign."
+msgstr "Ein Trupp im Spielstand gehört zu einem fremden Feldzug."
+
+msgid "A battle in the save game is invalid."
+msgstr "Ein Kampf im Spielstand ist ungültig."
+
+msgid "The captives in the save game are invalid."
+msgstr "Die Gefangenen im Spielstand sind ungültig."
+
+msgid "There are several leaders in the save game."
+msgstr "Im Spielstand gibt es mehrere Anführer."
+
+msgid "The summary in the save game is invalid."
+msgstr "Der Rückblick im Spielstand ist ungültig."
+
+msgid "The residents in the save game are not unique."
+msgstr "Die Einwohner im Spielstand sind nicht eindeutig."
+
+msgid "The buildings in the save game are not unique."
+msgstr "Die Gebäude im Spielstand sind nicht eindeutig."
+
+msgid "A squad in the save game is invalid."
+msgstr "Ein Trupp im Spielstand ist ungültig."
+
+msgid "An animal in the save game is invalid."
+msgstr "Ein Tier im Spielstand ist ungültig."
+
+msgid "A bandit in the save game is invalid."
+msgstr "Ein Bandit im Spielstand ist ungültig."
+
+msgid "A defender in the save game is invalid."
+msgstr "Ein Verteidiger im Spielstand ist ungültig."
+
+msgid "A captive in the save game is invalid."
+msgstr "Ein Gefangener im Spielstand ist ungültig."
+
+msgid "The bandit camp in the save game is invalid."
+msgstr "Das Lager der Banditen im Spielstand ist ungültig."
+
+msgid "A stranger in the save game is invalid."
+msgstr "Ein Fremder im Spielstand ist ungültig."
+
+msgid "A neighbouring village in the save game is invalid."
+msgstr "Ein Nachbardorf im Spielstand ist ungültig."
+
+msgid "A neighbouring village in the save game stands in an impossible place."
+msgstr "Ein Nachbardorf im Spielstand steht an einem unmöglichen Ort."
+
+msgid "The foreign kingdoms in the save game are invalid."
+msgstr "Die fremden Reiche im Spielstand sind ungültig."
+
+msgid "A foreign kingdom in the save game is invalid."
+msgstr "Ein fremdes Reich im Spielstand ist ungültig."
+
+msgid "A vassal in the save game has no lord."
+msgstr "Ein Vasall im Spielstand hat keinen Herrn."
+
+msgid "The envoy in the save game is invalid."
+msgstr "Der Bote im Spielstand ist ungültig."
+
+msgid "The army in the save game is invalid."
+msgstr "Das Heer im Spielstand ist ungültig."
+
+msgid "The army's route in the save game is invalid."
+msgstr "Der Weg des Heeres im Spielstand ist ungültig."
+
+msgid "A caravan in the save game is invalid."
+msgstr "Eine Karawane im Spielstand ist ungültig."
+
+msgid "A caravan's route in the save game is invalid."
+msgstr "Der Weg einer Karawane im Spielstand ist ungültig."
+
+msgid "A campaign in the save game is invalid."
+msgstr "Ein Feldzug im Spielstand ist ungültig."
+
+msgid "A campaign's route in the save game is invalid."
+msgstr "Der Weg eines Feldzugs im Spielstand ist ungültig."
+
+msgid "The merchant in the save game is invalid."
+msgstr "Der Händler im Spielstand ist ungültig."
+
+msgid "A resident in the save game is invalid."
+msgstr "Ein Einwohner im Spielstand ist ungültig."
+
+msgid "The map in the save game is incomplete."
+msgstr "Die Karte im Spielstand ist unvollständig."
+
+msgid "The map in the save game has the wrong size."
+msgstr "Die Karte im Spielstand hat die falsche Größe."
+
+msgid "The map in the save game is invalid."
+msgstr "Die Karte im Spielstand ist ungültig."
+
+msgid "The starting area in the save game is invalid."
+msgstr "Der Startplatz im Spielstand ist ungültig."
+
+msgid "The map in the save game contains unknown terrain."
+msgstr "Die Karte im Spielstand enthält unbekanntes Gelände."
+
+msgctxt "female"
+msgid "Attacker"
+msgstr "Angreiferin"
+
+msgctxt "female"
+msgid "Defender"
+msgstr "Verteidigerin"
+
+msgctxt "killed"
+msgid "wolf"
+msgstr "Wolf"
+
+msgid "“{0}”"
+msgstr "„{0}“"

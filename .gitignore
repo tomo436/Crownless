@@ -1,0 +1,15 @@
+# Godot
+.godot/
+*.translation
+export_presets.cfg
+
+# .NET
+bin/
+obj/
+TestResults/
+
+# Editors
+.vs/
+.vscode/
+.idea/
+*.user

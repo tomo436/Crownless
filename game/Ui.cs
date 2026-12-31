@@ -1,0 +1,106 @@
+using Godot;
+
+namespace Crownless;
+
+/// <summary>Building blocks used by several displays.</summary>
+public static class Ui
+{
+    public static readonly Color DangerColor = Color.FromHtml("ff8a70");
+
+    /// <summary>Colours of the realms, in the order of their numbers.</summary>
+    public static readonly Color[] RealmColors = [Color.FromHtml("4a86e8"), Color.FromHtml("d64541"), Color.FromHtml("3fae5a"), Color.FromHtml("a05ad6"), Color.FromHtml("e8b23a"), Color.FromHtml("35b8b0")];
+
+    /// <summary>Colours of foreign kingdoms, by number. Your own realm can have none of them.</summary>
+    public static readonly Color[] KingdomColors = [Color.FromHtml("f07f1f"), Color.FromHtml("d9dde2")];
+
+    private static readonly StyleBoxFlat PanelStyle = CreatePanelStyle();
+
+    /// <summary>Fills a panel with stacked rows and some margin.</summary>
+    public static VBoxContainer AddRows(PanelContainer panel)
+    {
+        panel.AddThemeStyleboxOverride("panel", PanelStyle);
+        var margin = new MarginContainer();
+        foreach (string side in new[] { "left", "top", "right", "bottom" }) margin.AddThemeConstantOverride($"margin_{side}", 10);
+        var rows = new VBoxContainer();
+        margin.AddChild(rows);
+        panel.AddChild(margin);
+        return rows;
+    }
+
+    private static StyleBoxFlat CreatePanelStyle()
+    {
+        var style = new StyleBoxFlat { BgColor = new Color(0.13f, 0.11f, 0.1f, 0.88f) };
+        style.SetCornerRadiusAll(4);
+        return style;
+    }
+
+    public static Label AddTitle(Container parent, string text = "")
+    {
+        var label = new Label { Text = text };
+        label.AddThemeFontSizeOverride("font_size", 20);
+        parent.AddChild(label);
+        return label;
+    }
+
+    public static Label AddLabel(Container parent)
+    {
+        var label = new Label();
+        parent.AddChild(label);
+        return label;
+    }
+
+    public static Button AddButton(Container parent, string text)
+    {
+        // Without focus, otherwise the space bar would trigger the last clicked button.
+        var button = new Button { Text = text, FocusMode = Control.FocusModeEnum.None };
+        parent.AddChild(button);
+        return button;
+    }
+
+    public static Button AddToggle(Container parent, string text, ButtonGroup? group = null)
+    {
+        Button button = AddButton(parent, text);
+        button.ToggleMode = true;
+        button.ButtonGroup = group;
+        button.AddThemeColorOverride("font_pressed_color", Colors.Gold);
+        button.AddThemeColorOverride("font_hover_pressed_color", Colors.Gold);
+        return button;
+    }
+
+    /// <summary>Text that is readable on any background and catches no clicks.</summary>
+    public static Label CreateShadowLabel(int fontSize = 16)
+    {
+        var label = new Label { MouseFilter = Control.MouseFilterEnum.Ignore, HorizontalAlignment = HorizontalAlignment.Center };
+        label.AddThemeFontSizeOverride("font_size", fontSize);
+        label.AddThemeColorOverride("font_shadow_color", new Color(0, 0, 0, 0.85f));
+        label.AddThemeColorOverride("font_outline_color", new Color(0, 0, 0, 0.85f));
+        label.AddThemeConstantOverride("outline_size", 6);
+        return label;
+    }
+
+    public static void PlaceTopRight(Control control)
+    {
+        control.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.TopRight);
+        control.GrowHorizontal = Control.GrowDirection.Begin;
+        control.OffsetTop = 12;
+        control.OffsetRight = -12;
+    }
+
+    public static void PlaceBottomRight(Control control)
+    {
+        control.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.BottomRight);
+        control.GrowHorizontal = Control.GrowDirection.Begin;
+        control.GrowVertical = Control.GrowDirection.Begin;
+        control.OffsetRight = -12;
+        control.OffsetBottom = -12;
+    }
+
+    /// <summary>At the bottom centre, but above the help lines.</summary>
+    public static void PlaceBottomCenter(Control control)
+    {
+        control.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.CenterBottom);
+        control.GrowHorizontal = Control.GrowDirection.Both;
+        control.GrowVertical = Control.GrowDirection.Begin;
+        control.OffsetBottom = -70;
+    }
+}

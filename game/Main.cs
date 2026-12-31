@@ -1,0 +1,878 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Crownless.Simulation;
+using Crownless.Simulation.Combat;
+using Crownless.Simulation.Neighbors;
+using Crownless.Simulation.People;
+using Crownless.Simulation.Realms;
+using Crownless.Simulation.Recruiting;
+using Crownless.Simulation.Time;
+using Crownless.Simulation.Trade;
+using Crownless.Simulation.World;
+using Godot;
+
+namespace Crownless;
+
+/// <summary>
+/// Entry point of the game: connects game state, time, map, camera and display.
+/// Options after "--" for testing: --seed=123, --tick=9000 to simulate ahead, --zoom=0 to 7, --map=1 for the overview map,
+/// --save=path.json for another save game, --screenshot=path.png to take a picture and quit, --language=de for another language.
+/// </summary>
+public partial class Main : Node2D
+{
+    private const int MaxRandomSeed = 1_000_000;
+    private const double NewsSeconds = 8;
+
+    /// <summary>If the mouse moves fewer pixels than this, it was a click and not a drag.</summary>
+    private const float ClickTolerance = 6;
+
+    /// <summary>Forces a language for tests. Otherwise the game uses the one the player chose.</summary>
+    [Export]
+    public string Language { get; set; } = "";
+
+    private readonly TickClock _clock = new();
+    private readonly GameCamera _camera = new();
+    private Hud _hud = null!;
+    private SaveFile _saveFile = null!;
+    private GameState _game = null!;
+    private WorldView? _world;
+    private GameSpeed _speedBeforePause = GameSpeed.Normal;
+    private readonly BuildPreview _preview = new();
+    private Vector2 _mousePosition;
+    private Vector2 _rightPressPosition;
+    private bool _isTalkOpen;
+    private bool _isPausedForTalk;
+    private int? _personId;
+    private int? _structureId;
+    private int? _enemyId;
+    private int? _squadId;
+    private bool _isCampSelected;
+    private int? _neighborId;
+
+    /// <summary>Trading post the caravan panel is open for.</summary>
+    private int? _caravanPostId;
+
+    /// <summary>Village the campaign panel is open for.</summary>
+    private int? _campaignTargetId;
+
+    /// <summary>Victorious campaign that may decide the fate of a village.</summary>
+    private int? _settledCampaignId;
+
+    /// <summary>Vassal selected in the realm panel, 0 for the first one, or null if it is closed.</summary>
+    private int? _vassalId;
+    private bool _isLordSelected;
+
+    public override void _Ready()
+    {
+        _saveFile = new SaveFile(GetOption("save") ?? SaveFile.DefaultPath);
+        if (GetOption("language") is { } language) Language = language;
+        L.Use(Language.Length > 0 ? Language : Settings.LoadLanguage());
+        AddChild(_camera);
+        AddChild(_preview);
+        _hud = CreateHud();
+
+        GameState game = GameState.NewGame(int.TryParse(GetOption("seed"), out int seed) ? seed : RandomSeed());
+        if (int.TryParse(GetOption("tick"), out int ticks))
+        {
+            for (int i = 0; i < ticks; i++) game.Advance();
+        }
+        StartGame(game);
+
+        if (int.TryParse(GetOption("zoom"), out int zoom)) _camera.SetZoomLevel(zoom);
+        if (GetOption("map") is not null) ToggleMap();
+        if (GetOption("screenshot") is { } path) SaveScreenshotAndQuit(path);
+    }
+
+    private Hud CreateHud()
+    {
+        var hud = new Hud();
+        hud.SpeedChosen += SetSpeed;
+        hud.SaveChosen += Save;
+        hud.LoadChosen += Load;
+        hud.LanguageChosen += SwitchLanguage;
+        hud.BuildPanel.KindChosen += ToggleBuilding;
+        hud.StructurePanel.PriorityChosen += SetPriority;
+        hud.StructurePanel.DemolishChosen += Demolish;
+        hud.StructurePanel.ProductChosen += SetProduct;
+        hud.StructurePanel.RecruitChosen += Recruit;
+        hud.StructurePanel.DischargeChosen += Discharge;
+        hud.StructurePanel.PayToggled += TogglePay;
+        hud.ResidentPanel.SuccessorChosen += NameSuccessor;
+        hud.EndPanel.LoadChosen += Load;
+        hud.EndPanel.NewGameChosen += StartNewWorld;
+        hud.StrangerPanel.TalkChosen += () => TalkTo(_personId);
+        hud.NoticePanel.StrangerChosen += ShowPerson;
+        hud.NoticePanel.AnimalChosen += kind => ShowEnemy(_game.Animals.FirstOrDefault(a => a.Kind == kind));
+        hud.NoticePanel.RaiderChosen += () => ShowEnemy(_game.Bandits.FirstOrDefault(b => b.CaravanId == 0 && (b.State == BanditState.Raiding || b.Carrying is not null)));
+        hud.NoticePanel.MerchantChosen += ShowPerson;
+        hud.TradePanel.BuyChosen += resource => Trade(_game.TryBuy(resource));
+        hud.TradePanel.SellChosen += resource => Trade(_game.TrySell(resource));
+        hud.NoticePanel.EnvoyChosen += ShowEnvoy;
+        hud.NoticePanel.ArmyChosen += ShowArmy;
+        hud.NoticePanel.MarchChosen += () =>
+        {
+            if (_game.Kingdoms.FirstOrDefault(k => k.March is not null) is { March: { } march }) ShowNeighbor(_game.FindNeighbor(march.VillageId)!);
+        };
+        hud.EnvoyPanel.AnswerChosen += AnswerEnvoy;
+        hud.NoticePanel.CampChosen += ShowCamp;
+        hud.CampPanel.PayChosen += PayBandits;
+        hud.CampPanel.RecruitChosen += RecruitBandits;
+        hud.CampPanel.AttackChosen += () => ShowOrder(_game.AttackCamp());
+        hud.NeighborPanel.VisitChosen += VisitNeighbor;
+        hud.NeighborPanel.CaravanChosen += () => EquipCaravan(NeighborPanel.FindFreePost(_game)?.Id, _neighborId);
+        hud.NeighborPanel.CampaignChosen += () => PlanCampaign(_neighborId);
+        hud.CampaignPanel.SendChosen += SendCampaign;
+        hud.CampaignPanel.CloseChosen += Cancel;
+        hud.StructurePanel.EquipChosen += () => EquipCaravan(_structureId, null);
+        hud.StructurePanel.CancelCaravanChosen += CancelCaravan;
+        hud.NoticePanel.CaravanChosen += ShowCaravan;
+        hud.CaravanPanel.SendChosen += SendCaravan;
+        hud.CaravanPanel.CloseChosen += Cancel;
+        hud.EnemyPanel.AttackChosen += () => Attack(_enemyId);
+        hud.AlarmChosen += ToggleAlarm;
+        hud.MapChosen += ToggleMap;
+        hud.MapPanel.CloseChosen += ToggleMap;
+        hud.MapPanel.PlaceChosen += place =>
+        {
+            ToggleMap();
+            if (FindNeighborAt(place) is { } neighbor) ShowNeighbor(neighbor);
+            else _camera.JumpTo(place);
+        };
+        hud.NoticePanel.SquadChosen += ShowSquad;
+        hud.SquadPanel.HoldChosen += () => OrderSquad(squad => _game.Hold(squad));
+        hud.SquadPanel.RetreatChosen += () => OrderSquad(squad =>
+        {
+            _game.Retreat(squad);
+            return OrderResult.Ok;
+        });
+        hud.SquadPanel.DismissChosen += DismissSquad;
+        hud.SquadPanel.EndCampaignChosen += EndCampaign;
+        hud.SquadPanel.QuestionAsked += ShowState;
+        hud.SquadPanel.AttackChosen += AttackVillage;
+        hud.SquadPanel.SettleChosen += () => ShowVictory(SelectedCampaign);
+        hud.BattlePanel.DecisionMade += SettleBattle;
+        hud.NoticePanel.CaptivesChosen += ShowCaptives;
+        hud.NoticePanel.RealmChosen += () => ShowRealm(0);
+        hud.NoticePanel.LordChosen += ShowLord;
+        hud.LordPanel.QuestionAsked += ShowState;
+        hud.LordPanel.JumpChosen += () =>
+        {
+            if (_game.Lord is { } lord) ShowNeighbor(_game.FindNeighbor(lord.KingdomId)!);
+        };
+        hud.LordPanel.RansomChosen += () =>
+        {
+            _game.TryBuyFreedom();
+            ShowState();
+        };
+        hud.LordPanel.RevoltChosen += () =>
+        {
+            _game.TryRevolt();
+            ShowState();
+        };
+        hud.EnvoyPanel.QuestionAsked += ShowState;
+        hud.NeighborPanel.TributeChosen += () => ShowRealm(_neighborId ?? 0);
+        hud.NeighborPanel.NegotiationChosen += Negotiate;
+        hud.RealmPanel.VassalChosen += ShowRealm;
+        hud.RealmPanel.TributeChosen += SetTribute;
+        hud.RealmPanel.RenameChosen += RenameRealm;
+        hud.RealmPanel.QuestionAsked += ShowState;
+        hud.RealmPanel.JumpChosen += () =>
+        {
+            if (SelectedVassal is { } vassal) ShowNeighbor(vassal);
+        };
+        hud.RealmPanel.ReleaseChosen += ReleaseVassal;
+        hud.RealmPanel.StationChosen += () => PlanCampaign(SelectedVassal?.Id);
+        hud.CaptivePanel.NextChosen += ShowPerson;
+        hud.CaptivePanel.ReleaseChosen += ReleaseCaptive;
+        hud.CaptivePanel.RansomChosen += RansomCaptive;
+        hud.CaptivePanel.PersuadeChosen += PersuadeCaptive;
+        hud.TalkPanel.AskChosen += AskForWish;
+        hud.TalkPanel.MealChosen += ShareMeal;
+        hud.TalkPanel.OfferChosen += MakeOffer;
+        hud.TalkPanel.EndChosen += EndTalk;
+        AddChild(hud);
+        return hud;
+    }
+
+    /// <summary>Texts are set when a panel is created, so all of them are created anew.</summary>
+    private void SwitchLanguage()
+    {
+        L.Use(L.Language == L.German ? L.English : L.German);
+        if (Language.Length == 0) Settings.SaveLanguage(L.Language);
+        Hud old = _hud;
+        _hud = CreateHud();
+        old.QueueFree();
+        if (_game.IsTalking) _hud.TalkPanel.Say(Texts.Greeting(_game.TalkPartner!.Kind));
+        ShowState();
+    }
+
+    public override void _Process(double delta)
+    {
+        int ticks = _clock.Advance(delta);
+        for (int i = 0; i < ticks && !_game.IsLost; i++) _game.Advance();
+        if (ticks > 0) ShowState();
+        if (_game.IsLost && _clock.Speed != GameSpeed.Paused) SetSpeed(GameSpeed.Paused);
+        if (_game.IsTalking != _isTalkOpen) ToggleTalk();
+        // In every frame, so that the figures also move smoothly between ticks.
+        _world?.ShowCreatures(_game, _clock.TickFraction, _personId, _enemyId, _squadId);
+        _hud.MapPanel.ShowState(_game, VisibleWorld);
+        ShowPreview(delta);
+    }
+
+    public override void _Input(InputEvent @event)
+    {
+        if (@event is InputEventMouse mouse) _mousePosition = mouse.Position;
+    }
+
+    public override void _UnhandledInput(InputEvent @event)
+    {
+        if (@event is not InputEventMouseButton click) return;
+
+        switch (click)
+        {
+            case { ButtonIndex: MouseButton.Left, Pressed: true }:
+                if (_preview.Kind is { } kind) Build(kind);
+                else Select(ToWorld(click.Position));
+                break;
+            case { ButtonIndex: MouseButton.Right, Pressed: true }:
+                _rightPressPosition = click.Position;
+                break;
+            case { ButtonIndex: MouseButton.Right } when click.Position.DistanceTo(_rightPressPosition) < ClickTolerance:
+                if (_preview.Kind is null) SendLeader(ToWorld(click.Position));
+                else Cancel();
+                break;
+        }
+    }
+
+    public override void _UnhandledKeyInput(InputEvent @event)
+    {
+        if (@event is not InputEventKey { Pressed: true, Echo: false } key) return;
+
+        switch (key.Keycode)
+        {
+            case Key.Space: TogglePause(); break;
+            case Key.Key1: SetSpeed(GameSpeed.Normal); break;
+            case Key.Key2: SetSpeed(GameSpeed.Fast); break;
+            case Key.Key3: SetSpeed(GameSpeed.VeryFast); break;
+            case Key.M: ToggleAlarm(); break;
+            case Key.K: ToggleMap(); break;
+            case Key.H: CenterOnVillage(); break;
+            case Key.Escape when _hud.MapPanel.Visible: ToggleMap(); break;
+            case Key.Escape: Cancel(); break;
+            case Key.F5: Save(); break;
+            case Key.F9: Load(); break;
+            case Key.N: StartNewWorld(); break;
+        }
+    }
+
+    private static int RandomSeed() => Random.Shared.Next(MaxRandomSeed);
+
+    private void StartNewWorld()
+    {
+        bool wasLost = _game.IsLost;
+        StartGame(GameState.NewGame(RandomSeed()));
+        // Time stands still after a defeat.
+        if (wasLost) SetSpeed(GameSpeed.Normal);
+    }
+
+    private void StartGame(GameState game)
+    {
+        _hud.EndPanel.Cause = "";
+        _game = game;
+        _isTalkOpen = false;
+        _isPausedForTalk = false;
+        Deselect();
+        _preview.Stop();
+        _world?.QueueFree();
+        _world = new WorldView(game.Map);
+        AddChild(_world);
+        _camera.SetBounds(_world.PixelSize);
+        CenterOnVillage();
+        ShowState();
+    }
+
+    private void ShowState()
+    {
+        _world?.ShowState(_game, _structureId, _isCampSelected, _neighborId);
+        ShowNews(_game.TakeNews());
+        _hud.ShowState(_game, _clock.Speed, _preview.Kind, _personId, _structureId, _enemyId, _squadId, _isCampSelected, _neighborId, _caravanPostId, _campaignTargetId, _settledCampaignId, _vassalId, _isLordSelected);
+    }
+
+    /// <summary>The part of the world the screen currently shows.</summary>
+    private Rect2 VisibleWorld => GetCanvasTransform().AffineInverse() * GetViewportRect();
+
+    private void ToggleMap() => _hud.MapPanel.Toggle(_game, VisibleWorld);
+
+    private Vector2 ToWorld(Vector2 screenPosition) => GetCanvasTransform().AffineInverse() * screenPosition;
+
+    private void Select(Vector2 worldPosition)
+    {
+        _caravanPostId = null;
+        _campaignTargetId = null;
+        _vassalId = null;
+        _isLordSelected = false;
+        _personId = _world?.FindPersonAt(worldPosition);
+        _enemyId = _personId is null ? _world?.FindEnemyAt(worldPosition) : null;
+        _structureId = _personId is null && _enemyId is null ? _world?.FindStructureAt(worldPosition) : null;
+        _isCampSelected = _personId is null && _enemyId is null && IsCampAt(worldPosition);
+        _neighborId = _personId is null && _enemyId is null && _structureId is null && !_isCampSelected ? FindNeighborAt(worldPosition)?.Id : null;
+        // Anyone who belongs to a squad stands for the whole squad.
+        int squadId = _game.Residents.FirstOrDefault(r => r.Id == _personId)?.SquadId ?? 0;
+        _squadId = squadId == 0 ? null : squadId;
+        if (_squadId is not null) _personId = null;
+        ShowState();
+    }
+
+    private void Deselect()
+    {
+        _personId = null;
+        _structureId = null;
+        _enemyId = null;
+        _squadId = null;
+        _isCampSelected = false;
+        _neighborId = null;
+        _caravanPostId = null;
+        _campaignTargetId = null;
+        _settledCampaignId = null;
+        _vassalId = null;
+        _isLordSelected = false;
+    }
+
+    private bool IsCampAt(Vector2 worldPosition) => _game.Camp is { } camp && camp.Contains(WorldView.ToTile(worldPosition));
+
+    private Neighbor? FindNeighborAt(Vector2 worldPosition) => _game.Neighbors.FirstOrDefault(n => n.Contains(WorldView.ToTile(worldPosition)));
+
+    private void ShowNeighbor(Neighbor neighbor)
+    {
+        Cancel();
+        _neighborId = neighbor.Id;
+        _camera.JumpTo(WorldView.ToPixel(neighbor.Center));
+        ShowState();
+    }
+
+    private void VisitNeighbor()
+    {
+        if (_game.Neighbors.FirstOrDefault(n => n.Id == _neighborId) is { } neighbor) ShowOrder(_game.Visit(neighbor));
+    }
+
+    /// <param name="neighborId">Destination that is already certain, otherwise the last one stays.</param>
+    private void EquipCaravan(int? postId, int? neighborId)
+    {
+        if (postId is null) return;
+        Cancel();
+        if (neighborId is { } id) _hud.CaravanPanel.SetTarget(id);
+        _caravanPostId = postId;
+        ShowState();
+    }
+
+    private void SendCaravan(CaravanPlan plan)
+    {
+        if (_caravanPostId is not { } id || _game.Map.FindStructure(id) is not { } post) return;
+        CaravanProblem problem = _game.SendCaravan(post, plan);
+        _hud.ShowMessage(problem == CaravanProblem.None ? L.T("The carriers are gathering at the trading post.") : Texts.Describe(problem));
+        if (problem == CaravanProblem.None) Cancel();
+        else ShowState();
+    }
+
+    private void PlanCampaign(int? target)
+    {
+        Cancel();
+        _campaignTargetId = target;
+        ShowState();
+    }
+
+    private void SendCampaign(IReadOnlyCollection<int> squadIds)
+    {
+        if (_campaignTargetId is not { } id || _game.FindNeighbor(id) is not { } target) return;
+        CampaignProblem problem = _game.SendCampaign(target, squadIds);
+        _hud.ShowMessage(problem == CampaignProblem.None ? L.T("The squads are gathering at the storage and packing provisions.") : Texts.Describe(problem));
+        if (problem == CampaignProblem.None) ShowSquad(squadIds.First());
+        else ShowState();
+    }
+
+    /// <summary>Cancels the campaign of the selected squad or calls it home.</summary>
+    private void EndCampaign()
+    {
+        if (SelectedCampaign is { } campaign) _game.TryEnd(campaign);
+        ShowState();
+    }
+
+    /// <summary>The campaign of the selected squad.</summary>
+    private Campaign? SelectedCampaign => _game.Squads.FirstOrDefault(s => s.Id == _squadId) is { } squad ? _game.FindCampaign(squad.CampaignId) : null;
+
+    private void AttackVillage()
+    {
+        if (SelectedCampaign is { } campaign) ShowOrder(_game.AttackVillage(campaign));
+    }
+
+    /// <summary>Time stops so that the decision can be made calmly.</summary>
+    private void ShowVictory(Campaign? campaign)
+    {
+        if (campaign is null) return;
+        _preview.Stop();
+        Deselect();
+        _settledCampaignId = campaign.Id;
+        SetSpeed(GameSpeed.Paused);
+    }
+
+    private void SettleBattle(Settlement settlement, bool takesCaptives)
+    {
+        if (_game.FindCampaign(_settledCampaignId ?? 0) is not { } campaign || !_game.TrySettle(campaign, settlement, takesCaptives)) return;
+        if (settlement == Settlement.Subjugate)
+        {
+            // Time keeps standing still so that the tribute can be set right away.
+            ShowRealm(campaign.NeighborId);
+            return;
+        }
+        Cancel();
+        if (_clock.Speed == GameSpeed.Paused) SetSpeed(_speedBeforePause);
+    }
+
+    private void ShowRealm(int vassalId)
+    {
+        Cancel();
+        _vassalId = vassalId;
+        ShowState();
+    }
+
+    private void ShowLord()
+    {
+        Cancel();
+        _isLordSelected = true;
+        ShowState();
+    }
+
+    private Neighbor? SelectedVassal => _vassalId is null ? null : _game.Vassals.FirstOrDefault(v => v.Id == _vassalId) ?? _game.Vassals.FirstOrDefault();
+
+    /// <summary>The leader asks the village they are standing in to submit.</summary>
+    private void Negotiate()
+    {
+        if (_game.FindNeighbor(_neighborId ?? 0) is not { } village) return;
+        if (_game.TryNegotiate(village))
+        {
+            SetSpeed(GameSpeed.Paused);
+            ShowRealm(village.Id);
+            return;
+        }
+        _hud.ShowMessage(L.F($"{village.Name} wants to stay free."), NewsSeconds);
+        ShowState();
+    }
+
+    private void SetTribute(TributeLevel gold, TributeLevel goods, TributeLevel troops)
+    {
+        if (SelectedVassal is { } vassal) _game.SetTribute(vassal, gold, goods, troops);
+        ShowState();
+    }
+
+    private void RenameRealm(string name, int color)
+    {
+        if (!_game.TryRenameRealm(name, color)) _hud.ShowMessage(L.T("Your realm needs a name."));
+        ShowState();
+    }
+
+    private void ReleaseVassal()
+    {
+        if (SelectedVassal is { } vassal && _game.TryReleaseVassal(vassal)) _hud.ShowMessage(L.F($"{vassal.Name} is free again and thanks you."), NewsSeconds);
+        ShowState();
+    }
+
+    private Captive? SelectedCaptive => _game.Captives.FirstOrDefault(c => c.Id == _personId);
+
+    private void ShowCaptives(bool areOurs)
+    {
+        if (_game.Captives.FirstOrDefault(c => c.IsOurs == areOurs) is { } captive) ShowPerson(captive.Id);
+    }
+
+    private void ReleaseCaptive()
+    {
+        if (SelectedCaptive is { } captive && _game.TryRelease(captive)) _hud.ShowMessage(L.F($"{captive.Person.Name} thanks you and goes home."), NewsSeconds);
+        Cancel();
+    }
+
+    private void RansomCaptive()
+    {
+        if (SelectedCaptive is not { } captive) return;
+        int price = _game.GetRansom(captive);
+        if (!_game.TryRansom(captive)) return;
+        _hud.ShowMessage(captive.IsOurs ? L.F($"{captive.Person.Name} is free and heads home.") : L.F($"{captive.Person.Name} returns home. You receive {price} gold."), NewsSeconds);
+        ShowState();
+    }
+
+    private void PersuadeCaptive()
+    {
+        if (SelectedCaptive is not { } captive) return;
+        _hud.ShowMessage(_game.TryPersuade(captive) ? L.F($"{captive.Person.Name} stays and moves to your village!") : L.F($"{captive.Person.Name} does not want to stay with you."), NewsSeconds);
+        ShowState();
+    }
+
+    private void CancelCaravan()
+    {
+        if (_structureId is { } id && _game.FindCaravan(id) is { } caravan) _game.TryCancel(caravan);
+        ShowState();
+    }
+
+    private void ShowCaravan(int id)
+    {
+        if (_game.FindCaravan(id) is { } caravan && _game.GetMembers(caravan).FirstOrDefault() is { } first) ShowPerson(first.Id);
+    }
+
+    private void ToggleBuilding(StructureKind kind)
+    {
+        bool isSame = _preview.Kind == kind;
+        Cancel();
+        if (isSame) return;
+        _preview.Start(kind);
+        ShowState();
+    }
+
+    private void Cancel()
+    {
+        _preview.Stop();
+        Deselect();
+        ShowState();
+    }
+
+    private void ShowPreview(double delta)
+    {
+        _preview.Update(_game, ToWorld(_mousePosition), delta);
+        _hud.ShowHint(_preview.Kind is null ? "" : Texts.Describe(_preview.Result));
+    }
+
+    private void Build(StructureKind kind)
+    {
+        // The preview may be one frame old, so the place directly under the mouse counts.
+        _preview.Start(kind);
+        ShowPreview(0);
+        if (_game.TryBuild(kind, _preview.Tile) == PlacementResult.Ok) Cancel();
+    }
+
+    private void SetProduct(Simulation.Economy.Resource product)
+    {
+        if (_structureId is { } id && _game.Map.FindStructure(id) is { Product: not null } structure) _game.SetProduct(structure, product);
+        ShowState();
+    }
+
+    private void Recruit(SoldierKind kind)
+    {
+        if (_structureId is { } id && _game.Map.FindStructure(id) is { } barracks && _game.Recruit(barracks, kind) is var problem and not RecruitProblem.None)
+        {
+            _hud.ShowMessage(Texts.Describe(problem, kind));
+        }
+        ShowState();
+    }
+
+    private void Discharge(int id)
+    {
+        if (_game.Residents.FirstOrDefault(r => r.Id == id) is { } soldier) _game.Discharge(soldier);
+        ShowState();
+    }
+
+    private void TogglePay()
+    {
+        _game.PaysSoldiers = !_game.PaysSoldiers;
+        ShowState();
+    }
+
+    private void Trade(bool isDone)
+    {
+        if (!isDone) _hud.ShowMessage(L.T("This exchange is not possible right now."));
+        ShowState();
+    }
+
+    private void SetPriority(WorkPriority priority)
+    {
+        if (_structureId is { } id && _game.Map.FindStructure(id) is { } structure) _game.SetPriority(structure, priority);
+        ShowState();
+    }
+
+    private void Demolish()
+    {
+        if (_structureId is { } id && _game.Map.FindStructure(id) is { } structure) _game.TryDemolish(structure);
+        ShowState();
+    }
+
+    private void ShowNews(IReadOnlyList<News> news)
+    {
+        foreach (News item in news)
+        {
+            _hud.ShowMessage(Texts.Describe(item), NewsSeconds);
+            if (item is TributeDemanded) ShowDemand();
+            // Both require a decision, so time stops.
+            if (item is EnvoyArrived or InvasionArrived)
+            {
+                SetSpeed(GameSpeed.Paused);
+                if (item is EnvoyArrived) ShowEnvoy();
+                else ShowArmy();
+            }
+            if (item is BecameVassal)
+            {
+                SetSpeed(GameSpeed.Paused);
+                ShowLord();
+            }
+            if (item is VillageDefeated defeat && _game.Neighbors.FirstOrDefault(n => n.Name == defeat.Village)?.Battle is { } battle) ShowVictory(_game.FindCampaign(battle.CampaignId));
+            if (item is RevoltStarted revolt && _game.Neighbors.FirstOrDefault(n => n.Name == revolt.Village) is { } rebels)
+            {
+                SetSpeed(GameSpeed.Paused);
+                ShowNeighbor(rebels);
+            }
+            if (item is ResidentDied { WasLeader: true }) _hud.EndPanel.Cause = Texts.Describe(item);
+        }
+    }
+
+    private void NameSuccessor()
+    {
+        if (_game.Residents.FirstOrDefault(r => r.Id == _personId) is { IsLeader: false } resident) _game.NameSuccessor(resident);
+        ShowState();
+    }
+
+    private void SendLeader(Vector2 worldPosition)
+    {
+        if (_game.Squads.Any(s => s.Id == _squadId))
+        {
+            SendSquad(worldPosition);
+            return;
+        }
+        int? person = _world?.FindPersonAt(worldPosition);
+        int? enemy = _world?.FindEnemyAt(worldPosition);
+        if (_game.Strangers.Any(s => s.Id == person)) TalkTo(person);
+        else if (_game.Merchant is { } merchant && merchant.Id == person) ShowPerson(merchant.Id);
+        else if (_game.Envoy is { } envoy && envoy.Id == person) ShowPerson(envoy.Id);
+        else if (enemy is not null) Attack(enemy);
+        else if (IsCampAt(worldPosition)) ShowOrder(_game.AttackCamp());
+        else ShowOrder(_game.SendLeader(WorldView.ToTile(worldPosition)));
+    }
+
+    private void TalkTo(int? strangerId)
+    {
+        if (_game.Strangers.FirstOrDefault(s => s.Id == strangerId) is { } stranger) ShowOrder(_game.TalkTo(stranger));
+    }
+
+    private void Attack(int? enemyId)
+    {
+        if (_game.Enemies.FirstOrDefault(e => e.Id == enemyId) is { } enemy) ShowOrder(_game.Attack(enemy));
+    }
+
+    private void SendSquad(Vector2 worldPosition)
+    {
+        int? enemyId = _world?.FindEnemyAt(worldPosition);
+        OrderSquad(squad => _game.Enemies.FirstOrDefault(e => e.Id == enemyId) is { } enemy ? _game.Attack(squad, enemy)
+            : IsCampAt(worldPosition) ? _game.AttackCamp(squad)
+            : _game.Send(squad, WorldView.ToTile(worldPosition)));
+    }
+
+    private void OrderSquad(Func<Squad, OrderResult> order)
+    {
+        if (_game.Squads.FirstOrDefault(s => s.Id == _squadId) is { } squad) ShowOrder(order(squad));
+    }
+
+    private void DismissSquad()
+    {
+        if (_game.Squads.FirstOrDefault(s => s.Id == _squadId) is { IsProfessional: false } squad) _game.Dismiss(squad);
+        Cancel();
+    }
+
+    /// <summary>Calls up the militia or sends everyone back to work.</summary>
+    private void ToggleAlarm()
+    {
+        if (_game.IsLost || _game.IsTalking) return;
+        Cancel();
+        if (_game.Squads.Any(s => s is { IsStanding: false, IsAway: false }))
+        {
+            foreach (Squad squad in _game.Squads.Where(s => s is { IsStanding: false, IsAway: false }).ToList()) _game.Dismiss(squad);
+            _hud.ShowMessage(L.T("All-clear! Everyone returns to work."));
+        }
+        else
+        {
+            int called = _game.CallMilitia();
+            _hud.ShowMessage(called > 0 ? L.F($"Alarm! {called} residents hurry to the fire.") : L.T("Nobody else can fight."));
+            // The first squad is selected right away so that it can be sent immediately.
+            _squadId = _game.Squads.FirstOrDefault(s => s is { IsStanding: false, IsAway: false })?.Id;
+        }
+        ShowState();
+    }
+
+    private void ShowSquad(int id)
+    {
+        Cancel();
+        if (_game.Squads.FirstOrDefault(s => s.Id == id) is not { } squad) return;
+        _squadId = id;
+        if (_game.GetMembers(squad).FirstOrDefault() is { } member) _camera.JumpTo(WorldView.ToPixel(member.Tile));
+        ShowState();
+    }
+
+    private void ShowOrder(OrderResult result)
+    {
+        if (result != OrderResult.Ok) _hud.ShowMessage(Texts.Describe(result));
+        ShowState();
+    }
+
+    private void ShowPerson(int id)
+    {
+        Cancel();
+        _personId = id;
+        if (_game.People.FirstOrDefault(p => p.Id == id) is { } person) _camera.JumpTo(WorldView.ToPixel(person.Tile));
+        ShowState();
+    }
+
+    private void ShowEnemy(Enemy? enemy)
+    {
+        if (enemy is null) return;
+        Cancel();
+        _enemyId = enemy.Id;
+        _camera.JumpTo(WorldView.ToPixel(enemy.Tile));
+        ShowState();
+    }
+
+    private void ShowCamp()
+    {
+        if (_game.Camp is not { } camp) return;
+        Cancel();
+        _isCampSelected = true;
+        _camera.JumpTo(WorldView.ToPixel(camp.Position));
+        ShowState();
+    }
+
+    private void ShowEnvoy()
+    {
+        if (_game.Envoy is { } envoy) ShowPerson(envoy.Id);
+    }
+
+    /// <summary>Jumps to the army marching against the village, or to its capital while it is still gathering.</summary>
+    private void ShowArmy()
+    {
+        if (_game.Invaders.FirstOrDefault(i => i.State == DefenderState.Standing) is { } invader) ShowEnemy(invader);
+        else if (_game.Invasion is { } army && _game.FindNeighbor(army.KingdomId) is { } capital) ShowNeighbor(capital);
+    }
+
+    private void AnswerEnvoy(EnvoyAnswer answer)
+    {
+        if (_game.TryAnswer(answer))
+        {
+            if (answer == EnvoyAnswer.Pay) _hud.ShowMessage(L.T("The envoy takes everything. There is peace for a year."), NewsSeconds);
+            else if (answer == EnvoyAnswer.Gift) _hud.ShowMessage(L.T("The envoy accepts the gift. They will be back."), NewsSeconds);
+            Cancel();
+        }
+        ShowState();
+    }
+
+    /// <summary>Time stops so that the demand can be answered calmly.</summary>
+    private void ShowDemand()
+    {
+        _preview.Stop();
+        Deselect();
+        _isCampSelected = true;
+        SetSpeed(GameSpeed.Paused);
+    }
+
+    private void PayBandits()
+    {
+        if (_game.TryPayBandits()) _hud.ShowMessage(L.T("The bandits take the tribute and leave you alone for now."), NewsSeconds);
+        ShowState();
+    }
+
+    private void RecruitBandits()
+    {
+        _hud.ShowMessage(_game.TryRecruitBandits()
+            ? L.T("The bandits give up their old life and move to your village!")
+            : L.T("The bandits laugh at you. They are coming today!"), NewsSeconds);
+        ShowState();
+    }
+
+    /// <summary>Stops time while a conversation is going on.</summary>
+    private void ToggleTalk()
+    {
+        _isTalkOpen = _game.IsTalking;
+        if (_isTalkOpen)
+        {
+            Cancel();
+            _hud.TalkPanel.Say(Texts.Greeting(_game.TalkPartner!.Kind));
+            _camera.JumpTo(WorldView.ToPixel(_game.Leader!.Tile));
+            _isPausedForTalk = _clock.Speed != GameSpeed.Paused;
+            SetSpeed(GameSpeed.Paused);
+        }
+        else if (_isPausedForTalk && _clock.Speed == GameSpeed.Paused) SetSpeed(_speedBeforePause);
+        ShowState();
+    }
+
+    private void AskForWish()
+    {
+        _game.AskForWish();
+        _hud.TalkPanel.Say(Texts.Answer(_game.TalkPartner!.Wish));
+        ShowState();
+    }
+
+    private void ShareMeal()
+    {
+        if (_game.TryShareMeal()) _hud.TalkPanel.Say(L.T("Thank you. Nobody has been this kind to me in a long time."));
+        ShowState();
+    }
+
+    private void MakeOffer(Offer offer)
+    {
+        string name = _game.TalkPartner!.Person.Name;
+        switch (_game.MakeOffer(offer))
+        {
+            case OfferResult.Accepted: _hud.ShowMessage(L.F($"{name} moves to your village!"), NewsSeconds); break;
+            case OfferResult.Declined: _hud.TalkPanel.Say(L.T("That does not convince me yet.")); break;
+            case OfferResult.Left: _hud.ShowMessage(L.F($"{name} refuses and moves on."), NewsSeconds); break;
+        }
+        ShowState();
+    }
+
+    private void EndTalk()
+    {
+        _game.EndTalk();
+        ShowState();
+    }
+
+    private void SetSpeed(GameSpeed speed)
+    {
+        if (_game.IsLost) speed = GameSpeed.Paused;
+        if (speed == GameSpeed.Paused && _clock.Speed != GameSpeed.Paused) _speedBeforePause = _clock.Speed;
+        _clock.Speed = speed;
+        ShowState();
+    }
+
+    private void TogglePause() =>
+        SetSpeed(_clock.Speed == GameSpeed.Paused ? _speedBeforePause : GameSpeed.Paused);
+
+    /// <summary>A lost game must not overwrite the last good save.</summary>
+    private void Save() =>
+        _hud.ShowMessage(_game.IsLost ? L.T("A lost game is not saved.") : _saveFile.TrySave(_game) ?? L.T("Saved"));
+
+    private void Load()
+    {
+        string? error = _saveFile.TryLoad(out GameState? game);
+        if (game is not null)
+        {
+            StartGame(game);
+            // Paused, so that players can get their bearings after loading.
+            SetSpeed(GameSpeed.Paused);
+        }
+        _hud.ShowMessage(error ?? L.T("Loaded, the game is paused"));
+    }
+
+    private void CenterOnVillage()
+    {
+        if (_world is not null) _camera.JumpTo(_world.StartPixel);
+    }
+
+    private static string? GetOption(string name)
+    {
+        string prefix = $"--{name}=";
+        foreach (string argument in OS.GetCmdlineUserArgs())
+        {
+            if (argument.StartsWith(prefix, StringComparison.Ordinal)) return argument[prefix.Length..];
+        }
+        return null;
+    }
+
+    private async void SaveScreenshotAndQuit(string path)
+    {
+        for (int i = 0; i < 5; i++) await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+        Error error = GetViewport().GetTexture().GetImage().SavePng(path);
+        if (error != Error.Ok) GD.PushError($"The picture could not be saved: {error}");
+        GetTree().Quit(error == Error.Ok ? 0 : 1);
+    }
+}
