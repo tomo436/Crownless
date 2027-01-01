@@ -23,7 +23,10 @@ public static class DrawnBuildings
     private static readonly Color BlueRoof = Color.FromHtml("56729c"), DarkBlueRoof = Color.FromHtml("3f5578");
     private static readonly Color Wool = Color.FromHtml("efe9dc"), PaleStone = Color.FromHtml("bcbabd");
 
-    private static readonly Dictionary<StructureKind, Texture2D> Pictures = [];
+    /// <summary>Roofs of townhouses.</summary>
+    private static readonly (Color Roof, Color Shade)[] Roofs = [(RedRoof, DarkRedRoof), (BlueRoof, DarkBlueRoof), (Thatch, DarkThatch), (GreenRoof, DarkGreenRoof)];
+
+    private static readonly Dictionary<(StructureKind, int), Texture2D> Pictures = [];
     private static Texture2D? _wallTop;
 
     /// <summary>A piece of wall with another one directly in front of it, so that only its walkway is visible.</summary>
@@ -38,15 +41,17 @@ public static class DrawnBuildings
         }
     }
 
+    /// <param name="variant">Any number, only townhouses come in several colours.</param>
     /// <returns>The picture, or null if this kind has a sheet.</returns>
-    public static Texture2D? Find(StructureKind kind)
+    public static Texture2D? Find(StructureKind kind, int variant)
     {
-        if (Pictures.TryGetValue(kind, out Texture2D? known)) return known;
+        variant = kind == StructureKind.Townhouse ? variant % Roofs.Length : 0;
+        if (Pictures.TryGetValue((kind, variant), out Texture2D? known)) return known;
         Action<Canvas>? draw = kind switch
         {
             StructureKind.Well => DrawWell,
             StructureKind.Healer => DrawHealer,
-            StructureKind.Townhouse => DrawTownhouse,
+            StructureKind.Townhouse => c => DrawTownhouse(c, Roofs[variant].Roof, Roofs[variant].Shade),
             StructureKind.Pasture => DrawPasture,
             StructureKind.Weaver => DrawWeaver,
             StructureKind.Chapel => DrawChapel,
@@ -57,7 +62,7 @@ public static class DrawnBuildings
         if (draw is null) return null;
         var canvas = new Canvas();
         draw(canvas);
-        return Pictures[kind] = canvas.ToTexture();
+        return Pictures[(kind, variant)] = canvas.ToTexture();
     }
 
     private static void DrawWell(Canvas c)
@@ -95,14 +100,14 @@ public static class DrawnBuildings
         c.Fill(25, 0, 2, 1, new Color(1, 1, 1, 0.6f));
     }
 
-    private static void DrawTownhouse(Canvas c)
+    private static void DrawTownhouse(Canvas c, Color roof, Color shade)
     {
         // Ground floor of stone, two floors with timber frames above
         c.Box(4, 22, 24, 9, Stone);
         c.Bricks(5, 23, 22, 7, Stone, DarkStone);
         c.Box(3, 10, 26, 13, Plaster);
         c.Beams(3, 10, 26, 13, Wood);
-        c.Roof(1, 31, 0, 11, RedRoof, DarkRedRoof);
+        c.Roof(1, 31, 0, 11, roof, shade);
         c.Box(13, 23, 6, 8, DarkWood);
         foreach (int x in new[] { 6, 14, 22 }) c.Window(x, 12, Light);
         foreach (int x in new[] { 6, 22 }) c.Window(x, 24, Light);

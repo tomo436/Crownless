@@ -31,7 +31,7 @@ public partial class Flames : Node2D
     public override void _Process(double delta)
     {
         if (!Visible) return;
-        _time += delta;
+        _time += WorldTime.Delta;
         if (_time < FrameSeconds) return;
         _time = 0;
         _frame++;

@@ -1,6 +1,6 @@
 # Crownless: Game Design Document
 
-As of version 0.4. What was built and measured for each version is recorded in the [development log](DEVLOG.md).
+As of version 1.1. What was built and measured for each version is recorded in the [development log](DEVLOG.md).
 
 Points marked **(proposal)** are suggestions that can change at any time. Everything else has been decided. All numbers are starting values to try out.
 
@@ -194,6 +194,7 @@ You may continue playing after every victory.
 
 - **Fixed size: 16x16 pixels** for ground tiles and figures. Larger buildings cover several tiles.
 - Figures and buildings are created with PixelLab. In a test, 16x16 was easy to recognise and closer to WorldBox than 32x32.
+- Ground, plants, small animals and the interface are drawn by the game itself.
 - (proposal) Professions are recognisable by headgear and one strong colour, because there is hardly any room for details.
 - (proposal) Weapons and tools are small images of their own, placed over the figure.
 - (proposal) Troops are recoloured according to their kingdom.
@@ -240,6 +241,7 @@ You may continue playing after every victory.
 | 0.5 | Alliances, wars between AI kingdoms, kingdoms falling apart, newly founded villages | done on 2026-12-31 |
 | 0.6 | Births, families, dynasty, diseases and disasters, starting in snow or desert | done on 2026-12-31 |
 | 1.0 | Victory goals, large towns, balancing, sound, menus | done on 2026-12-31 |
+| 1.1 | Livelier world, new interface | done on 2027-01-01 |
 | Later | Hand-made maps, more types of troops, possibly multiplayer | open |
 
 ### Version 0.1: Village and winter
@@ -538,6 +540,39 @@ Not included: hand-made maps, more types of troops, siege engines, multiplayer (
 
 **New graphics:** The six new buildings, sheep and arrows are drawn by the game.
 
+### Version 1.1: A livelier world and a new interface
+
+The rules stay the same, only the mountains of new worlds have another shape. Save games of all earlier versions can be loaded.
+
+**In scope**
+
+- Ground with soft transitions, trodden paths and moving water
+- Trees, bushes, flowers and grass for every biome that sway and change with the seasons
+- Mountains with peaks, crags, shadows and a snow line that moves with the seasons, gathered in long ranges and a few large massifs
+- Overview of all workplaces: filled, free, with nothing to do and closed
+- Buildings in several variants with shadows, smoke, lit windows, snow on the roofs and small things beside them
+- Day and night, clouds, rain, petals, falling leaves and snow
+- Animals that do nothing but live there, signs of work and mood above people
+- Interface in wood and gold with a bar at the top, tabs at the bottom and details at the right
+
+**Decisions**
+
+- **Everything else new is display only.** The simulation knows nothing about it, so the same seed still gives the same game.
+- **A pause stops the whole picture,** not only the rules.
+- **Nights never hide anything important** and can be switched off in the settings.
+- **Five tabs, one open at a time:** build, village, troops, realm, chronicle. Only what is urgent still appears by itself at the bottom right.
+- **No fonts from Google.** Headings use a medieval pixel font, everything else a plain one that stays readable.
+- **The chronicle is not saved.** It holds the last 60 messages since the game was started or loaded.
+
+**Build steps**
+
+1. Ground, paths, trees and plants (done on 2027-01-01)
+2. Buildings, smoke, light, day and night (done on 2027-01-01)
+3. Animals, weather and signs of life (done on 2027-01-01)
+4. Theme, fonts and symbols (done on 2027-01-01)
+5. Bar, tabs and all windows (done on 2027-01-01)
+6. Checks and documentation (done on 2027-01-01)
+
 ## 13. Greatest risks
 
 | Risk | Countermeasure |
@@ -550,7 +585,6 @@ Not included: hand-made maps, more types of troops, siege engines, multiplayer (
 
 ## 14. Open questions
 
-- Ground, trees and rock faces are drawn by the game itself for now. Should they be replaced by proper terrain graphics (favourite: MiniWorld Sprites, CC0, comparison with the existing figures pending)?
 - Private hobby project or a later release, for example on Steam or itch.io
 - Licence of the source code
 - Multiplayer as a long-term goal: if so, the technology should take it into account early

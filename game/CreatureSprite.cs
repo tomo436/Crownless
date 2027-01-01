@@ -32,10 +32,27 @@ public partial class CreatureSprite : Sprite2D
     private bool _showsHealth;
     private double _flashLeft;
 
+    private static Texture2D? _shadow;
+
+    public override void _Ready() => AddChild(CreateShadow());
+
+    /// <summary>Flat shadow under the feet of a figure.</summary>
+    public static Sprite2D CreateShadow()
+    {
+        if (_shadow is null)
+        {
+            Image image = Image.CreateEmpty(12, 4, false, Image.Format.Rgba8);
+            image.FillRect(new Rect2I(1, 0, 10, 4), Colors.White);
+            image.FillRect(new Rect2I(0, 1, 12, 2), Colors.White);
+            _shadow = ImageTexture.CreateFromImage(image);
+        }
+        return new Sprite2D { Texture = _shadow, Modulate = new Color(0.07f, 0.06f, 0.14f, 0.28f), Position = new Vector2(1, -1), ShowBehindParent = true };
+    }
+
     public override void _Process(double delta)
     {
         if (_flashLeft <= 0) return;
-        _flashLeft -= delta;
+        _flashLeft -= WorldTime.Delta;
         SelfModulate = _flashLeft > 0 ? HitColor : Colors.White;
     }
 

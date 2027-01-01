@@ -98,7 +98,6 @@ public partial class CaravanPanel : PanelContainer
         _send = Ui.AddButton(rows, L.T("Send out"));
         _send.Pressed += () => SendChosen?.Invoke(CreatePlan());
 
-        AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = Color.FromHtml("211c1a") });
         SetAnchorsAndOffsetsPreset(LayoutPreset.Center);
         OffsetLeft += OffsetFromCenter;
         OffsetRight += OffsetFromCenter;

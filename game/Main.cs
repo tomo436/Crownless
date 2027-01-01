@@ -26,6 +26,9 @@ public partial class Main : Node2D
     private const int MaxRandomSeed = 1_000_000;
     private const double NewsSeconds = 8;
 
+    /// <summary>How much the chronicle remembers.</summary>
+    private const int MaxLog = 60;
+
     /// <summary>The main menu shows more of the surroundings.</summary>
     private const int TitleZoom = 3;
 
@@ -51,6 +54,9 @@ public partial class Main : Node2D
     private readonly SettlementPreview _sitePreview = new();
     private Vector2 _mousePosition;
     private Vector2 _rightPressPosition;
+
+    /// <summary>What was reported in this game so far. Kept as news, so that it can be shown in another language.</summary>
+    private readonly List<(GameDate Date, News News)> _log = [];
     private bool _isTalkOpen;
     private bool _isPausedForTalk;
     private bool _isPausedForChoice;
@@ -94,6 +100,7 @@ public partial class Main : Node2D
         Settings.Load();
         L.Use(Language.Length > 0 ? Language : Settings.Language);
         ApplyFullscreen();
+        Style.Apply();
         AddChild(_audio);
         AddChild(_camera);
         AddChild(_preview);
@@ -126,8 +133,10 @@ public partial class Main : Node2D
     {
         var hud = new Hud();
         hud.SpeedChosen += SetSpeed;
-        hud.SaveChosen += Save;
-        hud.LoadChosen += () => Load(_saves.Quick);
+        hud.TabChosen += ToggleTab;
+        hud.GoalsChosen += ToggleGoals;
+        hud.VillageTab.ResidentChosen += ShowPerson;
+        hud.VillageTab.WorkplaceChosen += ShowWorkplace;
         hud.MenuChosen += ToggleMenu;
         hud.MenuPanel.CloseChosen += ToggleMenu;
         hud.MenuPanel.NewGameChosen += ChooseNewWorld;
@@ -155,7 +164,6 @@ public partial class Main : Node2D
         hud.EndPanel.NewGameChosen += ChooseNewWorld;
         hud.NewGamePanel.CloseChosen += ChooseNewWorld;
         hud.NewGamePanel.StartChosen += StartNewWorld;
-        hud.NoticePanel.VictoryChosen += ToggleGoals;
         hud.GoalsPanel.CloseChosen += ToggleGoals;
         hud.NoticePanel.FireChosen += ShowStructure;
         hud.NoticePanel.SickChosen += () =>
@@ -177,7 +185,7 @@ public partial class Main : Node2D
         {
             if (_game.Kingdoms.FirstOrDefault(k => k.March is { IsWar: false }) is { } kingdom) ShowMarch(kingdom);
         };
-        hud.NoticePanel.WarChosen += ShowWar;
+        hud.RealmTab.WarChosen += ShowWar;
         hud.ColumnPanel.TargetChosen += tile => ShowPlace(WorldView.ToPixel(tile));
         hud.EnvoyPanel.AnswerChosen += AnswerEnvoy;
         hud.NoticePanel.MessengerChosen += ShowMessenger;
@@ -199,6 +207,8 @@ public partial class Main : Node2D
         hud.StructurePanel.EquipChosen += () => EquipCaravan(_structureId, null);
         hud.StructurePanel.CancelCaravanChosen += CancelCaravan;
         hud.NoticePanel.CaravanChosen += ShowCaravan;
+        hud.RealmTab.CaravanChosen += ShowCaravan;
+        hud.RealmTab.VillageChosen += ShowVillage;
         hud.CaravanPanel.SendChosen += SendCaravan;
         hud.CaravanPanel.CloseChosen += Cancel;
         hud.EnemyPanel.AttackChosen += () => Attack(_enemyId);
@@ -218,11 +228,11 @@ public partial class Main : Node2D
         hud.SettlerPanel.SendChosen += SendSettlers;
         hud.SettlerPanel.CloseChosen += Cancel;
         hud.SettlerPanel.Changed += ShowState;
-        hud.NoticePanel.SettlersChosen += () =>
+        hud.RealmTab.SettlersChosen += () =>
         {
             if (_game.Settlers.FirstOrDefault(s => s.AreYours) is { } settlers) ShowColumn(settlers);
         };
-        hud.NoticePanel.SquadChosen += ShowSquad;
+        hud.TroopsTab.SquadChosen += ShowSquad;
         hud.SquadPanel.HoldChosen += () => OrderSquad(squad => _game.Hold(squad));
         hud.SquadPanel.RetreatChosen += () => OrderSquad(squad =>
         {
@@ -235,9 +245,10 @@ public partial class Main : Node2D
         hud.SquadPanel.AttackChosen += AttackVillage;
         hud.SquadPanel.SettleChosen += () => ShowVictory(SelectedCampaign);
         hud.BattlePanel.DecisionMade += SettleBattle;
-        hud.NoticePanel.CaptivesChosen += ShowCaptives;
-        hud.NoticePanel.RealmChosen += () => ShowRealm(0);
-        hud.NoticePanel.LordChosen += ShowLord;
+        hud.NoticePanel.CaptivesChosen += () => ShowCaptives(areOurs: true);
+        hud.TroopsTab.CaptivesChosen += () => ShowCaptives(areOurs: false);
+        hud.RealmTab.RealmChosen += () => ShowRealm(0);
+        hud.RealmTab.LordChosen += ShowLord;
         hud.LordPanel.QuestionAsked += ShowState;
         hud.LordPanel.JumpChosen += () =>
         {
@@ -287,6 +298,8 @@ public partial class Main : Node2D
         MenuPage page = _hud.MenuPanel.Page;
         Hud old = _hud;
         _hud = CreateHud();
+        _hud.ToggleTab(old.OpenTab);
+        ShowLog();
         old.QueueFree();
         if (_game.IsTalking) _hud.TalkPanel.Say(Texts.Greeting(_game.TalkPartner!.Kind));
         if (isMenuOpen) _hud.MenuPanel.Open(_saves, _isTitle, page);
@@ -295,6 +308,7 @@ public partial class Main : Node2D
 
     public override void _Process(double delta)
     {
+        WorldTime.Advance(delta, _clock.Speed == GameSpeed.Paused);
         int ticks = _clock.Advance(delta);
         for (int i = 0; i < ticks && !_game.IsLost; i++) _game.Advance();
         if (ticks > 0) ShowState();
@@ -306,6 +320,8 @@ public partial class Main : Node2D
         if (_game.IsTalking != _isTalkOpen && !_isTitle) ToggleTalk();
         // In every frame, so that the figures also move smoothly between ticks.
         _world?.ShowCreatures(_game, _clock.TickFraction, _personId, _enemyId, _squadId, _column);
+        _world?.ShowLife(_game, _clock.TickFraction, _clock.Speed, delta);
+        _hud.ShowAir(_game, _game.Map.GetBiome(CenterTile), _clock.Speed != GameSpeed.Paused);
         _hud.MapPanel.ShowState(_game, VisibleWorld);
         ShowPreview(delta);
     }
@@ -366,13 +382,18 @@ public partial class Main : Node2D
             case Key.Key3: SetSpeed(GameSpeed.VeryFast); break;
             case Key.M: ToggleAlarm(); break;
             case Key.K: ToggleMap(); break;
-            case Key.B: _hud.BuildPanel.Visible = !_hud.BuildPanel.Visible; break;
+            case Key.B: ToggleTab(Tab.Build); break;
+            case Key.V: ToggleTab(Tab.Village); break;
+            case Key.T: ToggleTab(Tab.Troops); break;
+            case Key.R: ToggleTab(Tab.Realm); break;
+            case Key.C: ToggleTab(Tab.Chronicle); break;
             case Key.G: ToggleGoals(); break;
             case Key.H: CenterOnVillage(); break;
             case Key.Escape when _hud.NewGamePanel.Visible: ChooseNewWorld(); break;
             case Key.Escape when _hud.GoalsPanel.Visible: ToggleGoals(); break;
             case Key.Escape when _hud.MapPanel.Visible: ToggleMap(); break;
             case Key.Escape when HasSelection: Cancel(); break;
+            case Key.Escape when _hud.OpenTab is { } tab: ToggleTab(tab); break;
             case Key.Escape: ToggleMenu(); break;
             case Key.F5: Save(); break;
             case Key.F9: Load(_saves.Quick); break;
@@ -385,6 +406,15 @@ public partial class Main : Node2D
     /// <summary>Something is selected or about to be placed, which Esc cancels first.</summary>
     private bool HasSelection => _preview.Kind is not null || _sitePreview.IsChoosing || _isCampSelected || _isLordSelected || _column is not null || _settlement is not null
         || new[] { _personId, _structureId, _enemyId, _squadId, _neighborId, _caravanPostId, _campaignTargetId, _settledCampaignId, _vassalId }.Any(id => id is not null);
+
+    private void ToggleTab(Tab tab)
+    {
+        if (_isTitle) return;
+        _hud.ToggleTab(tab);
+        ShowState();
+    }
+
+    private void ShowLog() => _hud.ChronicleTab.ShowEntries(_log.Select(e => (L.F($"Year {e.Date.Year}, {Texts.Name(e.Date.Season)}, day {e.Date.DayOfSeason} of {GameDate.DaysPerSeason}"), Texts.Describe(e.News))).ToList());
 
     private void ToggleMenu()
     {
@@ -480,6 +510,8 @@ public partial class Main : Node2D
     {
         _hud.EndPanel.Cause = "";
         _game = game;
+        _log.Clear();
+        ShowLog();
         if (_isTitle) _camera.SetZoomLevel(GameCamera.DefaultZoomLevel);
         _isTitle = false;
         _savedSeason = Season(game);
@@ -514,7 +546,20 @@ public partial class Main : Node2D
     /// <summary>The part of the world the screen currently shows.</summary>
     private Rect2 VisibleWorld => GetCanvasTransform().AffineInverse() * GetViewportRect();
 
-    private void ToggleMap() => _hud.MapPanel.Toggle(_game, VisibleWorld);
+    private TilePos CenterTile
+    {
+        get
+        {
+            TilePos center = WorldView.ToTile(VisibleWorld.GetCenter());
+            return new TilePos(Math.Clamp(center.X, 0, _game.Map.Width - 1), Math.Clamp(center.Y, 0, _game.Map.Height - 1));
+        }
+    }
+
+    private void ToggleMap()
+    {
+        _hud.MapPanel.Toggle(_game, VisibleWorld);
+        ShowState();
+    }
 
     private Vector2 ToWorld(Vector2 screenPosition) => GetCanvasTransform().AffineInverse() * screenPosition;
 
@@ -838,6 +883,12 @@ public partial class Main : Node2D
 
     private void ShowNews(IReadOnlyList<News> news)
     {
+        if (news.Count > 0)
+        {
+            _log.AddRange(news.Select(n => (_game.Date, n)));
+            _log.RemoveRange(0, Math.Max(0, _log.Count - MaxLog));
+            ShowLog();
+        }
         foreach (News item in news)
         {
             _hud.ShowMessage(Texts.Describe(item), NewsSeconds);
@@ -876,6 +927,11 @@ public partial class Main : Node2D
     {
         if (_game.Residents.FirstOrDefault(r => r.Id == _personId) is { } resident) _game.TryMarry(resident);
         ShowState();
+    }
+
+    private void ShowWorkplace(StructureKind kind)
+    {
+        if (Workplaces.FindBest(_game, kind) is { } structure) ShowStructure(structure.Id);
     }
 
     private void ShowStructure(int id)
@@ -943,6 +999,7 @@ public partial class Main : Node2D
         {
             foreach (Squad squad in _game.Squads.Where(s => s is { IsStanding: false, IsAway: false }).ToList()) _game.Dismiss(squad);
             _hud.ShowMessage(L.T("All-clear! Everyone returns to work."));
+            if (_hud.OpenTab == Tab.Troops) _hud.ToggleTab(Tab.Troops);
         }
         else
         {
@@ -950,6 +1007,7 @@ public partial class Main : Node2D
             _hud.ShowMessage(called > 0 ? L.F($"Alarm! {called} residents hurry to the fire.") : L.T("Nobody else can fight."));
             // The first squad is selected right away so that it can be sent immediately.
             _squadId = _game.Squads.FirstOrDefault(s => s is { IsStanding: false, IsAway: false })?.Id;
+            if (_hud.OpenTab != Tab.Troops) _hud.ToggleTab(Tab.Troops);
         }
         ShowState();
     }

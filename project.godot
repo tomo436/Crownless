@@ -4,7 +4,7 @@ config_version=5
 [application]
 
 config/name="Crownless"
-config/version="1.0.0"
+config/version="1.1.0"
 run/main_scene="res://game/Main.tscn"
 config/features=PackedStringArray("4.8", "C#", "GL Compatibility")
 
@@ -22,6 +22,13 @@ project/assembly_name="Crownless"
 [internationalization]
 
 locale/translations=PackedStringArray("res://locale/de.po")
+
+[shader_globals]
+
+world_time={
+"type": "float",
+"value": 0.0
+}
 
 [rendering]
 

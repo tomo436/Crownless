@@ -70,7 +70,7 @@ func _initialize() -> void:
 	await mouse(MOUSE_BUTTON_LEFT, MIDDLE)
 	check("Clicking the village opens the panel", visible_label(main, "Sells: "))
 	await tap(KEY_ESCAPE)
-	await mouse(MOUSE_BUTTON_LEFT, button_with(main, "Hut").get_global_rect().get_center())
+	await choose(main, "Hut\n10 wood")
 	await mouse_move(MIDDLE + Vector2(30, 120))
 	await shot("neighbor_building")
 	check("Nothing can be built in a neighbouring village", visible_label(main, "There is a neighbouring village here"))

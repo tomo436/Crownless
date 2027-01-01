@@ -73,7 +73,7 @@ func _initialize() -> void:
 		await click(main, home)
 		await click(main, "Set out")
 		await frames(5)
-		check("A village in the %s starts" % home, visible_label(main, "Year 1, Spring, day 1") and visible_label(main, "no winter fire needed") == (home == "Desert"))
+		check("A village in the %s starts" % home, visible_label(main, "Year 1, Spring, day 1") and (figure(main, "Heat") == "not needed") == (home == "Desert"))
 		await tap(KEY_SPACE)
 		await shot("family_" + home.to_lower())
 	finish()

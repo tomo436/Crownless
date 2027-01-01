@@ -23,9 +23,6 @@ public static class WorldGenerator
     private const float BorderWaviness = 0.4f;
     private const float BorderFringe = 0.02f;
 
-    /// <summary>Height of the mountain ridges from which a rock face stands.</summary>
-    private const float CliffLevel = 0.9f;
-
     /// <summary>On smaller maps there is no room for other biomes around the village.</summary>
     private const int MinSizeForBiomes = 256;
 
@@ -40,10 +37,19 @@ public static class WorldGenerator
         {
             for (int x = 0; x < width; x++)
             {
-                Biome biome = PickBiome(map, x, y);
-                Terrain terrain = PickTerrain(map, x, y, biome);
-                map.SetBiome(new TilePos(x, y), biome);
-                map.SetTerrain(x, y, terrain);
+                map.SetBiome(new TilePos(x, y), PickBiome(map, x, y));
+                map.SetTerrain(x, y, PickTerrain(map, x, y));
+            }
+        }
+        var canRise = new bool[width * height];
+        for (int i = 0; i < canRise.Length; i++) canRise[i] = map.GetBiome(new TilePos(i % width, i / width)) == Biome.Mountains && map.GetTerrain(i % width, i / width).IsFertile();
+        bool[] isRock = MountainRanges.Find(map, canRise);
+        for (int y = 0; y < height; y++)
+        {
+            for (int x = 0; x < width; x++)
+            {
+                if (isRock[y * width + x]) map.SetTerrain(x, y, Terrain.Cliff);
+                (Biome biome, Terrain terrain) = (map.GetBiome(new TilePos(x, y)), map.GetTerrain(x, y));
                 map.SetTree(x, y, Noise.Hash(x, y, unchecked(seed + 77)) < TreeDensity(biome, terrain));
             }
         }
@@ -69,17 +75,15 @@ public static class WorldGenerator
         return east > BiomeBorder ? Biome.Mountains : Biome.Grassland;
     }
 
-    private static Terrain PickTerrain(WorldMap map, int x, int y, Biome biome)
+    private static Terrain PickTerrain(WorldMap map, int x, int y)
     {
         float elevation = Noise.Fractal(x / 48f, y / 48f, map.Seed, 5) - EdgeFalloff(map, x, y);
         if (elevation < DeepWaterLevel) return Terrain.DeepWater;
         if (elevation < WaterLevel) return Terrain.ShallowWater;
         if (elevation < SandLevel) return Terrain.Sand;
 
-        if (biome == Biome.Mountains && RidgeHeight(map, x, y) > CliffLevel) return Terrain.Cliff;
-
         float moisture = Noise.Fractal(x / 26f, y / 26f, unchecked(map.Seed + 50021), 4);
-        return moisture > ForestMoisture(biome) ? Terrain.ForestFloor : Terrain.Grass;
+        return moisture > ForestMoisture(map.GetBiome(new TilePos(x, y))) ? Terrain.ForestFloor : Terrain.Grass;
     }
 
     /// <summary>Lowers the land towards the edge of the map so that the world is surrounded by sea.</summary>
@@ -90,10 +94,6 @@ public static class WorldGenerator
         float t = Math.Clamp((MathF.Max(dx, dy) - 0.78f) / 0.22f, 0f, 1f);
         return t * t;
     }
-
-    /// <summary>Narrow, long ridges where the noise crosses its mean value.</summary>
-    private static float RidgeHeight(WorldMap map, int x, int y) =>
-        1f - MathF.Abs(2f * Noise.Fractal(x / 24f, y / 24f, unchecked(map.Seed + 90001), 3) - 1f);
 
     /// <summary>The higher, the less forest. In the desert only small oases remain.</summary>
     private static float ForestMoisture(Biome biome) => biome switch

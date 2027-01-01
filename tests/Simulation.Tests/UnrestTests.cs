@@ -27,7 +27,8 @@ public class UnrestTests
         return SaveSerializer.Serialize(game);
     });
 
-    private static Neighbor Nearest(GameState game) => game.Neighbors.MinBy(n => (game.GetTravelDays(n), n.Id))!;
+    /// <summary>The nearest village that is large enough for these tests.</summary>
+    private static Neighbor Nearest(GameState game) => game.Neighbors.Where(n => n.HouseCount * Neighbor.ResidentsPerHouse >= 32).MinBy(n => (game.GetTravelDays(n), n.Id))!;
 
     private static (GameState Game, Neighbor Vassal) Start(int residents = 4)
     {

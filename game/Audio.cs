@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -28,6 +29,9 @@ public partial class Audio : Node
     private readonly AudioStreamPlayer _fire = new() { Bus = SoundBus, VolumeDb = SilentDb };
     private readonly List<AudioStreamPlayer> _voices = [];
     private readonly Dictionary<(Effect, int), AudioStreamWav> _effects = [];
+
+    /// <summary>Computed beforehand, because a long sound takes as much time as two pictures.</summary>
+    private readonly ConcurrentDictionary<(Effect, int), float[]> _prepared = [];
     private Task<float[]>? _composing;
     private Mood _mood;
     private Mood _wanted;
@@ -36,6 +40,7 @@ public partial class Audio : Node
 
     public override void _Ready()
     {
+        Task.Run(PrepareEffects);
         AddBus(MusicBus);
         AddBus(SoundBus);
         ApplyVolumes();
@@ -68,11 +73,21 @@ public partial class Audio : Node
     {
         if (_voices.FirstOrDefault(v => !v.Playing) is not { } voice) return;
         int variant = Random.Shared.Next(Variants);
-        if (!_effects.TryGetValue((effect, variant), out AudioStreamWav? stream)) _effects[(effect, variant)] = stream = CreateStream(Effects.Create(effect, variant));
+        if (!_effects.TryGetValue((effect, variant), out AudioStreamWav? stream)) _effects[(effect, variant)] = stream = CreateStream(_prepared.GetOrAdd((effect, variant), Create));
         voice.Stream = stream;
         voice.VolumeDb = Mathf.LinearToDb(Math.Max(volume, 0.001f));
         voice.Play();
     }
+
+    private void PrepareEffects()
+    {
+        foreach (Effect effect in Enum.GetValues<Effect>())
+        {
+            for (int variant = 0; variant < Variants; variant++) _prepared.GetOrAdd((effect, variant), Create);
+        }
+    }
+
+    private static float[] Create((Effect Effect, int Variant) sound) => Effects.Create(sound.Effect, sound.Variant);
 
     /// <summary>Plays only the most important sound, however many messages arrive at once.</summary>
     public void Play(IReadOnlyList<News> news)

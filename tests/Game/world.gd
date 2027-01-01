@@ -54,7 +54,7 @@ func _initialize() -> void:
 	check("Esc closes it", not map_picture(main).is_visible_in_tree())
 
 	# In world 42 the mountains lie in the west.
-	for place in [["snow", Vector2(0.24, 0.22)], ["mountains", Vector2(0.14, 0.45)], ["desert", Vector2(0.85, 0.79)], ["border", Vector2(0.24, 0.62)]]:
+	for place in [["snow", Vector2(0.45, 0.22)], ["mountains", Vector2(0.14, 0.45)], ["desert", Vector2(0.85, 0.79)], ["border", Vector2(0.24, 0.62)]]:
 		await tap(KEY_K)
 		await click_map(main, place[1])
 		var error: Vector2 = cam.position - place[1] * WORLD

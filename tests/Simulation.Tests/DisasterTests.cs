@@ -12,9 +12,9 @@ namespace Crownless.Simulation.Tests;
 /// <summary>Illness, fire, drought and snowstorms, and what helps against them.</summary>
 public class DisasterTests
 {
-    private static GameState NewGame(int residents = 4)
+    private static GameState NewGame(int residents = 4, int seed = 42)
     {
-        GameState game = GameState.NewGame(42);
+        GameState game = GameState.NewGame(seed);
         game.HasDisasters = false;
         game.Stock[Resource.Bread] = game.Stock[Resource.Coal] = 100_000;
         while (game.Residents.Count < residents) StartingVillage.AddResident(game, game.Map.Start with { Y = game.Map.Start.Y + 2 });
@@ -206,7 +206,7 @@ public class DisasterTests
     {
         foreach (bool isEnabled in new[] { true, false })
         {
-            GameState game = NewGame(30);
+            GameState game = NewGame(30, seed: 3);
             for (int i = 0; i < 25; i++) Player.BuildFinished(game, StructureKind.Hut);
             game.HasDisasters = isEnabled;
             var news = new List<News>();

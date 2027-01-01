@@ -14,6 +14,7 @@ public enum MenuPage
     Save,
     Load,
     Settings,
+    Controls,
     Licenses,
 }
 
@@ -90,6 +91,7 @@ public partial class MenuPanel : ColorRect
             case MenuPage.Save: ShowSaves(isSaving: true); break;
             case MenuPage.Load: ShowSaves(isSaving: false); break;
             case MenuPage.Settings: ShowSettings(); break;
+            case MenuPage.Controls: ShowControls(); break;
             case MenuPage.Licenses: ShowLicenses(); break;
         }
         _rows.AddChild(_error);
@@ -100,8 +102,7 @@ public partial class MenuPanel : ColorRect
     {
         Label title = Ui.AddTitle(_rows, "Crownless");
         title.HorizontalAlignment = HorizontalAlignment.Center;
-        title.AddThemeFontSizeOverride("font_size", _isTitle ? 48 : 28);
-        title.AddThemeColorOverride("font_color", Colors.Gold);
+        title.AddThemeFontSizeOverride("font_size", Style.TitleSize * (_isTitle ? 3 : 2));
         if (_isTitle)
         {
             Label motto = Ui.AddLabel(_rows);
@@ -117,6 +118,7 @@ public partial class MenuPanel : ColorRect
         AddWideButton(L.T("Load game")).Pressed += () => Show(MenuPage.Load);
         AddWideButton(L.T("New game")).Pressed += () => NewGameChosen?.Invoke();
         AddWideButton(L.T("Settings")).Pressed += () => Show(MenuPage.Settings);
+        AddWideButton(L.T("Controls")).Pressed += () => Show(MenuPage.Controls);
         AddWideButton(L.T("Licences")).Pressed += () => Show(MenuPage.Licenses);
         if (!_isTitle) AddWideButton(L.T("Main menu")).Pressed += () => TitleChosen?.Invoke();
         AddWideButton(L.T("Quit")).Pressed += () => QuitChosen?.Invoke();
@@ -175,6 +177,11 @@ public partial class MenuPanel : ColorRect
             FullscreenToggled?.Invoke();
             Show(MenuPage.Settings);
         };
+        AddWideButton(Settings.HasNights ? L.T("Day and night: on") : L.T("Day and night: off")).Pressed += () =>
+        {
+            Settings.SetNights(!Settings.HasNights);
+            Show(MenuPage.Settings);
+        };
         AddSlider(L.T("Music"), Settings.Music, Settings.SetMusic);
         AddSlider(L.T("Sounds"), Settings.Sounds, Settings.SetSounds);
     }
@@ -202,6 +209,37 @@ public partial class MenuPanel : ColorRect
         _rows.AddChild(row);
     }
 
+    private void ShowControls()
+    {
+        Ui.AddTitle(_rows, L.T("Controls"));
+        var table = new GridContainer { Columns = 2 };
+        table.AddThemeConstantOverride("h_separation", 24);
+        _rows.AddChild(table);
+        foreach ((string key, string effect) in new[]
+        {
+            (L.T("Click"), L.T("Inspect people, buildings and villages")),
+            (L.T("Right click"), L.T("Send your leader or the selected squad, or attack")),
+            (L.T("W A S D, arrow keys, right drag"), L.T("Move the view")),
+            (L.T("Mouse wheel"), L.T("Zoom")),
+            ("H", L.T("Back to your village")),
+            (L.T("Space"), L.T("Pause")),
+            ("1, 2, 3", L.T("Speed")),
+            ("B, V, T, R, C", L.T("Build, village, troops, realm, chronicle")),
+            ("G, K", L.T("Goals, overview map")),
+            ("M", L.T("Alarm and all-clear")),
+            (L.T("Shift"), L.T("Place several buildings in a row")),
+            ("F5, F9", L.T("Save, load")),
+            ("N", L.T("New world")),
+            ("Esc", L.T("Cancel, close, menu")),
+        })
+        {
+            Label name = Ui.AddLabel(table);
+            name.Text = key;
+            name.AddThemeColorOverride("font_color", Style.Gold);
+            Ui.AddLabel(table).Text = effect;
+        }
+    }
+
     private void ShowLicenses()
     {
         Ui.AddTitle(_rows, L.T("Licences"));
@@ -211,7 +249,7 @@ public partial class MenuPanel : ColorRect
         note.CustomMinimumSize = new Vector2(760, 0);
         var text = new TextEdit { Editable = false, Text = CollectLicenses(), WrapMode = TextEdit.LineWrappingMode.Boundary, FocusMode = FocusModeEnum.Click };
         text.CustomMinimumSize = new Vector2(760, 380);
-        text.AddThemeFontSizeOverride("font_size", 13);
+        text.AddThemeFontOverride("font", Style.ThinFont);
         _rows.AddChild(text);
     }
 
@@ -221,6 +259,9 @@ public partial class MenuPanel : ColorRect
         var text = new StringBuilder("This game uses Godot Engine, available under the following license:\n\n");
         text.AppendLine(Engine.GetLicenseText().Trim());
         text.AppendLine("\nIt also uses .NET, Copyright (c) .NET Foundation and Contributors, available under the same terms (MIT License).");
+        text.AppendLine("\nFont of the headings: Crownless Title, based on Pixtura12 by eishiya, changed: umlauts added. SIL Open Font License 1.1:\n");
+        text.AppendLine(FileAccess.GetFileAsString("res://assets/fonts/OFL.txt").Trim());
+        text.AppendLine("\nFont of all other texts: Pixel Operator by Jayvee Enaguas (HarvettFox96), dedicated to the public domain (CC0 1.0).");
         text.AppendLine("\n\nParts of the engine\n");
         foreach (Godot.Collections.Dictionary part in Engine.GetCopyrightInfo())
         {

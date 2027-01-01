@@ -13,7 +13,7 @@ func save_path() -> String:
 
 # Amount of a good from the supply display.
 func amount(main: Node, ware: String) -> int:
-	return int(RegEx.create_from_string(ware + " (\\d+)").search(label_with(main, "Residents: ").text).get_string(1))
+	return stock(main, ware)
 
 # The nth button in the trade panel, for every good first buying, then selling.
 func deal(panel: Control, row: int, is_sale: bool) -> Button:

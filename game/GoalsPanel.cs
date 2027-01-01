@@ -31,7 +31,6 @@ public partial class GoalsPanel : ColorRect
             rows.AddChild(lines);
             lines.AddChild(new HSeparator());
             Label title = Ui.AddLabel(lines);
-            title.AddThemeFontSizeOverride("font_size", 18);
             _goals[goal] = (lines, title, AddText(lines));
         }
         rows.AddChild(new HSeparator());
@@ -52,14 +51,14 @@ public partial class GoalsPanel : ColorRect
     {
         if (!Visible) return;
         _title.Text = _reached is null ? L.T("Your goals") : L.T("Victory!");
-        _title.AddThemeColorOverride("font_color", _reached is null ? Colors.White : Colors.Gold);
+        _title.AddThemeColorOverride("font_color", Style.Gold);
         _praise.Text = _reached is { } done ? Texts.Praise(done) : L.T("Reach one of them to win. You may keep playing afterwards and go for the others.");
         VictoryProgress progress = game.GetProgress();
         foreach ((VictoryGoal goal, (VBoxContainer lines, Label title, Label text)) in _goals)
         {
             Triumph? triumph = game.Chronicle.Triumphs.FirstOrDefault(t => t.Goal == goal);
             title.Text = triumph is null ? Texts.Name(goal) : L.F($"{Texts.Name(goal)}: reached in year {new GameDate(triumph.Tick).Year}");
-            title.AddThemeColorOverride("font_color", triumph is null ? Colors.White : Colors.Gold);
+            title.AddThemeColorOverride("font_color", triumph is null ? Style.Text : Style.Gold);
             // The moment belongs to the goal just reached, and there would be no room for everything.
             lines.Visible = _reached is null || goal == _reached;
             text.Text = Texts.DescribeProgress(goal, progress);

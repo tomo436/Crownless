@@ -11,44 +11,36 @@ using Resource = Crownless.Simulation.Economy.Resource;
 
 namespace Crownless;
 
-/// <summary>All displays at the edge of the screen: time, supplies, build menu, info panels and messages.</summary>
+/// <summary>All displays: the bar at the top, the tabs with their windows, details of what is selected, and messages.</summary>
 public partial class Hud : CanvasLayer
 {
     private const double MessageSeconds = 3;
     private const int MaxMessages = 4;
     private const float MessageWidth = 480;
+    private const int GoalResidents = 10;
 
-    /// <summary>Slightly right of the screen centre, because the panel on the left is wider.</summary>
-    private const float MessageCenter = 80;
-
-    /// <summary>How much narrower the space gets when the wide trade panel on the right is open.</summary>
-    private const float TradePanelSpace = 95;
-
-    private static string Help =>
-        L.T("Space: pause   1 2 3: speed   WASD, right drag: move   Wheel: zoom   H: village   Esc: cancel, menu\n") +
-        L.T("Click: inspect   Right click: send or attack   M: alarm   K: map   G: goals   N: new world\n") +
-        L.T("B: build menu   Shift: build several   F5: save   F9: load");
-
-    private static readonly Resource[][] SupplyLines =
-    [
-        [Resource.Wood, Resource.Coal, Resource.Stone, Resource.Iron, Resource.Gold],
-        [Resource.Grain, Resource.Bread, Resource.Meat, Resource.Salt],
-        [Resource.Tools, Resource.Swords, Resource.Bows, Resource.Wool, Resource.Clothes],
-    ];
-
-    private readonly ProgressBar _season = new();
-    private readonly Label _message = Ui.CreateShadowLabel(20);
-    private readonly Label _hint = Ui.CreateShadowLabel(18);
-    private readonly Dictionary<GameSpeed, Button> _speedButtons = [];
-    private Button _alarm = null!;
-    private Label _date = null!, _supplies = null!, _warning = null!;
+    private readonly Label _message = Ui.CreateShadowLabel();
+    private readonly Label _hint = Ui.CreateShadowLabel();
+    private readonly TopBar _top = new();
+    private readonly TabBar _tabs = new();
+    private PanelContainer _warningBox = null!, _stepsBox = null!;
+    private Label _warning = null!, _steps = null!;
+    private Control[] _details = [];
+    private bool _isTitle;
     private readonly List<(string Text, double TimeLeft)> _messages = [];
     private VBoxContainer _messageArea = null!;
     private readonly StormOverlay _storm = new();
+    private readonly SeasonOverlay _air = new();
     private VBoxContainer _left = null!;
-    private Label _help = null!;
+
+    /// <summary>The window above the tabs.</summary>
+    public Tab? OpenTab { get; private set; }
 
     public BuildPanel BuildPanel { get; } = new();
+    public VillageTab VillageTab { get; } = new();
+    public TroopsTab TroopsTab { get; } = new();
+    public RealmTab RealmTab { get; } = new();
+    public ChronicleTab ChronicleTab { get; } = new();
     public ResidentPanel ResidentPanel { get; } = new();
     public StrangerPanel StrangerPanel { get; } = new();
     public NoticePanel NoticePanel { get; } = new();
@@ -78,23 +70,32 @@ public partial class Hud : CanvasLayer
     public event Action<GameSpeed>? SpeedChosen;
     public event Action? AlarmChosen;
     public event Action? MapChosen;
-    public event Action? SaveChosen;
-    public event Action? LoadChosen;
+    public event Action? GoalsChosen;
     public event Action? MenuChosen;
+    public event Action<Tab>? TabChosen;
 
     public override void _Ready()
     {
         // All texts are translated by L already.
         AutoTranslateMode = AutoTranslateModeEnum.Disabled;
+        AddChild(_air);
         AddChild(_storm);
-        // The panels on the left are stacked and move down when a warning appears at the top.
-        _left = new VBoxContainer { Position = new Vector2(12, 12), MouseFilter = Control.MouseFilterEnum.Ignore };
-        _left.AddChild(CreateStatusPanel());
-        BuildPanel.SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin;
-        _left.AddChild(BuildPanel);
+        _left = new VBoxContainer { Position = new Vector2(Ui.Edge, Ui.TopSpace), MouseFilter = Control.MouseFilterEnum.Ignore };
+        (_warningBox, _warning) = AddNote(Ui.DangerColor);
+        (_stepsBox, _steps) = AddNote(Style.Faint);
         AddChild(_left);
+        foreach ((_, Control window) in Windows)
+        {
+            window.Visible = false;
+            AddChild(window);
+            window.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.BottomLeft);
+            window.GrowVertical = Control.GrowDirection.Begin;
+            window.OffsetLeft = Ui.Edge;
+            window.OffsetBottom = -Ui.TabSpace;
+        }
 
-        foreach (Control panel in new Control[] { ResidentPanel, StrangerPanel, StructurePanel, EnemyPanel, CampPanel, SquadPanel, TradePanel, NeighborPanel, CampaignPanel, BattlePanel, CaptivePanel, RealmPanel, EnvoyPanel, MessengerPanel, LordPanel, ColumnPanel, SettlerPanel })
+        _details = [ResidentPanel, StrangerPanel, StructurePanel, EnemyPanel, CampPanel, SquadPanel, TradePanel, NeighborPanel, CampaignPanel, BattlePanel, CaptivePanel, RealmPanel, EnvoyPanel, MessengerPanel, LordPanel, ColumnPanel, SettlerPanel];
+        foreach (Control panel in _details)
         {
             AddChild(panel);
             Ui.PlaceTopRight(panel);
@@ -106,14 +107,14 @@ public partial class Hud : CanvasLayer
 
         AddChild(_messageArea = CreateMessageArea());
 
-        _help = Ui.CreateShadowLabel();
-        _help.Text = Help;
-        _help.HorizontalAlignment = HorizontalAlignment.Left;
-        _help.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.BottomLeft);
-        _help.GrowVertical = Control.GrowDirection.Begin;
-        _help.OffsetLeft = 12;
-        _help.OffsetBottom = -10;
-        AddChild(_help);
+        AddChild(_top);
+        _top.SpeedChosen += speed => SpeedChosen?.Invoke(speed);
+        _top.AlarmChosen += () => AlarmChosen?.Invoke();
+        _top.MenuChosen += () => MenuChosen?.Invoke();
+        AddChild(_tabs);
+        _tabs.TabChosen += tab => TabChosen?.Invoke(tab);
+        _tabs.GoalsChosen += () => GoalsChosen?.Invoke();
+        _tabs.MapChosen += () => MapChosen?.Invoke();
         AddChild(CaravanPanel);
         AddChild(MapPanel);
         AddChild(GoalsPanel);
@@ -124,6 +125,13 @@ public partial class Hud : CanvasLayer
 
     public override void _Process(double delta)
     {
+        // Sizes are only known once the panels are laid out, so this cannot happen together with their contents.
+        Vector2 screen = _top.GetViewportRect().Size;
+        Control? detail = _details.FirstOrDefault(d => d.Visible);
+        float top = detail?.GetRect().End.Y + Ui.Edge ?? Ui.TopSpace;
+        NoticePanel.FitHeight(_isTitle ? 0 : screen.Y - Ui.Edge - top);
+        _messageArea.OffsetRight = detail is null ? MessageWidth / 2 : Math.Min(MessageWidth / 2, detail.GetRect().Position.X - Ui.Edge - screen.X / 2);
+
         if (_messages.Count == 0) return;
         for (int i = 0; i < _messages.Count; i++) _messages[i] = (_messages[i].Text, _messages[i].TimeLeft - delta);
         _messages.RemoveAll(m => m.TimeLeft <= 0);
@@ -135,9 +143,20 @@ public partial class Hud : CanvasLayer
     {
         set
         {
-            _left.Visible = _help.Visible = _messageArea.Visible = !value;
-            if (value) NoticePanel.Visible = EndPanel.Visible = false;
+            _isTitle = value;
+            _top.Visible = _tabs.Visible = _left.Visible = _messageArea.Visible = !value;
+            if (!value) return;
+            OpenTab = null;
+            ShowTab();
+            EndPanel.Visible = false;
         }
+    }
+
+    /// <summary>Weather in front of the land.</summary>
+    public void ShowAir(GameState game, Biome biome, bool isMoving)
+    {
+        _air.IsMoving = isMoving;
+        _air.ShowState(game, biome);
     }
 
     /// <summary>Several messages are stacked until their time is up.</summary>
@@ -146,6 +165,21 @@ public partial class Hud : CanvasLayer
         _messages.Add((text, seconds));
         UpdateMessages();
     }
+
+    /// <summary>Opens a window or closes it if it is open already.</summary>
+    public void ToggleTab(Tab? tab)
+    {
+        OpenTab = tab == OpenTab ? null : tab;
+        ShowTab();
+    }
+
+    private void ShowTab()
+    {
+        foreach ((Tab tab, Control window) in Windows) window.Visible = tab == OpenTab;
+        _stepsBox.Visible = OpenTab is null && _steps.Text.Length > 0;
+    }
+
+    private (Tab, Control)[] Windows => [(Tab.Build, BuildPanel), (Tab.Village, VillageTab), (Tab.Troops, TroopsTab), (Tab.Realm, RealmTab), (Tab.Chronicle, ChronicleTab)];
 
     /// <summary>Stays until another or an empty hint comes.</summary>
     public void ShowHint(string text)
@@ -156,16 +190,16 @@ public partial class Hud : CanvasLayer
 
     public void ShowState(GameState game, GameSpeed speed, StructureKind? placing, int? personId, int? structureId, int? enemyId, int? squadId, bool isCampSelected, int? neighborId, int? caravanPostId, int? campaignTargetId, int? settledCampaignId, int? vassalId, bool isLordSelected, Column? column, SettlementPlan? settlement)
     {
-        GameDate date = game.Date;
-        _date.Text = L.F($"Year {date.Year}, {Texts.Name(date.Season)}, day {date.DayOfSeason} of {GameDate.DaysPerSeason}   (world {game.Map.Seed})");
-        _season.Value = date.SeasonProgress;
-        _supplies.Text = L.F($"Residents: {game.Villagers}   Housing: {game.Housing}   Reputation: {game.Reputation:F0} of 100\n")
-            + string.Join("\n", SupplyLines.Select(line => string.Join("   ", line.Select(r => $"{Texts.Name(r)} {game.Stock[r]}"))))
-            + L.F($"\nLasts for: food {Texts.Days((int)Provisions.DaysOfFood(game))}")
-            + (Climate.NeedsWinterFire(game.Climate) ? L.F($", winter fire {Texts.Days((int)Provisions.DaysOfCoal(game))}") : L.T(", no winter fire needed"));
         _warning.Text = GetWarning(game);
-        _warning.Visible = _warning.Text.Length > 0;
-        foreach ((GameSpeed key, Button button) in _speedButtons) button.SetPressedNoSignal(key == speed);
+        _warningBox.Visible = _warning.Text.Length > 0;
+        List<string> steps = GetNextSteps(game);
+        _steps.Text = steps.Count == 0 ? "" : L.T("Next steps\n") + string.Join("\n", steps);
+        _stepsBox.Visible = OpenTab is null && steps.Count > 0;
+        _top.ShowState(game, speed, isAlarmed: game.Squads.Any(s => s is { IsStanding: false, IsAway: false }));
+        _tabs.ShowState(game, OpenTab, MapPanel.Visible);
+        VillageTab.ShowState(game);
+        TroopsTab.ShowState(game);
+        RealmTab.ShowState(game);
 
         _storm.IsActive = game.IsStorm;
         _storm.IsMoving = speed != GameSpeed.Paused;
@@ -192,11 +226,6 @@ public partial class Hud : CanvasLayer
         SettlerPanel.ShowPlan(game, settlement);
         EnvoyPanel.ShowEnvoy(game, game.Envoy is { } envoy && envoy.Id == personId ? envoy : null);
         MessengerPanel.ShowMessenger(game, game.Messenger is { } messenger && messenger.Id == personId ? messenger : null);
-        // A long list of goods needs the entire right edge.
-        bool hasLongPanel = TradePanel.Visible || NeighborPanel.HasPrices || BattlePanel.Visible || RealmPanel.Visible;
-        if (hasLongPanel) NoticePanel.Visible = false;
-        _messageArea.OffsetRight = MessageCenter + MessageWidth / 2 - (hasLongPanel || NeighborPanel.Visible || EnvoyPanel.Visible || MessengerPanel.Visible || LordPanel.Visible || SettlerPanel.Visible ? TradePanelSpace : 0);
-        _alarm.Text = game.Squads.Any(s => s is { IsStanding: false, IsAway: false }) ? L.T("All-clear") : L.T("Alarm");
     }
 
     private void UpdateMessages() => _message.Text = string.Join("\n", _messages.TakeLast(MaxMessages).Select(m => m.Text));
@@ -220,48 +249,28 @@ public partial class Hud : CanvasLayer
         _ => 0,
     };
 
-    private PanelContainer CreateStatusPanel()
+    /// <summary>A small box at the top left.</summary>
+    private (PanelContainer Box, Label Text) AddNote(Color color)
     {
-        var panel = new PanelContainer();
-        VBoxContainer rows = Ui.AddRows(panel);
-        _date = Ui.AddLabel(rows);
-
-        _season.MaxValue = 1;
-        _season.Step = 0.001;
-        _season.ShowPercentage = false;
-        _season.CustomMinimumSize = new Vector2(0, 6);
-        rows.AddChild(_season);
-
-        _supplies = Ui.AddLabel(rows);
-        _warning = Ui.AddLabel(rows);
-        _warning.AddThemeColorOverride("font_color", Ui.DangerColor);
-
-        var buttons = new HBoxContainer();
-        var group = new ButtonGroup();
-        AddSpeedButton(buttons, group, L.T("Pause"), GameSpeed.Paused);
-        AddSpeedButton(buttons, group, "1x", GameSpeed.Normal);
-        AddSpeedButton(buttons, group, "2x", GameSpeed.Fast);
-        AddSpeedButton(buttons, group, "5x", GameSpeed.VeryFast);
-        _alarm = Ui.AddButton(buttons, L.T("Alarm"));
-        _alarm.AddThemeColorOverride("font_color", Ui.DangerColor);
-        _alarm.TooltipText = L.T("Calls all healthy residents from work and puts them into squads by the fire.");
-        _alarm.Pressed += () => AlarmChosen?.Invoke();
-        Ui.AddButton(buttons, L.T("Map")).Pressed += () => MapChosen?.Invoke();
-        Ui.AddButton(buttons, L.T("Save")).Pressed += () => SaveChosen?.Invoke();
-        Ui.AddButton(buttons, L.T("Load")).Pressed += () => LoadChosen?.Invoke();
-        Ui.AddButton(buttons, L.T("Menu")).Pressed += () => MenuChosen?.Invoke();
-        rows.AddChild(buttons);
-        return panel;
+        var box = new PanelContainer { SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin };
+        Label text = Ui.AddLabel(Ui.AddRows(box));
+        text.AddThemeColorOverride("font_color", color);
+        _left.AddChild(box);
+        return (box, text);
     }
 
-    private void AddSpeedButton(Container parent, ButtonGroup group, string text, GameSpeed speed)
+    /// <summary>Only what is still open. A successor is missing again as soon as they take over or die.</summary>
+    private static List<string> GetNextSteps(GameState game)
     {
-        Button button = Ui.AddToggle(parent, text, group);
-        button.Pressed += () => SpeedChosen?.Invoke(speed);
-        _speedButtons[speed] = button;
+        var steps = new List<string>();
+        if (game.Successor is null) steps.Add(L.T("Appoint a successor (click a resident)"));
+        else if (game is { IsDynastySafe: false, Leader.SpouseId: 0 }) steps.Add(L.T("Let your leader marry (click a resident)"));
+        if (game.Chronicle.MostResidents < GoalResidents) steps.Add(L.F($"Grow to {GoalResidents} residents"));
+        if (game.Date.Year == 1) steps.Add(L.T("Survive the first winter"));
+        return steps;
     }
 
-    /// <summary>Hint and messages stacked, exactly between the panels on the left and right.</summary>
+    /// <summary>Hint and messages stacked, below the bar in the middle of the screen.</summary>
     private VBoxContainer CreateMessageArea()
     {
         var area = new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
@@ -271,9 +280,9 @@ public partial class Hud : CanvasLayer
             area.AddChild(label);
         }
         area.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.CenterTop);
-        area.OffsetLeft = MessageCenter - MessageWidth / 2;
-        area.OffsetRight = MessageCenter + MessageWidth / 2;
-        area.OffsetTop = 24;
+        area.OffsetLeft = -MessageWidth / 2;
+        area.OffsetRight = MessageWidth / 2;
+        area.OffsetTop = Ui.TopSpace + 6;
         return area;
     }
 }

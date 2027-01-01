@@ -27,7 +27,7 @@ func visible_label(main: Node, text: String) -> bool:
 
 # Amount of a good from the supply display.
 func amount(main: Node, ware: String) -> int:
-	return int(RegEx.create_from_string(ware + " (\\d+)").search(label_with(main, "Residents: ").text).get_string(1))
+	return stock(main, ware)
 
 # All buttons of the caravan panel with this text. For every good, taking along comes first and buying second.
 func steps(panel: Control, text: String) -> Array:
@@ -49,12 +49,14 @@ func _initialize() -> void:
 	await tap(KEY_SPACE)
 	await mouse(MOUSE_BUTTON_WHEEL_DOWN, Vector2(640, 360), 2)
 	await create_timer(0.5).timeout
-	var help: Control = label_with(main, "Space: pause")
-	var last: Control = button_with(main, "Trading Post")
-	check("The build menu does not reach into the help", last.get_global_rect().end.y < help.get_global_rect().position.y, [last.get_global_rect(), help.get_global_rect()])
+	await open_tab(main, "Build")
+	await click(main, "Trade and defence")
+	var post: Control = button_with(main, "Trading Post")
+	check("The build menu stays above the tabs", post.get_global_rect().end.y < button(main, "Build").get_global_rect().position.y, post.get_global_rect())
+	await close_tab(main)
 	# Order: wood, coal, grain, bread, meat, stone, iron, tools, swords, bows, gold, salt, clothing
 	await change_save("Supplies are prepared", '"Stock":\\[[^\\]]*\\]', '"Stock":[125,50,0,90,0,30,0,0,0,0,30,0,0]')
-	await click(main, "Trading Post\n25 wood")
+	await choose(main, "Trading Post\n25 wood")
 	var site := home + Vector2(2, 6) * 16
 	await mouse_move(root.get_canvas_transform() * site)
 	await mouse(MOUSE_BUTTON_LEFT, root.get_canvas_transform() * site)
@@ -89,6 +91,7 @@ func _initialize() -> void:
 	await press(button_with(main, "Send out"))
 	check("The cargo comes from storage", amount(main, "Wood") == 60 and amount(main, "Gold") == 20, [amount(main, "Wood"), amount(main, "Gold")])
 	check("The panel closes", not panel.visible)
+	await open_tab(main, "Realm")
 	check("The caravan is listed on the right", button_with(main, "Caravan " + first_target + ": loading the donkeys") != null)
 
 	# Cancel and send out again
@@ -98,6 +101,7 @@ func _initialize() -> void:
 	await click(main, "Equip caravan")
 	check("The last order is still there", visible_label(main, "Cargo 40 of 60"))
 	await press(button_with(main, "Send out"))
+	await open_tab(main, "Realm")
 	check("It sets out", await wait_for(main, "on the way there", 20.0))
 	await tap(KEY_3)
 	await create_timer(3.0).timeout
@@ -126,7 +130,7 @@ func _initialize() -> void:
 	for l in main.find_children("*", "Label", true, false):
 		if "Relationship with you" in l.text: village = l.get_parent().get_parent().get_parent()
 	check("The village panel fits on the screen", root.get_visible_rect().encloses(village.get_global_rect()), village.get_global_rect())
-	check("Without a free trading post no second one sets out", button_with(main, "Caravan").disabled)
+	check("Without a free trading post no second one sets out", button(main, "Caravan").disabled)
 	await shot("caravan_relationship")
 	await change_save("There is famine in the village", '("Name":"' + first_target + '".*?"HungryDays":)\\d+', "${1}5")
 	await change_save("The village has been raided", '("Name":"' + first_target + '".*?"LastRaidTick":)(null|\\d+)', "${1}1")

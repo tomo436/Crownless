@@ -38,8 +38,8 @@ public partial class ArrowLayer : Node2D
 
     public override void _Process(double delta)
     {
-        if (_arrows.Count == 0) return;
-        for (int i = 0; i < _arrows.Count; i++) _arrows[i] = _arrows[i] with { Age = _arrows[i].Age + delta };
+        if (_arrows.Count == 0 || WorldTime.Delta <= 0) return;
+        for (int i = 0; i < _arrows.Count; i++) _arrows[i] = _arrows[i] with { Age = _arrows[i].Age + WorldTime.Delta };
         _arrows.RemoveAll(a => a.Age >= FlightSeconds);
         QueueRedraw();
     }

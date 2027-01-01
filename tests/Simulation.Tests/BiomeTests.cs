@@ -61,6 +61,37 @@ public class BiomeTests
         Assert.All(cliffs, t => Assert.True(map.GetBiome(t) == Biome.Mountains && !map.IsWalkable(t) && !map.HasTree(t.X, t.Y)));
     }
 
+    /// <summary>Mountains belong together: no scattered crumbs and no walls one tile wide.</summary>
+    [Theory]
+    [MemberData(nameof(AllSeeds))]
+    public void MountainsStandInLargeGroups(int seed)
+    {
+        WorldMap map = World(seed).Map;
+        HashSet<TilePos> left = Tiles(map).Where(t => map.GetTerrain(t.X, t.Y) == Terrain.Cliff).ToHashSet(), all = left.ToHashSet();
+        Assert.True(all.Count > 1000, $"Only {all.Count} tiles of rock");
+        // Every tile of rock lies close to a spot where the mountain is at least seven tiles thick.
+        HashSet<TilePos> solid = all.Where(t => Around(t, 3).All(n => all.Contains(n) || !map.Contains(n.X, n.Y))).ToHashSet();
+        Assert.DoesNotContain(all, t => !Around(t, 5).Any(solid.Contains));
+        while (left.Count > 0)
+        {
+            var open = new Queue<TilePos>([left.First()]);
+            left.Remove(open.Peek());
+            int size = 0;
+            while (open.TryDequeue(out TilePos tile))
+            {
+                size++;
+                foreach (TilePos next in new[] { tile with { X = tile.X + 1 }, tile with { X = tile.X - 1 }, tile with { Y = tile.Y + 1 }, tile with { Y = tile.Y - 1 } })
+                {
+                    if (left.Remove(next)) open.Enqueue(next);
+                }
+            }
+            Assert.True(size >= 150, $"A mountain of only {size} tiles");
+        }
+
+        static IEnumerable<TilePos> Around(TilePos tile, int distance) =>
+            from y in Enumerable.Range(tile.Y - distance, 2 * distance + 1) from x in Enumerable.Range(tile.X - distance, 2 * distance + 1) select new TilePos(x, y);
+    }
+
     [Fact]
     public void NoGrainGrowsInTheMountains()
     {

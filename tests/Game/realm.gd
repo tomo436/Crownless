@@ -13,9 +13,6 @@ func change_all(what: String, pattern: String, replacement: String) -> void:
 	file.close()
 	await tap(KEY_F9)
 
-func number(main: Node, pattern: String) -> int:
-	return int(RegEx.create_from_string(pattern).search(label_with(main, "Residents: ").text).get_string(1))
-
 func shown(main: Node, text: String) -> bool:
 	var found := button_with(main, text)
 	return found != null and found.is_visible_in_tree()
@@ -116,17 +113,18 @@ func _initialize() -> void:
 	await tap(KEY_ESCAPE)
 	await tap(KEY_F5)
 	await tap(KEY_F9)
+	await open_tab(main, "Realm")
 	await press(button_with(main, "Realm of Wasdford, vassals: 1"))
 	check("The save game keeps everything", line.text == "Wasdford" and colors[3].button_pressed and visible_label(panel, "about -34 per year"))
 	await tap(KEY_ESCAPE)
 
 	# Skip to day 10 of spring: the tribute arrives at the start of summer.
 	await change_all("It is shortly before summer", '"Tick":\\d+,"Map"', '"Tick":2990,"Map"')
-	var gold := number(main, "Gold (\\d+)")
+	var gold := stock(main, "Gold")
 	await tap(KEY_3)
 	await create_timer(0.8).timeout
 	await tap(KEY_SPACE)
-	check("The tribute arrives", number(main, "Gold (\\d+)") > gold and visible_label(main, "Tribute from " + second.Name), [gold, number(main, "Gold (\\d+)")])
+	check("The tribute arrives", stock(main, "Gold") > gold and visible_label(main, "Tribute from " + second.Name), [gold, stock(main, "Gold")])
 	await shot("realm_payday")
 
 	# Victory and subjugation
@@ -135,6 +133,7 @@ func _initialize() -> void:
 	await open_from_map(main, first)
 	await click(main, "Campaign")
 	await click(main, "Set out")
+	await open_tab(main, "Troops")
 	check("The campaign arrives", await wait_for(main, "Camping outside the village", 45.0))
 	await change_all("The squads get swords", '"Weapon":0', '"Weapon":2')
 	await press(button_with(main, "Camping outside the village"))
@@ -151,9 +150,9 @@ func _initialize() -> void:
 		return
 	check("The victory panel fits on the screen", fits(panel_of(button(main, "Subjugate"))))
 	await shot("realm_victory")
-	var before := number(main, "Reputation: (\\d+)")
+	var before := int(figure(main, "Reputation"))
 	await click(main, "Subjugate")
-	check("Subjugating costs some reputation", number(main, "Reputation: (\\d+)") == before - 4, [before, number(main, "Reputation: (\\d+)")])
+	check("Subjugating costs some reputation", int(figure(main, "Reputation")) == before - 4, [before, int(figure(main, "Reputation"))])
 	check("The realm panel shows the new vassal", panel.visible and visible_label(panel, "Vassals: 2") and visible_label(panel, first.Name + ": ") and visible_label(panel, "Loyalty: 30 of 100"))
 	check("All squads head home", button_with(main, "Attack village") == null)
 	await press(button_with(panel, second.Name + ": loyalty"))
@@ -175,6 +174,7 @@ func _initialize() -> void:
 	# All villages at once
 	await change_all("All villages are vassals", '"Vassalage":null', '"Vassalage":{"Loyalty":100,"Gold":3,"Goods":3}')
 	await change_all("There is famine everywhere", '"HungryDays":\\d+', '"HungryDays":5')
+	await open_tab(main, "Realm")
 	await press(button_with(main, "Realm of Wasdford"))
 	check("The panel fits even then", visible_label(panel, "Vassals: %d" % villages.size()) and fits(panel), panel.get_global_rect())
 	await shot("realm_all")

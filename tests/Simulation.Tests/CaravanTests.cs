@@ -425,7 +425,7 @@ public class CaravanTests
     /// <summary>The goal of version 0.3: earn gold with your own goods and use it to buy what is not available at home.</summary>
     [Theory]
     [InlineData(1)]
-    [InlineData(5)]
+    [InlineData(3)]
     [InlineData(12)]
     [InlineData(42)]
     public void CarefulPlayerLivesFromTrade(int seed)

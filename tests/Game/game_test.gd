@@ -86,6 +86,35 @@ func switch_language(main: Node) -> void:
 	await click(main, text("Back"))
 	await click(main, text("Back to the game"))
 
+# A number or text of the bar at the top: Date, People, Reputation, Food or Heat.
+func figure(main: Node, name: String) -> String:
+	return main.find_child("Figure_" + name, true, false).text
+
+func residents(main: Node) -> int:
+	return int(figure(main, "People").get_slice("/", 0))
+
+# How much of a resource is in storage.
+func stock(main: Node, resource: String) -> int:
+	return int(main.find_child("Stock_" + resource, true, false).text)
+
+# Opens Build, Village, Troops, Realm or Chronicle if it is not open yet.
+func open_tab(main: Node, name: String) -> void:
+	var tab: Button = main.find_child("Tab_" + name, true, false)
+	if not tab.button_pressed: await mouse(MOUSE_BUTTON_LEFT, tab.get_global_rect().get_center())
+
+func close_tab(main: Node) -> void:
+	for tab in main.find_children("Tab_*", "Button", true, false):
+		if tab.button_pressed: await mouse(MOUSE_BUTTON_LEFT, tab.get_global_rect().get_center())
+
+# Chooses a building and closes the build menu again, so that it does not cover the place.
+func choose(main: Node, building: String) -> void:
+	await open_tab(main, "Build")
+	for group in ["Homes", "Food", "Crafts", "Trade and defence"]:
+		if button(main, building).is_visible_in_tree(): break
+		await click(main, text(group))
+	await click(main, building)
+	await close_tab(main)
+
 func right_click(position: Vector2) -> void:
 	await mouse(MOUSE_BUTTON_RIGHT, position)
 

@@ -38,6 +38,9 @@ public class KingdomTests
             village.Residents = Math.Min(32, village.HouseCount * Neighbor.ResidentsPerHouse);
             village.Stock[Resource.Bread] = 3000;
         }
+        // Loading puts the added houses onto the map, so that nobody walks through them.
+        game = SaveSerializer.Deserialize(SaveSerializer.Serialize(game));
+        near = near.Select(n => game.FindNeighbor(n.Id)!).ToList();
         near[0].Stock[Resource.Swords] = 3;
         near[0].Stock[Resource.Bows] = 1;
         near[1].Stock[Resource.Swords] = near[1].Stock[Resource.Bows] = 0;
@@ -327,8 +330,10 @@ public class KingdomTests
             save["Village"]!["Random"] = seed;
             GameState game = SaveSerializer.Deserialize(save.ToJsonString());
             game.TruceTick = 0;
-            Rule(game, 25);
-            Assert.NotEmpty(game.Kingdoms);
+            // It may fall apart again soon.
+            bool hasEmerged = false;
+            Rule(game, 25, () => hasEmerged |= game.Kingdoms.Count > 0);
+            Assert.True(hasEmerged);
         }
     }
 

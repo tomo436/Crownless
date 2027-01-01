@@ -30,10 +30,13 @@ public partial class NeighborLayer : Node2D
 
     private sealed class View
     {
-        public required Sprite2D Fire { get; init; }
+        public required BuildingSprite Fire { get; init; }
         public required Sprite2D Banner { get; init; }
-        public List<Sprite2D> Houses { get; } = [];
+        public List<BuildingSprite> Houses { get; } = [];
         public List<Figure> Figures { get; } = [];
+
+        /// <summary>How many houses have things standing around them.</summary>
+        public int Furnished { get; set; }
     }
 
     private sealed class Figure
@@ -66,8 +69,25 @@ public partial class NeighborLayer : Node2D
             if (!_views.TryGetValue(neighbor.Id, out View? view)) _views[neighbor.Id] = view = new View { Fire = AddBuilding(neighbor.Center), Banner = AddBanner() };
             ShowBanner(view.Banner, neighbor.Center, neighbor.Vassalage is not null ? GetOwnColor(game) : game.KingdomOf(neighbor) is { } kingdom ? Ui.KingdomColors[kingdom.Color] : null);
             Sprites.Show(view.Fire, StructureKind.Campfire, isActive: !neighbor.IsAbandoned);
+            view.Fire.HasShadow = false;
+            view.Fire.IsSmoking = !neighbor.IsAbandoned;
+            view.Fire.Light = neighbor.IsAbandoned ? 0 : 1;
+            view.Fire.Refresh();
             foreach (TilePos house in neighbor.Houses.Skip(view.Houses.Count)) view.Houses.Add(AddBuilding(house));
-            for (int i = 0; i < view.Houses.Count; i++) Sprites.ShowNeighborHouse(view.Houses[i], neighbor.Biome, neighbor.Id + i, i < neighbor.InhabitedHouses);
+            bool isSnowy = Climates.IsSnowy(game.Date.Season, neighbor.Biome);
+            for (int i = 0; i < view.Houses.Count; i++)
+            {
+                BuildingSprite house = view.Houses[i];
+                bool isInhabited = i < neighbor.InhabitedHouses;
+                Sprites.ShowNeighborHouse(house, neighbor.Biome, neighbor.Id + i, isInhabited);
+                house.Refresh();
+                house.ShowSnow(isSnowy);
+                house.IsSmoking = isInhabited && (i + neighbor.Id) % 3 == 0;
+                house.Light = isInhabited ? 0.6f : 0;
+                if (view.Furnished > i) continue;
+                view.Furnished = i + 1;
+                house.SetProps(StructureKind.Hut, neighbor.Id * 31 + i, place => game.Map.IsWalkable(WorldView.ToTile(place)) && !neighbor.Houses.Any(h => Contains(h, WorldView.ToTile(place))));
+            }
 
             if (neighbor.Id != selectedId) continue;
             _marker.Visible = true;
@@ -117,9 +137,11 @@ public partial class NeighborLayer : Node2D
         banner.Position = new Vector2(place.X - 0.25f, place.Y + Structure.Size - 0.5f) * TileSize;
     }
 
-    private Sprite2D AddBuilding(TilePos corner)
+    private static bool Contains(TilePos corner, TilePos tile) => tile.X >= corner.X && tile.Y >= corner.Y && tile.X < corner.X + Structure.Size && tile.Y < corner.Y + Structure.Size;
+
+    private BuildingSprite AddBuilding(TilePos corner)
     {
-        var sprite = new Sprite2D { Position = new Vector2(corner.X + Structure.Size / 2f, corner.Y + Structure.Size) * TileSize };
+        var sprite = new BuildingSprite { Position = new Vector2(corner.X + Structure.Size / 2f, corner.Y + Structure.Size) * TileSize };
         AddChild(sprite);
         return sprite;
     }
@@ -128,6 +150,7 @@ public partial class NeighborLayer : Node2D
     {
         var sprite = new Sprite2D();
         Sprites.ShowVillager(sprite, _random.Next(64), isFemale: _random.Next(2) == 0);
+        sprite.AddChild(CreatureSprite.CreateShadow());
         AddChild(sprite);
         TilePos tile = PickPlace(map, neighbor);
         return new Figure { Sprite = sprite, Tile = tile, Next = tile, Goal = PickPlace(map, neighbor), StepStart = time, RestUntil = time + _random.Next(MaxRestTicks / 2) };

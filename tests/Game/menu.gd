@@ -47,12 +47,20 @@ func _initialize() -> void:
 	await press(save_button(main, "Language: English"))
 	check("The menu stays open in the new language", save_button(main, "Sprache: Deutsch") != null and button_with(main, "Zurück") != null)
 	await shot("menu_settings_german")
+	await click(main, text("Day and night: on"))
+	check("Nights can be switched off", button(main, text("Day and night: off")) != null)
+	await click(main, text("Day and night: off"))
 	await press(save_button(main, "Sprache: Deutsch"))
 	await click(main, "Back")
 	await click(main, "Licences")
 	var licenses: TextEdit = main.find_children("*", "TextEdit", true, false)[0]
 	check("The licences are complete", "Permission is hereby granted" in licenses.text and "FreeType" in licenses.text and ".NET" in licenses.text, licenses.text.length())
 	await shot("menu_licences")
+	await click(main, "Back")
+
+	await click(main, "Controls")
+	check("The keys are explained", visible_label(main, "Build, village, troops, realm, chronicle"))
+	await shot("menu_controls")
 	await click(main, "Back")
 
 	# A new game
@@ -86,7 +94,7 @@ func _initialize() -> void:
 	check("The second click overwrites", button_with(main, "Back to the game") == null)
 
 	# Esc cancels first
-	await click(main, "Hut\n10 wood")
+	await choose(main, "Hut\n10 wood")
 	await tap(KEY_ESCAPE)
 	check("Esc only cancels building", not button(main, "Hut\n10 wood").button_pressed and button_with(main, "Back to the game") == null)
 

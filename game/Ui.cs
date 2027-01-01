@@ -17,14 +17,22 @@ public static class Ui
     /// <summary>Some button was pressed, so that it can click.</summary>
     public static event Action? ButtonPressed;
 
-    private static readonly StyleBoxFlat PanelStyle = CreatePanelStyle();
+    /// <summary>Distance of the displays to the edge of the screen, and to the bar at the top.</summary>
+    public const int Edge = 8, TopSpace = 88;
+
+    /// <summary>Space that the tabs at the bottom need.</summary>
+    public const int TabSpace = 62;
+
+    /// <summary>Width of the windows above the tabs, without their frame.</summary>
+    public const int TabWidth = 430;
 
     /// <summary>Fills a panel with stacked rows and some margin.</summary>
     public static VBoxContainer AddRows(PanelContainer panel)
     {
-        panel.AddThemeStyleboxOverride("panel", PanelStyle);
+        // At the end of a list the mouse wheel should not suddenly zoom the map.
+        panel.MouseForcePassScrollEvents = false;
         var margin = new MarginContainer();
-        foreach (string side in new[] { "left", "top", "right", "bottom" }) margin.AddThemeConstantOverride($"margin_{side}", 10);
+        foreach (string side in new[] { "left", "top", "right", "bottom" }) margin.AddThemeConstantOverride($"margin_{side}", 8);
         var rows = new VBoxContainer();
         margin.AddChild(rows);
         panel.AddChild(margin);
@@ -48,17 +56,12 @@ public static class Ui
         return rows;
     }
 
-    private static StyleBoxFlat CreatePanelStyle()
-    {
-        var style = new StyleBoxFlat { BgColor = new Color(0.13f, 0.11f, 0.1f, 0.88f) };
-        style.SetCornerRadiusAll(4);
-        return style;
-    }
-
     public static Label AddTitle(Container parent, string text = "")
     {
         var label = new Label { Text = text };
-        label.AddThemeFontSizeOverride("font_size", 20);
+        label.AddThemeFontOverride("font", Style.TitleFont);
+        label.AddThemeFontSizeOverride("font_size", Style.TitleSize);
+        label.AddThemeColorOverride("font_color", Style.Gold);
         parent.AddChild(label);
         return label;
     }
@@ -84,16 +87,13 @@ public static class Ui
         Button button = AddButton(parent, text);
         button.ToggleMode = true;
         button.ButtonGroup = group;
-        button.AddThemeColorOverride("font_pressed_color", Colors.Gold);
-        button.AddThemeColorOverride("font_hover_pressed_color", Colors.Gold);
         return button;
     }
 
     /// <summary>Text that is readable on any background and catches no clicks.</summary>
-    public static Label CreateShadowLabel(int fontSize = 16)
+    public static Label CreateShadowLabel()
     {
         var label = new Label { MouseFilter = Control.MouseFilterEnum.Ignore, HorizontalAlignment = HorizontalAlignment.Center };
-        label.AddThemeFontSizeOverride("font_size", fontSize);
         label.AddThemeColorOverride("font_shadow_color", new Color(0, 0, 0, 0.85f));
         label.AddThemeColorOverride("font_outline_color", new Color(0, 0, 0, 0.85f));
         label.AddThemeConstantOverride("outline_size", 6);
@@ -104,8 +104,8 @@ public static class Ui
     {
         control.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.TopRight);
         control.GrowHorizontal = Control.GrowDirection.Begin;
-        control.OffsetTop = 12;
-        control.OffsetRight = -12;
+        control.OffsetTop = TopSpace;
+        control.OffsetRight = -Edge;
     }
 
     public static void PlaceBottomRight(Control control)
@@ -113,16 +113,16 @@ public static class Ui
         control.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.BottomRight);
         control.GrowHorizontal = Control.GrowDirection.Begin;
         control.GrowVertical = Control.GrowDirection.Begin;
-        control.OffsetRight = -12;
-        control.OffsetBottom = -12;
+        control.OffsetRight = -Edge;
+        control.OffsetBottom = -Edge;
     }
 
-    /// <summary>At the bottom centre, but above the help lines.</summary>
+    /// <summary>At the bottom centre, but above the tabs.</summary>
     public static void PlaceBottomCenter(Control control)
     {
         control.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.CenterBottom);
         control.GrowHorizontal = Control.GrowDirection.Both;
         control.GrowVertical = Control.GrowDirection.Begin;
-        control.OffsetBottom = -70;
+        control.OffsetBottom = -TabSpace;
     }
 }

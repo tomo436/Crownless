@@ -115,6 +115,7 @@ func _initialize() -> void:
 	is_ready = edit('"NextAnimalId":\\d+', '"NextAnimalId":%d' % (animal + 1)) and is_ready
 	check("A bandit camp is prepared", is_ready)
 	await tap(KEY_F9)
+	await open_tab(main, "Troops")
 	await wait_until(func(): return shown(main, "Levy 1"), 8.0)
 	if not time_stands(main): await tap(KEY_SPACE)
 	check("The ally sends helpers", visible_label(main, "Your ally %s sends you " % friend.Name) and shown(main, "Levy 1"))

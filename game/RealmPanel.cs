@@ -36,7 +36,6 @@ public partial class RealmPanel : PanelContainer
     {
         VBoxContainer rows = Ui.AddRows(this);
         _name.MaxLength = Realm.MaxNameLength;
-        _name.AddThemeFontSizeOverride("font_size", 20);
         _name.TooltipText = L.T("Name of your capital and your realm. Click into it to change it and confirm with Enter.");
         _name.TextSubmitted += _ => _name.ReleaseFocus();
         _name.FocusExited += () =>

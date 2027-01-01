@@ -48,8 +48,7 @@ public partial class ResidentPanel : PanelContainer
         Visible = resident is not null;
         if (resident is null) return;
 
-        _name.Text = resident.IsLeader ? $"{resident.Name} ({(resident.IsFemale ? L.T("Leader", "female") : L.T("Leader"))})"
-            : resident == game.Successor ? $"{resident.Name} ({(resident.IsFemale ? L.T("Successor", "female") : L.T("Successor"))})" : resident.Name;
+        _name.Text = Texts.NameWithRank(game, resident);
         _family.Text = Texts.DescribeFamily(game, resident);
         _family.Visible = _family.Text.Length > 0;
         MarriageProblem problem = game.CheckMarriage(resident);
@@ -97,7 +96,7 @@ public partial class ResidentPanel : PanelContainer
         bar.MaxValue = Resident.MaxNeed;
         bar.CustomMinimumSize = new Vector2(150, 0);
         bar.SizeFlagsVertical = SizeFlags.Fill;
-        bar.AddThemeStyleboxOverride("fill", new StyleBoxFlat { BgColor = Color.FromHtml(color) });
+        bar.AddThemeStyleboxOverride("fill", Style.CreateFill(Color.FromHtml(color)));
         parent.AddChild(bar);
     }
 }

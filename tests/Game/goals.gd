@@ -5,7 +5,7 @@ extends "res://tests/Game/kingdom.gd"
 
 func _initialize() -> void:
 	var main := await start_game()
-	check("The help names the key", visible_label(main, "G: goals"))
+	check("The tooltip names the key", "(G)" in button(main, "Goals").tooltip_text)
 	await click(main, "Goals")
 	var panel := panel_of(label_with(main, "Your goals"))
 	check("All three goals are shown and time stands still", visible_label(panel, "Your own kingdom") and visible_label(panel, "The richest town") and visible_label(panel, "All realms united") and time_stands(main) and fits(panel))
@@ -41,11 +41,11 @@ func _initialize() -> void:
 	await shot("goals_victory")
 	await click(main, "Keep playing")
 	check("The game goes on afterwards", not panel.is_visible_in_tree() and not time_stands(main))
-	check("The list counts the goal", button_with(main, "Goals: 1 of 3 reached") != null)
+	check("The list counts the goal", button_with(main, "Goals 1/3") != null)
 	await tap(KEY_SPACE)
 	await tap(KEY_F5)
 	await tap(KEY_F9)
-	check("The goal survives saving", button_with(main, "Goals: 1 of 3 reached") != null and not panel.is_visible_in_tree())
+	check("The goal survives saving", button_with(main, "Goals 1/3") != null and not panel.is_visible_in_tree())
 	await switch_language(main)
 	await tap(KEY_G)
 	panel = panel_of(label_with(main, "Deine Ziele"))

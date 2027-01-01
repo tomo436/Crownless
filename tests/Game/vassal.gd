@@ -37,6 +37,7 @@ func _initialize() -> void:
 	check("The lord's panel opens", visible_label(panel, "Your lord: " + capital.Name) and visible_label(panel, "Tribute: Low") and visible_label(panel, "Ruled by Queen Uta, aged 30") and fits(panel))
 	check("It names price and army", shown(main, "Buy freedom for 52 gold") and visible_label(panel, "A revolt would bring "))
 	check("A message says so", visible_label(main, "Your village is now a vassal of " + capital.Name) and time_stands(main))
+	await open_tab(main, "Realm")
 	check("The list names the lord", shown(main, "Vassal of %s, tribute in " % capital.Name))
 	check("The lord's banner flies above the village", banners(main) == before + 1, [before, banners(main)])
 	await shot("vassal_panel")
@@ -44,6 +45,7 @@ func _initialize() -> void:
 	await tap(KEY_K)
 	await shot("vassal_map")
 	await tap(KEY_K)
+	await open_tab(main, "Realm")
 	await press(button_with(main, "Vassal of " + capital.Name))
 	await press(button_with(main, "Go to capital"))
 	check("The button leads to the capital", visible_label(main, "Capital of your lord"))
@@ -59,6 +61,7 @@ func _initialize() -> void:
 
 	# Ransom
 	await tap(KEY_F9)
+	await open_tab(main, "Realm")
 	await press(button_with(main, "Vassal of " + capital.Name))
 	await press(button_with(main, "Buy freedom for"))
 	check("Buying freedom asks first", shown(main, "Yes, pay 52 gold!") and supply(main, "Gold") == gold)
@@ -74,6 +77,7 @@ func _initialize() -> void:
 	is_ready = edit("\"NextAnimalId\":\\d+", "\"NextAnimalId\":%d" % (int(RegEx.create_from_string("\"NextAnimalId\":(\\d+)").search(text).get_string(1)) + 1)) and is_ready
 	check("A bandit camp is prepared", is_ready)
 	await tap(KEY_F9)
+	await open_tab(main, "Troops")
 	await wait_until(func(): return shown(main, "Levy 1"), 8.0)
 	if not time_stands(main): await tap(KEY_SPACE)
 	check("The lord sends helpers", visible_label(main, "%s sends you " % capital.Name) and visible_label(main, "against the bandits") and shown(main, "Levy 1"))
@@ -84,6 +88,7 @@ func _initialize() -> void:
 	await tap(KEY_M)
 	check("The helpers stay with you", visible_label(main, "Alarm! ") and shown(main, "Levy 1") and shown(main, "All-clear"))
 	await tap(KEY_M)
+	await open_tab(main, "Troops")
 	check("The all-clear only sends the militia back", shown(main, "Levy 1") and button(main, "Alarm") != null)
 	var restored := FileAccess.open(save_path(), FileAccess.WRITE)
 	restored.store_string(text)
@@ -91,13 +96,15 @@ func _initialize() -> void:
 
 	# Revolt
 	await tap(KEY_F9)
+	await open_tab(main, "Realm")
 	await press(button_with(main, "Vassal of " + capital.Name))
 	await press(button_with(main, "Start a revolt"))
 	await press(button_with(main, "Yes, we fight!"))
 	check("The lord sends an army", visible_label(main, "no longer obeys %s" % capital.Name) and shown(main, "Army from %s: " % capital.Name) and not shown(main, "Vassal of"))
 	await shot("vassal_revolt")
 	await tap(KEY_F5)
-	check("It is about to set out", edit('"StartsTick":\\d+', '"StartsTick":%d' % (saved_tick() + 5)))
+	# Fixed dice, so that your leader never falls in this fight.
+	check("It is about to set out", edit('"StartsTick":\\d+', '"StartsTick":%d' % (saved_tick() + 5)) and edit('"Random":\\d+', '"Random":3'))
 	await tap(KEY_F9)
 	check("It attacks", await wait_until(func(): return visible_label(main, "is attacking your village!"), 40.0))
 	if not time_stands(main): await tap(KEY_SPACE)
@@ -109,4 +116,4 @@ func _initialize() -> void:
 	finish()
 
 func supply(main: Node, resource: String) -> int:
-	return int(RegEx.create_from_string(resource + " (\\d+)").search(label_with(main, "Residents: ").text).get_string(1))
+	return stock(main, resource)

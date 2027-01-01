@@ -149,6 +149,7 @@ public partial class ColumnLayer : Node2D
         while (view.Figures.Count < count)
         {
             var figure = new Sprite2D();
+            figure.AddChild(CreatureSprite.CreateShadow());
             AddChild(figure);
             view.Figures.Add(figure);
         }

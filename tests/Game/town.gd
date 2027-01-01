@@ -9,18 +9,20 @@ func _initialize() -> void:
 	check("Without stone there are no walls", button(main, "Wall\n4 stone").disabled)
 	await change_save("Supplies are prepared", '"Stock":\\[[^\\]]*\\]', '"Stock":[300,200,0,300,0,300,0,0,0,0,30,0,0,8]')
 	await tap(KEY_F9)
-	check("Wool is listed", visible_label(main, "Wool 8"))
+	check("Wool is listed", stock(main, "Wool") == 8)
+	await tap(KEY_B)
+	await click(main, "Trade and defence")
+	check("B shows the build menu", button(main, "Wall\n4 stone").is_visible_in_tree())
 	await shot("town_menu")
 	await tap(KEY_B)
-	check("B hides the build menu", not button(main, "Wall\n4 stone").is_visible_in_tree())
-	await tap(KEY_B)
+	check("B hides it again", not button(main, "Wall\n4 stone").is_visible_in_tree())
 	for i in 2: await mouse(MOUSE_BUTTON_WHEEL_DOWN, Vector2(760, 360))
 	for text in ["Townhouse\n15 wood, 20 stone", "Chapel\n20 wood, 30 stone", "Watchtower\n10 wood, 20 stone", "Pasture\n15 wood", "Weaver\n15 wood, 5 stone"]:
 		check("%s can be built" % text.get_slice("\n", 0), await build_somewhere(main, text) != Vector2.ZERO)
 
 	# The wall stays selected, so that a row can be built with a click each.
 	var before := count_walls()
-	await click(main, "Wall\n4 stone")
+	await choose(main, "Wall\n4 stone")
 	for distance in 10:
 		if await click_row(main, distance): break
 	await tap(KEY_ESCAPE)
@@ -59,16 +61,12 @@ func _initialize() -> void:
 			break
 	check("The watchtower shoots at the bear", has_flown)
 	await tap(KEY_3)
-	var supplies := label_with(main, "Wood ")
 	for i in 1500:
 		await process_frame
-		if clothing(supplies) > 0: break
-	check("Wool becomes clothing", clothing(supplies) > 0, supplies.text)
+		if stock(main, "Clothes") > 0: break
+	check("Wool becomes clothing", stock(main, "Clothes") > 0)
 	await tap(KEY_SPACE)
 	finish()
-
-func clothing(supplies: Label) -> int:
-	return int(supplies.text.get_slice("Clothing ", 1))
 
 func count_walls() -> int:
 	return saved_structures().filter(func(s): return s.Kind == 22).size()
@@ -93,7 +91,7 @@ func build_work(kind: float) -> int:
 
 # Places a building on a free spot in view.
 func build_somewhere(main: Node, button_text: String) -> Vector2:
-	await click(main, button_text)
+	await choose(main, button_text)
 	for y in range(200, 600, 34):
 		for x in range(500, 960, 34):
 			await mouse_move(Vector2(x, y))

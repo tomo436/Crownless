@@ -231,7 +231,8 @@ internal static class CampaignBehavior
         if (members.TrueForAll(m => m.SquadId == 0)) return TurnBackReason.Wounded;
         int way = NeighborBehavior.GetTravelDays(game, game.FindNeighbor(campaign.NeighborId)!);
         bool isGarrison = IsGarrison(game, campaign);
-        if (GetDaysOfFood(game, campaign) <= way && !(isGarrison && game.FindNeighbor(campaign.NeighborId)!.Stock.Food > 0)) return TurnBackReason.Provisions;
+        // Rounded, because three days of food may come out as 3.0000002.
+        if (MathF.Round(GetDaysOfFood(game, campaign), 2) <= way && !(isGarrison && game.FindNeighbor(campaign.NeighborId)!.Stock.Food > 0)) return TurnBackReason.Provisions;
         if (isGarrison) return null;
         return game.Date.Season == Season.Winter || CaravanBehavior.DaysUntilWinter(game.Date) <= way ? TurnBackReason.Winter : null;
     }

@@ -95,6 +95,11 @@ public partial class PeopleLayer : Node2D
         if (_squadTarget.Visible) _squadTarget.Position = WorldView.ToPixel(squad!.Position);
     }
 
+    /// <returns>Where somebody stands, or null if they are not in the picture.</returns>
+    public Vector2? FindPlace(int id) => _sprites.TryGetValue(id, out CreatureSprite? sprite) ? sprite.Position : null;
+
+    public IReadOnlyList<Vector2> Places => _sprites.Values.Select(s => s.Position).ToList();
+
     /// <returns>The number of the frontmost person at this place in the world, or null.</returns>
     public int? FindAt(Vector2 worldPosition) => CreatureSprite.FindAt(_sprites, worldPosition);
 

@@ -45,7 +45,7 @@ public partial class SquadPanel : PanelContainer
         _morale.CustomMinimumSize = new Vector2(180, 0);
         _morale.SizeFlagsHorizontal = SizeFlags.ExpandFill;
         _morale.SizeFlagsVertical = SizeFlags.Fill;
-        _morale.AddThemeStyleboxOverride("fill", new StyleBoxFlat { BgColor = Color.FromHtml("5a93c9") });
+        _morale.AddThemeStyleboxOverride("fill", Style.CreateFill(Color.FromHtml("5a93c9")));
         morale.AddChild(_morale);
         rows.AddChild(morale);
 

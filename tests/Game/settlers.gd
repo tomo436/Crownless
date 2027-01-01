@@ -5,9 +5,6 @@ extends "res://tests/Game/kingdom.gd"
 
 const CENTER := Vector2(640, 360)
 
-func residents(main: Node) -> int:
-	return int(RegEx.create_from_string("Residents: (\\d+)").search(label_with(main, "Residents: ").text).get_string(1))
-
 func jump_to(main: Node, tile: Vector2) -> void:
 	await open_from_map(main, {"X": tile.x - 1, "Y": tile.y - 1})
 
@@ -82,9 +79,11 @@ func _initialize() -> void:
 	await press(button_with(panel, "Send settlers"))
 	check("They are missing at home", residents(main) == before - 10, residents(main))
 	check("The settlers are selected", visible_label(main, "Your settlers") and visible_label(main, "They are going to found a new village"))
+	await open_tab(main, "Realm")
 	check("The list names them", shown(main, "Your settlers, arrival in about"))
 	await tap(KEY_ESCAPE)
 	await pass_days(3.0)
+	await open_tab(main, "Realm")
 	await press(button_with(main, "Your settlers, arrival"))
 	await frames(5)
 	check("The button jumps to them", fits(panel_of(button_with(main, "Show destination"))))
@@ -105,7 +104,7 @@ func _initialize() -> void:
 	var daughter: Dictionary = village_data().Neighbors[-1]
 	await open_from_map(main, daughter)
 	await create_timer(0.3).timeout
-	check("It is your vassal", visible_label(main, daughter.Name) and shown(main, "Tribute") and visible_label(main, "Residents: 10"), daughter.Name)
+	check("It is your vassal", visible_label(main, daughter.Name) and shown(main, "Tribute") and visible_label(main, "Residents: 10 ("), daughter.Name)
 	await shot("settlers_village")
 
 	# The ruin
@@ -132,6 +131,7 @@ func _initialize() -> void:
 	# The same group, but from another village
 	check("Foreign settlers are prepared", edit('"HomeId":0', '"HomeId":%d' % other.Id))
 	await tap(KEY_F9)
+	await open_tab(main, "Realm")
 	check("The list only names your own", not shown(main, "Your settlers"))
 	check("They live there afterwards", await wait_until(func(): return visible_label(main, "Settlers from %s live in %s again" % [other.Name, ruin.Name]), 20.0))
 	await open_from_map(main, ruin)

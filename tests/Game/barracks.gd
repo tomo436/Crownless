@@ -33,16 +33,16 @@ func _initialize() -> void:
 	# Zoomed out so that nothing important lies behind a panel.
 	await mouse(MOUSE_BUTTON_WHEEL_DOWN, Vector2(640, 360), 2)
 	await create_timer(0.5).timeout
-	check("Without stone the barracks are locked", button_with(main, "Barracks").disabled)
+	check("Without stone the barracks are locked", button(main, "Barracks\n20 wood, 15 stone").disabled)
 	# Order: wood, coal, grain, bread, meat, stone, iron, tools, swords, bows, gold, salt, clothing
 	await change_save("Supplies are prepared", '"Stock":\\[[^\\]]*\\]', '"Stock":[60,50,0,90,0,30,0,0,1,1,0,0,0]')
 
 	# Building
-	await click(main, "Barracks\n20 wood, 15 stone")
+	await choose(main, "Barracks\n20 wood, 15 stone")
 	var site := home + Vector2(2, 6) * 16
 	await mouse_move(root.get_canvas_transform() * site)
 	await mouse(MOUSE_BUTTON_LEFT, root.get_canvas_transform() * site)
-	check("The construction site stands and is paid for", visible_label(main, "Wood 40   Coal 50   Stone 15") and sprites(main, "buildings/barracks").size() > 0)
+	check("The construction site stands and is paid for", stock(main, "Wood") == 40 and stock(main, "Stone") == 15 and sprites(main, "buildings/barracks").size() > 0)
 	await change_save("The barracks are finished", '("Kind":13,[^}]*"WorkDone":)0', '${1}1400')
 	await mouse(MOUSE_BUTTON_LEFT, root.get_canvas_transform() * site)
 	check("The panel shows free places", visible_label(main, "Soldiers: 0 of 4"))
@@ -56,7 +56,7 @@ func _initialize() -> void:
 	check("A recruit is training", visible_label(main, "Soldiers: 1 of 4") and visible_label(main, "still training (0"))
 	check("Without a sword nothing happens", button(main, "Swordsman").disabled and visible_label(main, "There is no sword in storage."))
 	await click(main, "Archer")
-	check("Both weapons are taken", visible_label(main, "Swords 0   Bows 0") and visible_label(main, "Soldiers: 2 of 4"))
+	check("Both weapons are taken", stock(main, "Swords") + stock(main, "Bows") == 0 and visible_label(main, "Soldiers: 2 of 4"))
 	check("The panel shows the pay", button_with(main, "Pay: 2 gold per day").button_pressed)
 	await press_toggle(main, "Pay: 2 gold per day")
 	check("The pay can be turned off", button_with(main, "Pay: not being paid") != null)
@@ -65,6 +65,7 @@ func _initialize() -> void:
 	await change_save("The training is almost over", '("Soldier":[12],"Training":)\\d+', '${1}850')
 	await tap(KEY_3)
 	var waited := 0.0
+	await open_tab(main, "Troops")
 	while button_with(main, "Soldiers 1 (2)") == null and waited < 20.0:
 		await create_timer(0.25).timeout
 		waited += 0.25
@@ -88,13 +89,14 @@ func _initialize() -> void:
 	await tap(KEY_M)
 	check("The alarm only calls the others", button(main, "All-clear") != null and button_with(main, "Squad 2 (1)") != null)
 	await tap(KEY_M)
+	await open_tab(main, "Troops")
 	check("The all-clear leaves the soldiers standing", button(main, "Alarm") != null and button_with(main, "Soldiers 1 (2)") != null and button_with(main, "Squad 2") == null)
 
 	# Discharging
 	await tap(KEY_H)
 	await mouse(MOUSE_BUTTON_LEFT, root.get_canvas_transform() * site)
 	await click(main, "Discharge")
-	check("Discharging returns the weapon", visible_label(main, "Soldiers: 1 of 4") and (visible_label(main, "Swords 1") or visible_label(main, "Bows 1")))
+	check("Discharging returns the weapon", visible_label(main, "Soldiers: 1 of 4") and stock(main, "Swords") + stock(main, "Bows") == 1)
 	await click(main, button_with(main, "Demolish").text)
-	check("Demolishing discharges everyone", visible_label(main, "Swords 1   Bows 1") and button_with(main, "Soldiers 1") == null)
+	check("Demolishing discharges everyone", stock(main, "Swords") == 1 and stock(main, "Bows") == 1 and button_with(main, "Soldiers 1") == null)
 	finish()

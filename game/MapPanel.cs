@@ -15,13 +15,12 @@ namespace Crownless;
 /// <summary>Overview map of the whole world. A click moves the camera to that place.</summary>
 public partial class MapPanel : PanelContainer
 {
-    private const float PictureSize = 512;
-    private const float OffsetFromCenter = 80;
+    private const float PictureSize = 512, SideWidth = 190;
     private static readonly Color VillageColor = Colors.Gold, LeaderColor = Colors.White;
     private static readonly Color NeighborColor = Color.FromHtml("ffa3d1"), RuinColor = Color.FromHtml("8a8088");
-    private const int NameSize = 13;
+    private const int NameSize = Style.TextSize;
 
-    /// <summary>Place of the allies in the second line of the legend, after your realm and the kingdoms.</summary>
+    /// <summary>Place of the allies in the second part of the legend, after your realm and the kingdoms.</summary>
     private const int AllyIndex = Kingdom.MaxCount + 1;
     private static readonly Color AllyColor = Color.FromHtml("4fe3a5");
     private static readonly Color StrangerColor = Color.FromHtml("7fe0ff"), CampColor = Color.FromHtml("ff4a3a"), CaravanColor = Color.FromHtml("d8ff4f"), CampaignColor = Color.FromHtml("6fa8ff");
@@ -34,8 +33,8 @@ public partial class MapPanel : PanelContainer
     private Season _drawnSeason;
     private Rect2 _view;
 
-    /// <summary>Second line of the legend: your realm and the foreign ones, only as far as they exist.</summary>
-    private readonly List<(ColorRect Box, Label Name)> _realms = [];
+    /// <summary>Second part of the legend: your realm and the foreign ones, only as far as they exist.</summary>
+    private readonly List<Label> _realms = [];
 
     /// <summary>Place in the world that was clicked.</summary>
     public event Action<Vector2>? PlaceChosen;
@@ -51,12 +50,13 @@ public partial class MapPanel : PanelContainer
     public override void _Ready()
     {
         VBoxContainer rows = Ui.AddRows(this);
-        var header = new HBoxContainer();
-        rows.AddChild(header);
-        Ui.AddTitle(header, L.T("Overview map")).SizeFlagsHorizontal = SizeFlags.ExpandFill;
-        _settle = Ui.AddButton(header, L.T("Found a village"));
-        _settle.Pressed += () => SettlingChosen?.Invoke();
-        Ui.AddButton(header, L.T("Close")).Pressed += () => CloseChosen?.Invoke();
+        var halves = new HBoxContainer();
+        halves.AddThemeConstantOverride("separation", 12);
+        rows.AddChild(halves);
+        // Everything else stands beside the picture, so that the map fits between the bar and the tabs.
+        var side = new VBoxContainer { CustomMinimumSize = new Vector2(SideWidth, 0) };
+        halves.AddChild(side);
+        Ui.AddTitle(side, L.T("Overview map"));
 
         _picture.CustomMinimumSize = new Vector2(PictureSize, PictureSize);
         _picture.ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize;
@@ -65,35 +65,22 @@ public partial class MapPanel : PanelContainer
         // Otherwise it would be as wide as the legend, and clicks beside it would point outside the map.
         _picture.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
         _picture.GuiInput += OnPictureInput;
-        rows.AddChild(_picture);
+        halves.AddChild(_picture);
         _picture.AddChild(_markers);
         _markers.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         _markers.Draw += DrawMarkers;
 
-        var legend = new HBoxContainer();
-        legend.AddThemeConstantOverride("separation", 5);
-        rows.AddChild(legend);
         foreach ((string name, Color color) in new[] { (L.T("Village"), VillageColor), (L.T("Leader"), LeaderColor), (L.T("Neighbours"), NeighborColor), (L.T("Caravans"), CaravanColor), (L.T("Campaigns"), CampaignColor), (L.T("Strangers"), StrangerColor), (L.T("Enemies"), CampColor) })
         {
-            legend.AddChild(new ColorRect { Color = color, CustomMinimumSize = new Vector2(10, 10), SizeFlagsVertical = SizeFlags.ShrinkCenter });
-            Ui.AddLabel(legend).Text = name + " ";
+            AddLine(side, color).Text = name;
         }
-        var realms = new HBoxContainer();
-        realms.AddThemeConstantOverride("separation", 5);
-        rows.AddChild(realms);
-        for (int i = 0; i <= AllyIndex; i++)
-        {
-            var box = new ColorRect { CustomMinimumSize = new Vector2(10, 10), SizeFlagsVertical = SizeFlags.ShrinkCenter };
-            realms.AddChild(box);
-            _realms.Add((box, Ui.AddLabel(realms)));
-        }
-        // Opaque and to the right of the supplies, so that both stay readable.
-        AddThemeStyleboxOverride("panel", new StyleBoxFlat { BgColor = Color.FromHtml("211c1a") });
-        SetAnchorsAndOffsetsPreset(LayoutPreset.Center);
-        OffsetLeft += OffsetFromCenter;
-        OffsetRight += OffsetFromCenter;
-        GrowHorizontal = GrowDirection.Both;
-        GrowVertical = GrowDirection.Both;
+        side.AddChild(new HSeparator());
+        for (int i = 0; i <= AllyIndex; i++) _realms.Add(AddLine(side, Colors.White));
+        side.AddChild(new Control { SizeFlagsVertical = SizeFlags.ExpandFill });
+        _settle = Ui.AddButton(side, L.T("Found a village"));
+        _settle.Pressed += () => SettlingChosen?.Invoke();
+        Ui.AddButton(side, L.T("Close")).Pressed += () => CloseChosen?.Invoke();
+        Ui.PlaceTopRight(this);
         Visible = false;
     }
 
@@ -116,6 +103,8 @@ public partial class MapPanel : PanelContainer
         // Only redrawn when opened and when the season changes, not in every tick.
         if (_drawnMap != game.Map || _drawnSeason != game.Date.Season) DrawPicture(game);
         _markers.QueueRedraw();
+        // Wrapped lines only know their height after the first layout.
+        if (Size.Y > GetCombinedMinimumSize().Y) ResetSize();
     }
 
     private static string DescribeKingdom(GameState game, Kingdom kingdom)
@@ -126,10 +115,24 @@ public partial class MapPanel : PanelContainer
 
     private void ShowRealm(int index, string? name, Color color)
     {
-        (ColorRect box, Label label) = _realms[index];
-        box.Visible = label.Visible = name is not null;
-        box.Color = color;
-        label.Text = name + " ";
+        Label label = _realms[index];
+        var line = label.GetParent<Control>();
+        line.Visible = name is not null;
+        line.GetChild<ColorRect>(0).Color = color;
+        label.Text = name;
+    }
+
+    /// <summary>A coloured box and the text beside it.</summary>
+    private static Label AddLine(Container parent, Color color)
+    {
+        var line = new HBoxContainer();
+        line.AddThemeConstantOverride("separation", 8);
+        line.AddChild(new ColorRect { Color = color, CustomMinimumSize = new Vector2(10, 10), SizeFlagsVertical = SizeFlags.ShrinkCenter });
+        parent.AddChild(line);
+        Label label = Ui.AddLabel(line);
+        label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        label.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        return label;
     }
 
     public void Toggle(GameState game, Rect2 view)
@@ -147,7 +150,7 @@ public partial class MapPanel : PanelContainer
         // Determine every occurring colour only once.
         int terrains = Enum.GetValues<Terrain>().Length;
         Color[] colors = Enum.GetValues<Biome>().SelectMany(b => Enum.GetValues<Terrain>().SelectMany(t =>
-            new[] { PlaceholderTiles.GetMapColor(_drawnSeason, b, t, false), PlaceholderTiles.GetMapColor(_drawnSeason, b, t, true) })).ToArray();
+            new[] { Palettes.GetMapColor(_drawnSeason, b, t, false), Palettes.GetMapColor(_drawnSeason, b, t, true) })).ToArray();
 
         var pixels = new byte[map.Width * map.Height * 3];
         for (int i = 0; i < map.Width * map.Height; i++)

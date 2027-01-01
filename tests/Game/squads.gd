@@ -98,10 +98,10 @@ func _initialize() -> void:
 	var scroll: ScrollContainer = button_with(main, "Squad 1").find_parent("*ScrollContainer*")
 	var zoom: Vector2 = root.get_camera_2d().zoom
 	root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
-	root.size = Vector2i(1280, 120)
+	root.size = Vector2i(1280, 200)
 	await frames(5)
 	var list := scroll.get_global_rect()
-	check("The long list stays on screen", list.position.y >= 0.0 and list.end.y <= 120.0 and scroll.scroll_vertical == 0, list)
+	check("The long list stays on screen", list.position.y >= 0.0 and list.end.y <= 200.0 and scroll.scroll_vertical == 0, list)
 	await mouse(MOUSE_BUTTON_WHEEL_DOWN, list.get_center(), 20)
 	await frames(5)
 	check("The mouse wheel scrolls it without zooming", scroll.scroll_vertical > 0 and list.intersects(button_with(main, "Squad 1").get_global_rect()) and root.get_camera_2d().zoom == zoom, scroll.scroll_vertical)

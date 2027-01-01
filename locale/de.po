@@ -479,12 +479,6 @@ msgstr "Ja, Vasall werden!"
 msgid "Submit"
 msgstr "Sich unterwerfen"
 
-msgid "Year {0}, {1}, day {2} of {3}   (world {4})"
-msgstr "Jahr {0}, {1}, Tag {2} von {3}   (Welt {4})"
-
-msgid "Residents: {0}   Housing: {1}   Reputation: {2:F0} of 100\n"
-msgstr "Einwohner: {0}   Wohnplätze: {1}   Ruf: {2:F0} von 100\n"
-
 msgid "All-clear"
 msgstr "Entwarnung"
 
@@ -514,12 +508,6 @@ msgstr "Ruft alle Gesunden von der Arbeit und stellt sie in Trupps ans Feuer."
 
 msgid "Map"
 msgstr "Karte"
-
-msgid "Save"
-msgstr "Speichern"
-
-msgid "Load"
-msgstr "Laden"
 
 msgid "Go to capital"
 msgstr "Zur Hauptstadt"
@@ -3449,19 +3437,6 @@ msgstr "Geboren: {0}\n"
 msgid "Died: {0}\n"
 msgstr "Gestorben: {0}\n"
 
-msgid ""
-"\n"
-"Lasts for: food {0}"
-msgstr ""
-"\n"
-"Reicht für: Essen {0}"
-
-msgid ", winter fire {0}"
-msgstr ", Winterfeuer {0}"
-
-msgid ", no winter fire needed"
-msgstr ", kein Winterfeuer nötig"
-
 msgid "Homeland"
 msgstr "Heimat"
 
@@ -3741,9 +3716,6 @@ msgstr "Nächste Schritte\n"
 msgid "Goals"
 msgstr "Ziele"
 
-msgid "Goals: {0} of {1} reached"
-msgstr "Ziele: {0} von {1} erreicht"
-
 msgid "Goals reached: {0}\n"
 msgstr "Erreichte Ziele: {0}\n"
 
@@ -3948,11 +3920,208 @@ msgstr ""
 "Die Bilder wurden mit PixelLab (KI) erstellt oder werden vom Spiel gezeichnet, Musik und Geräusche erzeugt das Spiel selbst.\n"
 "Das Spiel speichert alles auf deinem Computer und überträgt nichts."
 
-msgid "Space: pause   1 2 3: speed   WASD, right drag: move   Wheel: zoom   H: village   Esc: cancel, menu\n"
-msgstr "Leertaste: Pause   1 2 3: Tempo   WASD, rechts ziehen: bewegen   Mausrad: Zoom   H: Dorf   Esc: abbrechen, Menü\n"
+msgid "Homes"
+msgstr "Wohnen"
 
-msgid "Click: inspect   Right click: send or attack   M: alarm   K: map   G: goals   N: new world\n"
-msgstr "Klick: ansehen   Rechtsklick: schicken, angreifen   M: Alarm   K: Karte   G: Ziele   N: neue Welt\n"
+msgid "Food"
+msgstr "Nahrung"
 
-msgid "B: build menu   Shift: build several   F5: save   F9: load"
-msgstr "B: Baumenü   Umschalt: mehrere bauen   F5: speichern   F9: laden"
+msgid "Crafts"
+msgstr "Handwerk"
+
+msgid "Trade and defence"
+msgstr "Handel und Schutz"
+
+msgid "Chronicle"
+msgstr "Chronik"
+
+msgid "Nothing has happened yet."
+msgstr "Noch ist nichts geschehen."
+
+msgid "Year {0}, {1}, day {2} of {3}"
+msgstr "Jahr {0}, {1}, Tag {2} von {3}"
+
+msgid "Controls"
+msgstr "Steuerung"
+
+msgid "Day and night: on"
+msgstr "Tag und Nacht: an"
+
+msgid "Day and night: off"
+msgstr "Tag und Nacht: aus"
+
+msgid "Click"
+msgstr "Klick"
+
+msgid "Inspect people, buildings and villages"
+msgstr "Menschen, Gebäude und Dörfer ansehen"
+
+msgid "Right click"
+msgstr "Rechtsklick"
+
+msgid "Send your leader or the selected squad, or attack"
+msgstr "Anführer oder gewählten Trupp schicken, angreifen"
+
+msgid "W A S D, arrow keys, right drag"
+msgstr "W A S D, Pfeiltasten, rechts ziehen"
+
+msgid "Move the view"
+msgstr "Ansicht verschieben"
+
+msgid "Mouse wheel"
+msgstr "Mausrad"
+
+msgid "Zoom"
+msgstr "Näher heran oder weiter weg"
+
+msgid "Back to your village"
+msgstr "Zurück zum eigenen Dorf"
+
+msgid "Space"
+msgstr "Leertaste"
+
+msgid "Speed"
+msgstr "Geschwindigkeit"
+
+msgid "Build, village, troops, realm, chronicle"
+msgstr "Bauen, Dorf, Truppen, Reich, Chronik"
+
+msgid "Goals, overview map"
+msgstr "Ziele, Übersichtskarte"
+
+msgid "Alarm and all-clear"
+msgstr "Alarm und Entwarnung"
+
+msgid "Shift"
+msgstr "Umschalt"
+
+msgid "Place several buildings in a row"
+msgstr "Mehrere Gebäude nacheinander bauen"
+
+msgid "Save, load"
+msgstr "Speichern, laden"
+
+msgid "New world"
+msgstr "Neue Welt"
+
+msgid "Cancel, close, menu"
+msgstr "Abbrechen, schließen, Menü"
+
+msgid ""
+"You rule over your own village only.\n"
+"Other villages can become vassals or allies."
+msgstr ""
+"Du herrschst nur über dein eigenes Dorf.\n"
+"Andere Dörfer können Vasallen oder Verbündete werden."
+
+msgid "Villages and their relationship with you"
+msgstr "Dörfer und ihr Verhältnis zu dir"
+
+msgctxt "tab"
+msgid "Build"
+msgstr "Bauen"
+
+msgctxt "tab"
+msgid "Village"
+msgstr "Dorf"
+
+msgid "Realm"
+msgstr "Reich"
+
+msgid "ill"
+msgstr "krank"
+
+msgid "wounded"
+msgstr "verwundet"
+
+msgid "child"
+msgstr "Kind"
+
+msgid "with a caravan"
+msgstr "bei einer Karawane"
+
+msgid "on a campaign"
+msgstr "auf einem Feldzug"
+
+msgid "levy"
+msgstr "Aufgebot"
+
+msgid "no work"
+msgstr "ohne Arbeit"
+
+msgid "abandoned"
+msgstr "verlassen"
+
+msgid "your vassal"
+msgstr "dein Vasall"
+
+msgid "your lord"
+msgstr "dein Lehnsherr"
+
+msgid "your ally"
+msgstr "dein Verbündeter"
+
+msgid "belongs to {0}"
+msgstr "gehört zu {0}"
+
+msgid "Residents and places to live"
+msgstr "Bewohner und Wohnplätze"
+
+msgid "Reputation, out of 100"
+msgstr "Ansehen, höchstens 100"
+
+msgid "How long the food lasts"
+msgstr "So lange reicht die Nahrung"
+
+msgid "How long the coal lasts for the winter fire"
+msgstr "So lange reicht die Kohle für das Winterfeuer"
+
+msgid "not needed"
+msgstr "nicht nötig"
+
+msgid "Your troops"
+msgstr "Deine Truppen"
+
+msgid "Your village"
+msgstr "Dein Dorf"
+
+msgid "Soldiers: {0}   Squads: {1}"
+msgstr "Soldaten: {0}   Trupps: {1}"
+
+msgid ""
+"The alarm (M) calls everyone who can fight.\n"
+"A barracks trains soldiers who are always ready."
+msgstr ""
+"Der Alarm (M) ruft alle, die kämpfen können.\n"
+"Eine Kaserne bildet Soldaten aus, die immer bereit sind."
+
+msgid "Residents: {0}   Housing: {1}   Children: {2}\n"
+msgstr "Bewohner: {0}   Wohnplätze: {1}   Kinder: {2}\n"
+
+msgid "Without work: {0}   Ill: {1}   World: {2}"
+msgstr "Ohne Arbeit: {0}   Krank: {1}   Welt: {2}"
+
+msgid "Filled workplaces, out of all there are"
+msgstr "Besetzte Arbeitsstellen und wie viele es insgesamt gibt"
+
+msgid "People"
+msgstr "Leute"
+
+msgid "Workplaces"
+msgstr "Arbeitsstellen"
+
+msgid "Workplaces: {0}   Filled: {1}   Free: {2}\n"
+msgstr "Arbeitsstellen: {0}   Besetzt: {1}   Frei: {2}\n"
+
+msgid "Nothing to do: {0}   Closed: {1}   People without work: {2}"
+msgstr "Nichts zu tun: {0}   Geschlossen: {1}   Leute ohne Arbeit: {2}"
+
+msgid "{0} of {1} soldiers"
+msgstr "{0} von {1} Soldaten"
+
+msgid "nothing to do"
+msgstr "nichts zu tun"
+
+msgctxt "workplace"
+msgid "closed"
+msgstr "geschlossen"

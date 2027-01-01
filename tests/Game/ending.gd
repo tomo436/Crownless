@@ -24,7 +24,7 @@ func _initialize() -> void:
 	var main := await start_game()
 	await tap(KEY_SPACE)
 	check("Goals are listed at the edge", label_with(main, "Appoint a successor (") != null and label_with(main, "Survive the first winter") != null)
-	check("Supplies show how long they last", label_with(main, "Lasts for: food 22 days, winter fire 0 days") != null)
+	check("Supplies show how long they last", figure(main, "Food") == "22 days" and figure(main, "Heat") == "0 days")
 
 	# Successor
 	var villager: Sprite2D = sprites(main, "characters/villagers_female")[0]
@@ -62,5 +62,5 @@ func _initialize() -> void:
 	await click(main, "Start a new world")
 	await click(main, "Set out")
 	check("The new world runs right away", not label_with(main, "Your village is lost").is_visible_in_tree()
-		and button(main, "1x").button_pressed and label_with(main, "Residents: 4") != null)
+		and button(main, "1x").button_pressed and residents(main) == 4)
 	finish()

@@ -16,7 +16,7 @@ func banners(main: Node) -> int:
 	return main.find_children("*", "Sprite2D", true, false).filter(func(s): return s.visible and s.texture is ImageTexture and s.texture.get_size() == Vector2(16, 16)).size()
 
 func bread(main: Node) -> int:
-	return int(RegEx.create_from_string("Bread (\\d+)").search(label_with(main, "Residents: ").text).get_string(1))
+	return stock(main, "Bread")
 
 func time_stands(main: Node) -> bool:
 	return button(main, "Pause").button_pressed

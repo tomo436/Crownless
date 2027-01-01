@@ -40,6 +40,18 @@ public static class Sprites
     private static readonly (int Row, int Column)[] SnowHouses = [(1, 4), (2, 8), (4, 7), (6, 4)];
     private static readonly (int Row, int Column)[] DesertHouses = [(1, 2), (3, 3), (5, 4), (7, 1)];
 
+    /// <summary>Well-kept pictures of the most common buildings, so that no two streets look the same. The first one is the icon.</summary>
+    private static readonly Dictionary<StructureKind, (string Sheet, (int Row, int Column)[] Pictures)> Varieties = new()
+    {
+        [StructureKind.Hut] = ("buildings/huts", [(1, 3), (1, 1), (2, 2), (3, 1), (4, 3), (1, 5), (5, 5), (5, 3), (3, 3), (1, 6), (4, 6), (6, 1), (6, 6), (2, 6)]),
+        [StructureKind.Farmhouse] = ("buildings/farmhouses", [(7, 7), (1, 4), (2, 2), (2, 4), (3, 3), (3, 7), (4, 2), (4, 3), (5, 3), (5, 6), (6, 2), (6, 4), (7, 1), (7, 3), (8, 2)]),
+        [StructureKind.Storage] = ("buildings/storage", [(1, 1), (1, 2), (1, 5), (3, 4), (4, 2), (6, 1)]),
+        [StructureKind.Woodcutter] = ("buildings/woodcutters", [(5, 6), (1, 1), (1, 3), (1, 5), (1, 7), (1, 8)]),
+    };
+
+    private static readonly Dictionary<(Texture2D, Rect2), Vector2> Chimneys = [];
+    private static readonly Dictionary<Texture2D, Image> Images = [];
+
     private static readonly (Deposit Kind, string Sheet, int[] Columns)[] DepositSheets =
     [
         (Deposit.Stone, "terrain/rocks", [1, 2]),
@@ -109,15 +121,36 @@ public static class Sprites
     /// <summary>The reference point is at the bottom centre.</summary>
     /// <param name="isActive">Whether the fire burns or the charcoal kiln smokes.</param>
     /// <param name="visiblePart">Visible share from the bottom, for construction sites.</param>
-    public static void Show(Sprite2D sprite, StructureKind kind, bool isActive = true, float visiblePart = 1f)
+    /// <param name="variant">Any number, chooses among several pictures of this kind.</param>
+    public static void Show(Sprite2D sprite, StructureKind kind, bool isActive = true, float visiblePart = 1f, int variant = 0)
     {
-        if (DrawnBuildings.Find(kind) is { } picture)
+        if (DrawnBuildings.Find(kind, variant) is { } picture)
         {
             Show(sprite, picture, StructureSize, row: 1, column: 1, visiblePart);
             return;
         }
-        (string sheet, int row, int column) = Find(kind, isActive);
+        (string sheet, int row, int column) = Find(kind, isActive, variant);
         Show(sprite, sheet, StructureSize, row, column, visiblePart);
+    }
+
+    /// <returns>The highest point of a building seen from its foot, where smoke leaves it.</returns>
+    public static Vector2 FindChimney(Texture2D? texture, Rect2 region)
+    {
+        if (texture is null) return Vector2.Zero;
+        if (Chimneys.TryGetValue((texture, region), out Vector2 known)) return known;
+        if (!Images.TryGetValue(texture, out Image? image)) Images[texture] = image = texture.GetImage();
+        for (int y = 1; y < region.Size.Y; y++)
+        {
+            int first = -1, last = -1;
+            for (int x = 1; x < region.Size.X - 1; x++)
+            {
+                if (image.GetPixel((int)region.Position.X + x, (int)region.Position.Y + y).A < 0.5f) continue;
+                if (first < 0) first = x;
+                last = x;
+            }
+            if (first >= 0) return Chimneys[(texture, region)] = new Vector2((first + last) / 2f - region.Size.X / 2, y - region.Size.Y);
+        }
+        return Chimneys[(texture, region)] = new Vector2(0, -region.Size.Y / 2);
     }
 
     public static void ShowWallTop(Sprite2D sprite, float visiblePart) => Show(sprite, DrawnBuildings.WallTop, StructureSize, row: 1, column: 1, visiblePart);
@@ -152,11 +185,17 @@ public static class Sprites
         else Show(sprite, "characters/villagers", CharacterSize, row, look % SheetColumns + 1);
     }
 
+    /// <summary>A building in twice its size for the build menu.</summary>
     public static Texture2D CreateIcon(StructureKind kind)
     {
-        if (DrawnBuildings.Find(kind) is { } picture) return picture;
-        (string sheet, int row, int column) = Find(kind, isActive: true);
-        return new AtlasTexture { Atlas = Load(sheet), Region = Region(StructureSize, row, column) };
+        Image image;
+        if (DrawnBuildings.Find(kind, variant: 0) is { } picture) image = picture.GetImage();
+        else
+        {
+            (string sheet, int row, int column) = Find(kind, isActive: true, variant: 0);
+            image = Load(sheet).GetImage().GetRegion((Rect2I)Region(StructureSize, row, column));
+        }
+        return Style.ToTexture(image);
     }
 
     /// <summary>Rocks, iron and gold ore, one source per type with the number from <see cref="Deposit"/>.</summary>
@@ -268,20 +307,6 @@ public static class Sprites
         ZIndex = 1,
     };
 
-    /// <summary>A sheep looking to the right. The reference point is at the bottom centre.</summary>
-    public static Sprite2D CreateSheep() => new()
-    {
-        Texture = Draw(
-            "..OOOOO...",
-            ".OWWWWWOO.",
-            "OWWWWWWOOO",
-            "OWWWWWWOOO",
-            ".OWWWWWOO.",
-            "..OOOOO...",
-            "..O...O..."),
-        Offset = new Vector2(0, -3.5f),
-    };
-
     /// <summary>Banner of a realm. The reference point is at the bottom centre.</summary>
     public static Sprite2D CreateBanner() => new() { Offset = new Vector2(0, -CharacterSize / 2f), Visible = false };
 
@@ -341,18 +366,21 @@ public static class Sprites
         return ImageTexture.CreateFromImage(image);
     }
 
+    private static (string Sheet, int Row, int Column) Find(StructureKind kind, bool isActive, int variant)
+    {
+        if (!Varieties.TryGetValue(kind, out (string Sheet, (int Row, int Column)[] Pictures) variety)) return Find(kind, isActive);
+        (int row, int column) = variety.Pictures[variant % variety.Pictures.Length];
+        return (variety.Sheet, row, column);
+    }
+
     private static (string Sheet, int Row, int Column) Find(StructureKind kind, bool isActive) => kind switch
     {
         StructureKind.Campfire => isActive ? ("buildings/campfires", 4, 1) : ("buildings/campfires", 2, 6),
-        StructureKind.Hut => ("buildings/huts", 1, 3),
         StructureKind.LeaderHouse => ("buildings/leader_houses", 4, 6),
-        StructureKind.Storage => ("buildings/storage", 1, 1),
-        StructureKind.Farmhouse => ("buildings/farmhouses", 7, 7),
         StructureKind.HunterLodge => ("buildings/hunter_lodges", 1, 1),
         StructureKind.Workshop => ("buildings/workshops", 5, 4),
         StructureKind.CharcoalKiln => isActive ? ("buildings/charcoal_kilns", 1, 4) : ("buildings/charcoal_kilns", 8, 7),
         StructureKind.Bakery => ("buildings/bakeries", 1, 7),
-        StructureKind.Woodcutter => ("buildings/woodcutters", 5, 6),
         StructureKind.Quarry => ("buildings/quarries", 5, 5),
         StructureKind.Mine => ("buildings/mines", 4, 7),
         StructureKind.Smithy => ("buildings/smithies", 2, 2),

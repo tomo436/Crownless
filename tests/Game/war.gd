@@ -33,6 +33,7 @@ func _initialize() -> void:
 		finish()
 		return
 	await tap(KEY_F9)
+	await open_tab(main, "Realm")
 	var war := "War: %s against %s" % [capital.Name, other.Name]
 	check("The list names the war", shown(main, war))
 	check("No army is on the road yet", marchers(main).is_empty())

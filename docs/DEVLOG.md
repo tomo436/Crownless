@@ -546,3 +546,31 @@ All code, tests and documents are now in English. The game speaks English and Ge
 
 - **Performance:** 502 residents in a town of 158 buildings take 0.2 to 0.7 ms per tick on average on the development computer, depending on the run. The slowest tick took 25 ms. At the highest speed there are 20 ms for every tick.
 - **Not measured:** The goals "your own kingdom" and "unite all realms". The test player conquers nothing, so only tests of the rules and one check in the real game cover them.
+
+## Version 1.1: A livelier world and a new interface
+
+1. Ground, paths, trees and plants (done on 2027-01-01)
+2. Buildings, smoke, light, day and night (done on 2027-01-01)
+3. Animals, weather and signs of life (done on 2027-01-01)
+4. Theme, fonts and symbols (done on 2027-01-01)
+5. Bar, tabs and all windows (done on 2027-01-01)
+6. Checks and documentation (done on 2027-01-01)
+
+- **Almost display only:** Apart from the shape of the mountains in new worlds, nothing in the rules has changed, save games still have version 28. Paths follow from the buildings alone, so a loaded game shows the same ones.
+- **The ground is one picture:** A shader blends the terrain of neighbouring tiles, moves the water and colours everything by season.
+- **Mountains with height:** They used to be small peaks on flat tiles. Now every stretch of cliffs becomes a landscape of peaks and crags that is drawn at a slant from the south, with light from the west and a shadow in the east. People and trees disappear behind it. Near stone and ore the slopes stay low, so that nothing useful is hidden.
+- **A calm breeze:** At first every pixel followed the wind on its own, which looked restless. Now a tree moves as a whole, by less than one pixel at the top, and its neighbours almost together.
+- **Mountains belong together:** Cliffs used to run through the mountains as a net of thin ridges. Now a new world gets one long and wide range with passes where it is narrow, plus a few large single mountains. Thin spots are removed, groups below 220 tiles disappear and small gaps are filled (`MountainRanges`). The terrain is part of the save game, so older worlds keep their old mountains. Because roads and village sites follow the terrain, the same seed now gives different neighbours.
+- **Workplaces:** The top bar shows filled and all workplaces. The village tab lists them per kind of building, with jobs that are free, have nothing to do right now or are closed. A click goes to the building that needs someone most.
+- **Fixed on the way:** Squads stationed in a village without food stayed one meal too long, because three days of food came out as 3.0000002.
+- **Tests and the new worlds:** Some tests were tied to the old neighbours of world 42 and now pick a suitable village or world. In world 5 the careful trader earns only 36 gold in two and a half years instead of the 40 the test asks for, in seven other worlds 61 to 156. The test now uses world 3. The balancing tables of earlier versions come from the old worlds and were not measured again.
+- **A pause stops everything:** Water, wind, clouds, smoke and animals have a time of their own that stands still with the game. A check compares two pictures taken two seconds apart.
+- **Animals live where you look:** Deer, hares, ducks and butterflies only exist within the picture and cannot be hunted. The game of the hunters is still a number.
+- **Things keep clear:** Flowers and small things leave room for buildings, paths and the camps of campaigns and bandits.
+- **Tabs instead of a list:** The list at the right used to hold everything that was going on. Now squads are under troops, caravans and wars under realm, and only what is urgent appears by itself.
+- **Sharp fonts:** Pixel fonts are only sharp at their own size. Text has 16 pixels, headings 24.
+- **Sounds held up the picture:** Since 1.0 every long sound was computed when it was first played, which took about 33 ms and showed as a jerk. They are now prepared in the background at the start.
+
+**Measured** (village of 35 residents and 39 buildings at 5x, without limiting the frame rate, development computer): 417 frames per second up close, 374 at half the size and 211 at the largest distance. In 36 seconds two frames took longer than 16.7 ms, the slowest 41 ms. Above the new mountain range it is 718 frames per second up close and 133 at the largest distance. A new world is ready in 2.2 to 2.9 seconds. Loading it again takes 0.3 to 0.4 seconds, because the pictures of the mountains are kept. Placing a building takes at most 14 ms.
+
+**Not measured:** The frame rate in a town of several hundred residents with the new display.

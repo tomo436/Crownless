@@ -14,13 +14,10 @@ func change_all(what: String, pattern: String, replacement: String) -> void:
 	await tap(KEY_F9)
 
 func reputation(main: Node) -> int:
-	return int(RegEx.create_from_string("Reputation: (\\d+)").search(label_with(main, "Residents: ").text).get_string(1))
+	return int(figure(main, "Reputation"))
 
 func gold(main: Node) -> int:
-	return int(RegEx.create_from_string("Gold (\\d+)").search(label_with(main, "Residents: ").text).get_string(1))
-
-func residents(main: Node) -> int:
-	return int(RegEx.create_from_string("Residents: (\\d+)").search(label_with(main, "Residents: ").text).get_string(1))
+	return stock(main, "Gold")
 
 func shown(main: Node, text: String) -> bool:
 	var found := button_with(main, text)
@@ -43,6 +40,7 @@ func _initialize() -> void:
 	await click(main, "Campaign")
 	check("The campaign panel names the defenders", visible_label(main, "Defenders: about 3, weapons unknown"))
 	await click(main, "Set out")
+	await open_tab(main, "Troops")
 	check("The campaign arrives", await wait_for(main, "Camping outside the village", 45.0))
 	await change_all("The squads get swords", '"Weapon":0', '"Weapon":2')
 	await press(button_with(main, "Camping outside the village"))
@@ -90,7 +88,7 @@ func _initialize() -> void:
 	await press(button_with(main, "Decide about " + target))
 	var panel := panel_of(button(main, "Plunder"))
 	check("The panel can be opened again", panel.visible and fits(panel))
-	check("No other panel covers the buttons", not shown(main, "Squad 1 (") and shown(panel, "Spare the village"))
+	check("No other panel covers the buttons", not panel.get_global_rect().intersects(panel_of(button_with(main, "Squad 1 (")).get_global_rect()) and shown(panel, "Spare the village"))
 	check("It shows the loot", visible_label(panel, "Loot when plundering") and visible_label(panel, " Gold"))
 	var captives := button_with(panel, " along")
 	check("The wounded can be taken captive", captives != null and captives.is_visible_in_tree() and captives.text.begins_with("[  ]"))
@@ -103,6 +101,7 @@ func _initialize() -> void:
 	await click(panel, "Plunder")
 	check("Plundering costs even more reputation", reputation(main) == before - 10, [before, reputation(main)])
 	check("Messages name loot and captives", visible_label(main, "You plunder " + target) and visible_label(main, " along."))
+	await open_tab(main, "Troops")
 	check("The campaign heads home", button_with(main, "On the way home") != null and shown(main, "Captives from villages"))
 	await tap(KEY_2)
 	await create_timer(4.0).timeout

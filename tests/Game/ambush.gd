@@ -47,7 +47,7 @@ func _initialize() -> void:
 	await change_save("The second year begins", '"Tick":\\d+', '"Tick":12001')
 	# Order: wood, coal, grain, bread, meat, stone, iron, tools, swords, bows, gold, salt, clothing
 	await change_save("Supplies are prepared", '"Stock":\\[[^\\]]*\\]', '"Stock":[125,50,0,190,0,30,0,0,0,0,60,0,0]')
-	await click(main, "Trading Post\n25 wood")
+	await choose(main, "Trading Post\n25 wood")
 	var site := home + Vector2(2, 6) * 16
 	await mouse_move(root.get_canvas_transform() * site)
 	await mouse(MOUSE_BUTTON_LEFT, root.get_canvas_transform() * site)
@@ -79,6 +79,7 @@ func _initialize() -> void:
 	check("The panel fits on the screen", root.get_visible_rect().encloses(panel.get_global_rect()), panel.get_global_rect())
 	await shot("ambush_escort")
 	await press(button_with(main, "Send out"))
+	await open_tab(main, "Troops")
 	check("The squad is taken", button_with(main, "Escorting a caravan") != null)
 	await press(button_with(main, "Escorting a caravan"))
 	check("It takes no orders", button(main, "Hold").disabled and button(main, "Retreat").disabled and button(main, "Disband").disabled)
@@ -89,6 +90,7 @@ func _initialize() -> void:
 	check("The trading post names the escorts", visible_label(main, "Escort: "))
 	await tap(KEY_ESCAPE)
 
+	await open_tab(main, "Realm")
 	check("It sets out", await wait_until(func(): return button_with(main, "on the way there") != null, 40.0))
 	await change_save("An ambush lies on the route", '"AmbushStep":\\d+', '"AmbushStep":60')
 	check("Bandits attack it", await wait_until(func(): return button_with(main, "under attack!") != null, 40.0))
@@ -111,5 +113,6 @@ func _initialize() -> void:
 	check("A message names the outcome", visible_label(main, "driven off") or visible_label(main, "stole"))
 	await shot("ambush_end")
 	check("Everyone comes home", await wait_until(func(): return button_with(main, "Caravan ") == null, 60.0))
+	await open_tab(main, "Troops")
 	check("The squad is free again", button_with(main, "Escorting a caravan") == null)
 	finish()

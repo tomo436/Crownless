@@ -32,8 +32,7 @@ func press(b: Button) -> void:
 	await mouse(MOUSE_BUTTON_LEFT, b.get_global_rect().get_center())
 
 func food(main: Node) -> int:
-	var text := label_with(main, "Residents: ").text
-	return int(RegEx.create_from_string("Bread (\\d+)").search(text).get_string(1)) + int(RegEx.create_from_string("Meat (\\d+)").search(text).get_string(1))
+	return stock(main, "Bread") + stock(main, "Meat")
 
 func panel_of(control: Control) -> Control:
 	while not control is PanelContainer: control = control.get_parent()
@@ -70,8 +69,7 @@ func _initialize() -> void:
 	var target: Dictionary = villages[0]
 
 	# Hunter's lodge
-	var lodge: Button = button_with(main, "Hunter's Lodge")
-	await press(lodge)
+	await choose(main, "Hunter's Lodge\n10 wood")
 	var site := home + Vector2(2, 6) * TILE
 	await mouse_move(root.get_canvas_transform() * site)
 	await mouse(MOUSE_BUTTON_LEFT, root.get_canvas_transform() * site)
@@ -111,6 +109,7 @@ func _initialize() -> void:
 	await open_from_map(main, target)
 	await click(main, "Campaign")
 	await click(main, "Set out")
+	await open_tab(main, "Troops")
 	check("It sets out", await wait_for(main, "On the march", 20.0))
 	await tap(KEY_3)
 	await create_timer(3.0).timeout
@@ -126,6 +125,7 @@ func _initialize() -> void:
 	await tap(KEY_K)
 	await tap(KEY_F5)
 	await tap(KEY_F9)
+	await open_tab(main, "Troops")
 	check("It survives loading", button_with(main, "On the march") != null)
 
 	# Field camp

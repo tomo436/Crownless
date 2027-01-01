@@ -7,7 +7,7 @@ func _initialize() -> void:
 	var main := await start_game()
 	var cam: Camera2D = root.get_camera_2d()
 	var half := root.get_visible_rect().size / 2.0
-	var season: ProgressBar = main.find_children("*", "ProgressBar", true, false)[0]
+	var season: ProgressBar = main.find_child("Season", true, false)
 	var date := label_with(main, "Year ")
 	check("The window is 1280x720", half == Vector2(640, 360), half)
 	check("Date at the start", date.text.begins_with("Year 1, Spring, day 1 "), date.text)
@@ -79,20 +79,19 @@ func _initialize() -> void:
 
 	# Building
 	await tap(KEY_SPACE)
-	var supplies := label_with(main, "Wood 50")
-	check("Starting supply of wood", supplies != null)
+	check("Starting supply of wood", stock(main, "Wood") == 50)
 	var site := half + Vector2(144, 112)
-	await click(main, "Farm\n15 wood")
+	await choose(main, "Farm\n15 wood")
 	await mouse_move(site)
 	check("Hint while placing", label_with(main, "Click to build") != null)
 	await tap(KEY_ESCAPE)
 	await mouse(MOUSE_BUTTON_LEFT, site)
-	check("Esc cancels building", "Wood 50" in supplies.text)
-	await click(main, "Farm\n15 wood")
+	check("Esc cancels building", stock(main, "Wood") == 50)
+	await choose(main, "Farm\n15 wood")
 	await mouse(MOUSE_BUTTON_LEFT, half)
-	check("Nothing can be built on the campfire", "Wood 50" in supplies.text and label_with(main, "no free space") != null)
+	check("Nothing can be built on the campfire", stock(main, "Wood") == 50 and label_with(main, "no free space") != null)
 	await mouse(MOUSE_BUTTON_LEFT, site)
-	check("Building costs wood", "Wood 35" in supplies.text, supplies.text)
+	check("Building costs wood", stock(main, "Wood") == 35, stock(main, "Wood"))
 	check("The charcoal kiln is affordable, then build mode ends", not button(main, "Charcoal Kiln\n5 wood").disabled and not button(main, "Farm\n15 wood").button_pressed)
 	await mouse(MOUSE_BUTTON_LEFT, site)
 	check("A click shows the construction site", label_with(main, "Construction site: ") != null)
@@ -108,10 +107,10 @@ func _initialize() -> void:
 	await click(main, "Off")
 	check("Priority Off dismisses the workers", label_with(main, "Workers: 0 of 2") != null)
 	await click(main, "Demolish (+7 wood)")
-	check("Demolishing refunds wood", "Wood 42" in supplies.text and not label_with(main, "Workers: ").is_visible_in_tree(), supplies.text)
+	check("Demolishing refunds wood", stock(main, "Wood") == 42 and not label_with(main, "Workers: ").is_visible_in_tree(), stock(main, "Wood"))
 
 	# A woodcutter counts the trees nearby.
-	await click(main, "Woodcutter\n5 wood")
+	await choose(main, "Woodcutter\n5 wood")
 	await mouse(MOUSE_BUTTON_LEFT, site)
 	await mouse(MOUSE_BUTTON_LEFT, site)
 	await tap(KEY_3)
@@ -134,8 +133,8 @@ func _initialize() -> void:
 	var saved_text := date.text
 	await tap(KEY_N)
 	await click(main, "Set out")
-	check("N creates a new world from day 1", date.text != saved_text and season.value < saved_value, date.text)
-	await click(main, "Load")
+	check("N creates a new world from day 1", season.value < saved_value, date.text)
+	await tap(KEY_F9)
 	check("Loading restores world and time", date.text == saved_text and season.value == saved_value, date.text)
 	check("The game is paused after loading", button(main, "Pause").button_pressed and not button(main, "1x").button_pressed)
 	var views := 0

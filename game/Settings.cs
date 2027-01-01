@@ -18,6 +18,9 @@ public static class Settings
 
     public static bool IsFullscreen { get; private set; }
 
+    /// <summary>Whether it gets dark in the evening.</summary>
+    public static bool HasNights { get; private set; } = true;
+
     /// <summary>Volume of the music from 0 to 1.</summary>
     public static float Music { get; private set; } = DefaultVolume;
 
@@ -30,6 +33,7 @@ public static class Settings
         if (IsTemporary || file.Load(FilePath) != Error.Ok) return;
         Language = file.GetValue(Display, "language", L.English).AsString();
         IsFullscreen = file.GetValue(Display, "fullscreen", false).AsBool();
+        HasNights = file.GetValue(Display, "nights", true).AsBool();
         Music = ReadVolume(file, "music");
         Sounds = ReadVolume(file, "sounds");
     }
@@ -37,6 +41,8 @@ public static class Settings
     public static void SetLanguage(string language) => Save(() => Language = language);
 
     public static void SetFullscreen(bool isFullscreen) => Save(() => IsFullscreen = isFullscreen);
+
+    public static void SetNights(bool hasNights) => Save(() => HasNights = hasNights);
 
     public static void SetMusic(float volume) => Save(() => Music = Math.Clamp(volume, 0, 1));
 
@@ -52,6 +58,7 @@ public static class Settings
         file.Load(FilePath);
         file.SetValue(Display, "language", Language);
         file.SetValue(Display, "fullscreen", IsFullscreen);
+        file.SetValue(Display, "nights", HasNights);
         file.SetValue(Sound, "music", Music);
         file.SetValue(Sound, "sounds", Sounds);
         if (file.Save(FilePath) is var error and not Error.Ok) GD.PushWarning($"Settings could not be saved: {error}");

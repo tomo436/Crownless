@@ -67,7 +67,7 @@ func _initialize() -> void:
 	check("With a fair reputation they cannot be invited", button_with(main, "from reputation 60").disabled)
 	await shot("bandit_demand")
 	await click(main, "Pay tribute")
-	check("Paying costs bread and ends the demand", visible_label(main, "Bread 42") and button_with(main, "Pay tribute") == null)
+	check("Paying costs bread and ends the demand", stock(main, "Bread") == 42 and button_with(main, "Pay tribute") == null)
 
 	await load_camp(2 * DAY + 3, 100)
 	await tap(KEY_1)
@@ -75,7 +75,7 @@ func _initialize() -> void:
 		and not button_with(main, "Invite to the village (").disabled)
 	await click_with(main, "Invite to the village (")
 	var joined := visible_label(main, "move to your village")
-	check("They answer", (joined and visible_label(main, "Residents: 6")) or (visible_label(main, "laugh at you") and button_with(main, "do not want") != null), joined)
+	check("They answer", (joined and residents(main) == 6) or (visible_label(main, "laugh at you") and button_with(main, "do not want") != null), joined)
 
 	await load_camp(2, 50)
 	await tap(KEY_1)
@@ -112,6 +112,6 @@ func _initialize() -> void:
 	await create_timer(5.0).timeout
 	await shot("camp_fight")
 	check("The camp is destroyed", await wait_for(func(): return visible_label(main, "The bandit camp is destroyed!"), 35.0))
-	check("The loot is in your own storage", visible_label(main, "Tools 7   Swords 2") and sprites(main, "buildings/bandit_camps").all(func(s): return not s.is_visible_in_tree()))
+	check("The loot is in your own storage", stock(main, "Tools") == 7 and stock(main, "Swords") == 2 and sprites(main, "buildings/bandit_camps").all(func(s): return not s.is_visible_in_tree()))
 	await shot("camp_destroyed")
 	finish()

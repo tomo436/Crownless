@@ -411,6 +411,23 @@ public static class Texts
         _ => throw new ArgumentOutOfRangeException(nameof(goal)),
     };
 
+    /// <summary>The name, and what somebody is if they stand above the others.</summary>
+    public static string NameWithRank(GameState game, Resident person) =>
+        person.IsLeader ? $"{person.Name} ({(person.IsFemale ? L.T("Leader", "female") : L.T("Leader"))})"
+        : person == game.Successor ? $"{person.Name} ({(person.IsFemale ? L.T("Successor", "female") : L.T("Successor"))})" : person.Name;
+
+    /// <summary>What somebody does all day, in a word or two.</summary>
+    public static string DescribeWork(GameState game, Resident person) =>
+        person.IsSick ? L.T("ill")
+        : person.IsWounded ? L.T("wounded")
+        : person.IsChild ? L.T("child")
+        : person.CaravanId != 0 ? L.T("with a caravan")
+        : person.CampaignId != 0 ? L.T("on a campaign")
+        : person.Soldier != SoldierKind.None ? DescribeSoldier(person)
+        : person.IsLevy ? L.T("levy")
+        : person.EmployerId is { } id && game.Map.FindStructure(id) is { } employer ? Name(employer.Kind)
+        : person.IsLeader ? "" : L.T("no work");
+
     /// <summary>Wife or husband, children and parents as far as they live here.</summary>
     public static string DescribeFamily(GameState game, Resident person)
     {
@@ -488,7 +505,17 @@ public static class Texts
         _ => throw new ArgumentOutOfRangeException(nameof(problem)),
     };
 
-    public static string DescribeRelation(float relation) => L.F($"{relation switch
+    /// <summary>What a village is to you, in a few words.</summary>
+    public static string DescribeTie(GameState game, Neighbor village) => village.IsAbandoned ? L.T("abandoned")
+        : village.Vassalage is not null ? L.T("your vassal")
+        : game.Lord?.KingdomId == village.Id ? L.T("your lord")
+        : village.Alliance is not null ? L.T("your ally")
+        : game.KingdomOf(village) is { } kingdom && kingdom.CapitalId != village.Id ? L.F($"belongs to {game.FindNeighbor(kingdom.CapitalId)!.Name}")
+        : NameRelation(village.Relation);
+
+    public static string DescribeRelation(float relation) => L.F($"{NameRelation(relation)} ({relation:F0} of 100)");
+
+    private static string NameRelation(float relation) => relation switch
     {
         >= 85 => L.T("close friends"),
         >= 70 => L.T("friends"),
@@ -496,7 +523,7 @@ public static class Texts
         >= 40 => L.T("neutral"),
         >= 15 => L.T("cool"),
         _ => L.T("hostile"),
-    }} ({relation:F0} of 100)");
+    };
 
     public static string List(IEnumerable<Resource> resources) => string.Join(", ", resources.Select(Name));
 
