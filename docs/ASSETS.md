@@ -42,6 +42,9 @@ Every third-party or AI-generated file is entered here before it ends up in the 
 | `assets/buildings/desert_houses.png` | 64 desert houses, 32x32, in the game row/column 1/2, 3/3, 5/4, 7/1 | PixelLab (AI) | as above | 2026-12-30 | approved |
 | `assets/items/banners.png` | Banners, 16x16, columns 2 to 4 are clean, as is column 1 from row 2 on, in the game row 8, column 3 (the cloth is coloured by the game) | PixelLab (AI) | as above | 2026-12-31 | approved |
 | `assets/buildings/royal_halls.png` | 64 royal halls, 32x32, in the game row 2, column 8 | PixelLab (AI) | as above | 2026-12-31 | approved |
+| `assets/characters/envoys.png` | Envoys and messengers, 16x16, columns 1, 2 and 8 are clean | PixelLab (AI) | as above | 2027-01-02 | approved |
+| `assets/characters/kings.png` | Kings, 16x16, in the game row/column 2/6, 3/1, 3/7, 4/7, 5/8, 6/8 | PixelLab (AI) | as above | 2027-01-02 | approved |
+| `assets/characters/queens.png` | Queens, 16x16, in the game row/column 1/8, 2/6, 2/8, 3/7, 5/7, 7/8 | PixelLab (AI) | as above | 2027-01-02 | approved |
 | `assets/fonts/title.ttf` | Font for headings, "Crownless Title" | [Pixtura12](https://opengameart.org/content/pixtura12-medieval-pixel-font) by eishiya, renamed, with German umlauts added | SIL Open Font License 1.1, text in `assets/fonts/OFL.txt` | 2027-01-01 | approved |
 | `assets/fonts/text.ttf`, `assets/fonts/text_bold.ttf` | Font for everything else | [Pixel Operator](https://fontlibrary.org/en/font/pixel-operator) by Jayvee Enaguas (HarvettFox96), unchanged | CC0 1.0, text in `assets/fonts/CC0.txt` | 2027-01-01 | approved |
 

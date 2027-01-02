@@ -45,7 +45,7 @@ public partial class TranslationTests
     private static HashSet<(string Context, string Id)> TextsInCode()
     {
         var texts = new HashSet<(string, string)>();
-        foreach (string file in Directory.GetFiles(Path.Combine(Root, "game"), "*.cs"))
+        foreach (string file in Directory.GetFiles(Path.Combine(Root, "game"), "*.cs", SearchOption.AllDirectories))
         {
             string code = File.ReadAllText(file);
             foreach (Match call in CallPattern().Matches(code))

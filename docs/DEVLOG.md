@@ -242,7 +242,7 @@ All seven images for 0.3 have been available since 2026-12-30, the selection is 
 - **Army:** 4 to 28 fighters (20 at most before step 7), at most half as many as your residents. The envoy names the strength. It gathers for three days, marches visibly across the map and is missing in its villages for that long. The attack stops the game.
 - **Outcome:** When only 40% are left standing, the army flees. This brings you 8 reputation and captives, and its vassals lose 15 loyalty. If it holds your storage without resistance, it takes at most a third of the supplies. In both cases there is a long peace afterwards. Since step 6 you also become a vassal after a defeat.
 - **Your vassals:** Kingdoms march against them too. You are warned a few days ahead, stationed squads join the fight. This battle is only calculated.
-- **What you see:** Orange and light grey banners, lines and a legend on the overview map, your opponent as a red dot. The envoy carries a scroll above their head until there are dedicated images.
+- **What you see:** Orange and light grey banners, lines and a legend on the overview map, your opponent as a red dot. The envoy carried a scroll above their head until there were dedicated images (2027-01-02).
 
 **Measured** (10 worlds, five or six years, the test player always refuses, calls the militia and has no professional soldiers)
 
@@ -311,14 +311,14 @@ All seven images for 0.3 have been available since 2026-12-30, the selection is 
 
 ### Graphics
 
-Until all images are there the game draws placeholders. Squads and armies use the existing swordsmen and archers, recoloured by kingdom. The leader's house becomes a royal hall while you have vassals.
+All images have been available since 2027-01-02. Squads and armies use the existing swordsmen and archers, recoloured by kingdom. The leader's house becomes a royal hall while you have vassals.
 
 | Image | Purpose | From step |
 |---|---|---|
 | Banner in neutral white, coloured by the game (done on 2026-12-31) | Which realm villages and armies belong to | 3 |
 | Royal hall (done on 2026-12-31) | Capital of a realm | 3 |
-| Envoy (missing) | Demands and negotiations | 5 |
-| King and queen (missing) | Rulers of a realm | 5 |
+| Envoy (done on 2027-01-02) | Demands and negotiations | 5 |
+| King and queen (done on 2027-01-02) | Rulers of a realm | 5 |
 
 ### Clean-up for the first upload
 
@@ -574,3 +574,19 @@ All code, tests and documents are now in English. The game speaks English and Ge
 **Measured** (village of 35 residents and 39 buildings at 5x, without limiting the frame rate, development computer): 417 frames per second up close, 374 at half the size and 211 at the largest distance. In 36 seconds two frames took longer than 16.7 ms, the slowest 41 ms. Above the new mountain range it is 718 frames per second up close and 133 at the largest distance. A new world is ready in 2.2 to 2.9 seconds. Loading it again takes 0.3 to 0.4 seconds, because the pictures of the mountains are kept. Placing a building takes at most 14 ms.
 
 **Not measured:** The frame rate in a town of several hundred residents with the new display.
+
+### Clean-up: Folders by topic
+
+1. `game` and the tests of the rules sorted into folders (done on 2027-01-02)
+2. `Main` split by area (done on 2027-01-02)
+
+- **By topic, not by file type:** Until now all 81 classes and 6 shader files of the presentation were in one folder. Now everything about buildings, for example, is in one place, including its shader. This follows the advice of the Godot documentation to keep together what belongs together. Folders are in lower case, C# files are named after their class.
+- **Graphics stay in `assets`:** They are sorted by subject already, and several classes use the same sheets.
+- **One namespace for the presentation:** A namespace such as `Crownless.World` would be confused with `Crownless.Simulation.World` all the time.
+- **`Main` had 1314 lines and did almost everything.** It now has 275 and only puts things together, lets time pass and passes on mouse and keys. Each area of the game has a control of its own in `game/control`. What is selected used to be 13 separate fields and 13 parameters, now it is one `Selection`.
+- **Nothing changes for players:** The rules and the save games are untouched.
+
+### Envoys, kings and queens
+
+- **The last missing graphics (2027-01-02):** Envoys and messengers have figures of their own, so the scroll above their heads is gone.
+- **Rulers have a face:** The panels of a capital, your lord, a waiting envoy and a kingdom that offers an alliance show the king or queen beside the title. The picture follows from the name, so a ruler always looks the same and save games stay as they are.

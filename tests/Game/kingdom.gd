@@ -15,6 +15,11 @@ func wait_until(condition: Callable, seconds: float) -> bool:
 func banners(main: Node) -> int:
 	return main.find_children("*", "Sprite2D", true, false).filter(func(s): return s.visible and s.texture is ImageTexture and s.texture.get_size() == Vector2(16, 16)).size()
 
+# The picture of a king or queen beside the title of a panel.
+func visible_portrait(panel: Node, ruler: String) -> bool:
+	return panel.find_children("*", "TextureRect", true, false).any(
+		func(r): return r.is_visible_in_tree() and r.tooltip_text == ruler and r.texture != null and r.size.x >= 32)
+
 func bread(main: Node) -> int:
 	return stock(main, "Bread")
 
@@ -53,6 +58,8 @@ func _initialize() -> void:
 	var panel := panel_of(button_with(main, "Meet the demand"))
 	check("The envoy's panel opens", shown(main, "Meet the demand") and visible_label(panel, "Envoy from " + capital.Name) and fits(panel))
 	check("It names demand, gift and army", visible_label(panel, "Queen Uta of %s demands:" % capital.Name) and visible_label(panel, "75 Bread") and visible_label(panel, "24 Bread") and visible_label(panel, "they send 6 people"))
+	check("It shows the queen", visible_portrait(panel, "Queen Uta"))
+	check("The envoy has a figure of their own", sprites(main, "envoys").size() == 1, sprites(main, "envoys").size())
 	check("The list names the envoy", shown(main, "Envoy from %s waiting, 2 days left" % capital.Name))
 	await shot("kingdom_envoy")
 	await tap(KEY_F5)
@@ -74,8 +81,10 @@ func _initialize() -> void:
 	await tap(KEY_K)
 	await open_from_map(main, vassal)
 	check("The village panel names the lord", visible_label(main, "Vassal of " + capital.Name))
+	check("A vassal shows no ruler", not visible_portrait(panel_of(button_with(main, "Campaign")), "Queen Uta"))
 	await open_from_map(main, capital)
 	check("The capital names its vassals", visible_label(main, "Rules over: " + vassal.Name) and fits(panel_of(button_with(main, "Campaign"))))
+	check("The capital shows its queen", visible_portrait(panel_of(button_with(main, "Campaign")), "Queen Uta"))
 	await shot("kingdom_capital")
 
 	# The army

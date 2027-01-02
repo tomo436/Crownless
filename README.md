@@ -66,10 +66,14 @@ The game starts in English. **Settings** in the menu switches to German and back
 |---|---|
 | `src/Simulation` | All rules of the game in plain C#, without Godot |
 | `src/Sound` | Music and sounds, created from numbers in plain C# |
-| `game` | Presentation and input in Godot |
+| `game` | Presentation and input in Godot, `Main` puts everything together |
+| `game/core` | Camera, sound, texts, settings and save files |
+| `game/control` | What players can do, one class per area such as trade or campaigns. They share the running game (`Session`) |
+| `game/ui` | Interface: shared parts in `common`, the bars in `hud`, then `tabs`, `panels` about what is selected, and `screens` that cover the game |
+| `game/world` | The picture of the world with its shaders: `terrain`, `nature`, `buildings` and `units` |
 | `locale` | German translation, the English texts in the code are the keys |
 | `assets` | Graphics and fonts, listed in [docs/ASSETS.md](docs/ASSETS.md) |
-| `tests/Simulation.Tests` | Tests of the rules, the performance, the sounds and the translation |
+| `tests/Simulation.Tests` | Tests of the rules, in the same folders as `src/Simulation`, and of the performance, the sounds and the translation |
 | `tests/Game` | Checks that play the real game with simulated input |
 | `docs` | [Design document and roadmap](docs/GAME_DESIGN.md), [development log](docs/DEVLOG.md), [asset list](docs/ASSETS.md), [prompts for graphics](docs/ASSET_PROMPTS.md) |
 

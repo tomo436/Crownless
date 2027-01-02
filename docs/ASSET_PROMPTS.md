@@ -52,7 +52,7 @@ grey pack donkey carrying brown sacks, side view facing right, tiny strategy gam
 
 ## For version 0.4
 
-Images 3 to 5 are still missing, the game uses placeholders until then.
+All five images have been available since 2027-01-02.
 
 **1. Banner, 16x16** (step 3, done on 2026-12-31): The cloth has to stay pure white, the game colours it in the colour of the realm.
 
@@ -66,19 +66,19 @@ medieval war banner on a wooden pole, plain pure white cloth with swallowtail en
 medieval royal great hall, grey stone walls, steep dark timber roof, golden roof ornaments, large double wooden door, straight front view, tiny strategy game building, chunky readable silhouette, flat colors, minimal shading, dark brown outline
 ```
 
-**3. Envoy, 16x16** (step 5)
+**3. Envoy, 16x16** (step 5, done on 2027-01-02)
 
 ```
 medieval royal messenger, blue tabard, brown satchel, holding a rolled parchment scroll, feathered cap, facing front, tiny strategy game unit, chunky readable silhouette, flat colors, minimal shading, dark brown outline
 ```
 
-**4. King, 16x16** (step 5)
+**4. King, 16x16** (step 5, done on 2027-01-02)
 
 ```
 medieval king, golden crown, grey beard, long purple cloak with white fur collar, facing front, tiny strategy game unit, chunky readable silhouette, flat colors, minimal shading, dark brown outline
 ```
 
-**5. Queen, 16x16** (step 5)
+**5. Queen, 16x16** (step 5, done on 2027-01-02)
 
 ```
 medieval queen, golden crown, long brown hair, long purple dress with white fur collar, facing front, tiny strategy game unit, chunky readable silhouette, flat colors, minimal shading, dark brown outline
